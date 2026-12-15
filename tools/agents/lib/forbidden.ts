@@ -1,70 +1,120 @@
-// Commandes interdites aux exécutants Kiro, partagées par le hook PreToolUse (kiro-hook.ts) et
-// les règles `permissions` des agents (.kiro/agents/*.json, vérifiées par test). Défense en
-// profondeur : le contrôle de propriété du dispatcher reste la garantie finale.
+// Liste blanche des commandes shell des agents Kiro (#176) : un segment (découpé par kiro-hook.ts)
+// n'est admis que si programme et arguments sont nommés ici ; alignée sur .kiro/agents/*.json (test).
 
-export const FORBIDDEN_COMMANDS = [
-  {
-    pattern:
-      /\bgit\s+(?:commit|push|merge|rebase|reset|checkout|switch|branch|stash|worktree|tag|remote|config)\b/,
-    reason: 'git en écriture (réservé à l’orchestrateur)',
-  },
-  { pattern: /\b(?:npm|pnpm|yarn|bun)\b[^;&|\n]*\bpublish\b/, reason: 'publication npm' },
-  {
-    pattern: /\b(?:npm|pnpm|yarn)\s+(?:install|i|add|uninstall|remove|rm|update|up|link)\b/,
-    reason: 'changement de dépendances',
-  },
-  { pattern: /\b(?:curl|wget|nc|ssh|scp|rsync|ftp)\b/, reason: 'accès réseau' },
-  {
-    pattern: /\b(?:gh|kiro-cli|claude|tofu|terraform|wrangler|sudo)\b/,
-    reason: 'outil réservé à l’orchestrateur',
-  },
-  {
-    pattern: /\brm\s+-[a-z]*r[a-z]*f?\b[^;&|\n]*(?:\s\/|\s~|\.\.)/,
-    reason: 'suppression hors du dossier courant',
-  },
-  {
-    pattern: /(?:^|[\s"'=])(?:~|\$HOME|\/Users\/|\/etc\/|\.\.\/\.\.)/,
-    reason: 'chemin hors du worktree',
-  },
-  { pattern: /\.npmrc|\.env\b|\.secrets|id_rsa|\.aws|\.ssh/, reason: 'fichier sensible' },
-];
+import { gitSafe, grepSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
+import { NON_ASCII, PATTERN, ROUTE } from './shell-words.ts';
+import { copySafe, mkdirSafe, npxSafe, rmSafe } from './forbidden-paths.ts';
 
-// Clés de contexte de l'événement (répertoire, session…) : jamais examinées comme commande.
-const CONTEXT_KEY = /cwd|dir|session|transcript|hook|event|id$/i;
+export type Profile = 'lead' | 'worker' | 'reviewer';
+export const PROFILES: readonly Profile[] = ['lead', 'worker', 'reviewer'];
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
-const stringsOf = (value: unknown): string[] => {
-  if (typeof value === 'string') return [value];
-  if (Array.isArray(value)) return value.flatMap(stringsOf);
-  if (isRecord(value)) {
-    return Object.entries(value)
-      .filter(([key]) => !CONTEXT_KEY.test(key))
-      .flatMap(([, item]) => stringsOf(item));
-  }
-  return [];
-};
-
-const INPUT_KEYS = ['tool_input', 'toolInput', 'input', 'arguments'];
-
-/**
- * Texte de la commande d'un événement de hook Kiro (format non documenté en 2.32 : on prend
- * l'entrée de l'outil si elle existe, sinon tout l'événement, sans les clés de contexte).
- * `raw` : événement JSON brut.
- */
-export function commandText(raw: string): string {
-  let event: unknown;
-  try {
-    event = JSON.parse(raw);
-  } catch {
-    return raw;
-  }
-  const key = isRecord(event) ? INPUT_KEYS.find((name) => name in event) : undefined;
-  return stringsOf(key !== undefined && isRecord(event) ? event[key] : event).join('\n');
+/** Segment d'une ligne de commande : mots sans guillemets, cibles des redirections `>`. */
+export interface Segment {
+  words: string[];
+  targets: string[];
 }
 
-/** Raison du refus de la commande `text`, ou `null` si rien d'interdit n'apparaît. */
-export function forbiddenReason(text: string): string | null {
-  return FORBIDDEN_COMMANDS.find(({ pattern }) => pattern.test(text))?.reason ?? null;
+type Rule = (args: string[], profile: Profile) => boolean;
+
+const ENV_PREFIX = /^(?:PP_[A-Z0-9_]+|CI)=[\w.-]*$/;
+// Chemin absolu, `~` ou `..` en début de mot, après `=`, `:`, `,` ou collé à une option (`-f/x`).
+const OUTSIDE = /(?:^|[=:,]|^-[\w-]*)(?:\/(?!dev\/null$)|~)|(?:^|[/=:,]|^-[\w-]*)\.\.(?:\/|$)/;
+const SENSITIVE =
+  /\.npmrc|(?:^|[/=:,]|^-[\w-]*)(?:\.env|\.git(?:\/|$))|\.secrets|id_rsa|id_ed25519|\.netrc|\.gnupg|\.pem|\.aws|\.ssh/i;
+const PATTERN_READERS = new Set(['grep', 'rg']);
+const LEAD_LOG = /^docs\/lots\/[\w.-]+$/;
+const GIT_READ = /^(?:status|diff|log|show|ls-files|rev-parse|blame|for-each-ref)$/;
+const WORKSPACE = /^(?:-w|--workspace)$/;
+const SCRIPT =
+  /^(?:test|lint|format(?::check)?|build(?::data)?|verify|guard|registry|e2e|proofs|measure|check(?::[\w:-]+)?|(?:audit|benchmark):[\w-]+|(?:color|data):vectors)$/;
+const LEAD_SCRIPT = /^agents:(?:run|batch)$/;
+const NODE_SCRIPT =
+  /^(?:tools\/checks\/|apps\/docs\/scripts\/|packages\/[\w-]+\/(?:bin|scripts|src)\/)[\w./-]+\.(?:mjs|js|ts)$/;
+const LEAD_NODE = /^tools\/agents\/(?:run|batch|review|integrate)\.ts$/;
+const NPX = /^(?:vitest|eslint|prettier|tsc)$/;
+const NPX_SUB = new Map([
+  ['playwright', /^test$/],
+  ['astro', /^(?:check|build|sync)$/],
+]);
+
+const any: Rule = () => true;
+function without(option: RegExp): Rule {
+  return (args) => !args.some((arg) => option.test(arg));
+}
+
+// npm : `test` ou `run <script nommé>`, éventuellement après `-w <espace de travail>`.
+const npmScript: Rule = (args, profile) => {
+  const [verb, script = ''] = args.slice(WORKSPACE.test(args[0] ?? '') ? 2 : 0);
+  if (verb === 'test') return true;
+  const lead = profile === 'lead' && LEAD_SCRIPT.test(script);
+  return verb === 'run' && (SCRIPT.test(script) || lead);
+};
+const npm: Rule = (args, profile) => npmSafe(args, profile) && npmScript(args, profile);
+
+// node : un script du dépôt (aucune option sauf `--test`), jamais `-e`, `-p`, `--import`…
+const node: Rule = (args, profile) => {
+  const scripts = args[0] === '--test' ? args.slice(1) : args.slice(0, 1);
+  const allowed = (script: string): boolean =>
+    NODE_SCRIPT.test(script) || (profile === 'lead' && LEAD_NODE.test(script));
+  return scripts.length > 0 && scripts.every(allowed);
+};
+
+const npxTool: Rule = ([tool = '', sub = '']) =>
+  NPX.test(tool) || (NPX_SUB.get(tool)?.test(sub) ?? false);
+const npx: Rule = (args, profile) =>
+  npxTool(args, profile) && npxSafe(args[0] ?? '', args.slice(1));
+const git: Rule = (args) => GIT_READ.test(args[0] ?? '') && gitSafe(args);
+
+// Sans `cd` : les chemins sont jugés depuis la racine du worktree (`cd tools && rm -r agents`).
+const READERS = 'ls cat head tail wc cut tr echo pwd test sleep'.split(' ');
+const READ: [string, Rule][] = [
+  ...READERS.map((name): [string, Rule] => [name, any]),
+  ['grep', grepSafe],
+  ['rg', rgSafe],
+  ['diff', without(/^-[^-]*[rR]|^--rec/)],
+  ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls|files0-from)$/)],
+  ['sort', sortSafe],
+  ['git', git],
+  ['npm', npm],
+  ['npx', npx],
+  ['node', node],
+];
+const WRITE: [string, Rule][] = [
+  ['mkdir', mkdirSafe],
+  ['mv', copySafe],
+  ['cp', copySafe],
+  ['rm', rmSafe],
+];
+const READ_RULES = new Map(READ);
+const WRITE_RULES = new Map([...READ, ...WRITE]);
+
+const pathReason = (words: string[]): string | null => {
+  if (words.some((word) => OUTSIDE.test(word))) return 'chemin hors du worktree';
+  return words.some((word) => SENSITIVE.test(word)) ? 'fichier sensible' : null;
+};
+const patternReason = (command: string, words: string[]): string | null =>
+  !PATTERN_READERS.has(command) &&
+  words.some((word) => (PATTERN.test(word) && !ROUTE.test(word)) || NON_ASCII.test(word))
+    ? 'joker, accolade ou caractère non ASCII'
+    : null;
+
+const writable = (target: string, profile: Profile): boolean =>
+  target === '/dev/null' || (profile === 'lead' && LEAD_LOG.test(target));
+
+// Programme et arguments, après les affectations `PP_*=…` ou `CI=…` en tête.
+const commandOf = (words: string[]): string[] => {
+  const start = words.findIndex((word) => !ENV_PREFIX.test(word));
+  return start < 0 ? [] : words.slice(start);
+};
+
+/** Raison du refus du segment pour `profile`, ou `null` s'il est admis. */
+export function segmentReason({ words, targets }: Segment, profile: Profile): string | null {
+  const reason = pathReason(words);
+  if (reason) return reason;
+  if (!targets.every((target) => writable(target, profile))) return 'redirection refusée';
+  const [command, ...args] = commandOf(words);
+  if (command === undefined) return words.length > 0 ? 'commande absente' : null;
+  const rule = (profile === 'worker' ? WRITE_RULES : READ_RULES).get(command);
+  if (!rule?.(args, profile)) return `commande hors liste blanche (${command})`;
+  return patternReason(command, words);
 }

@@ -11,7 +11,10 @@ import { must } from './worktree.ts';
 
 export const LEAD_MODEL = 'claude-opus-5.5';
 export const LEAD_TIMEOUT_MS = 4 * 60 * 60 * 1000;
-const LEAD_TOOLS = ['read', 'write', 'shell'];
+// Outils approuvés d'office (`--trust-tools`), égaux à `tools` de .kiro/agents/ds-lead.json (test).
+// `shell` n'y est sûr que sous le hook PreToolUse `kiro-hook.ts lead` : liste blanche, toute autre
+// commande refusée (#176). `write` reste borné par `permissions` (tasks/, docs/lots/, la file).
+export const LEAD_TOOLS = ['read', 'write', 'shell'];
 
 /** Prépare le worktree de ds-lead sur `lot/<id>` ; renvoie son chemin. */
 export async function prepareLeadWorktree(deps: LeadDeps, lot: Lot): Promise<string> {

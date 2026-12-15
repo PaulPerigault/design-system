@@ -54,7 +54,17 @@
           "tofu *",
           "terraform *",
           "wrangler *",
-          "sudo *"
+          "sudo *",
+          "node -e*",
+          "node --eval*",
+          "node -p*",
+          "node --print*",
+          "node --input-type*",
+          "python*",
+          "perl *",
+          "bash *",
+          "sh *",
+          "npm run infra*"
         ],
         "effect": "deny"
       },
@@ -82,15 +92,30 @@
         "capability": "shell",
         "match": [
           "npm test*",
-          "npm run *",
-          "npm -w *",
+          "npm run test*",
+          "npm run lint*",
+          "npm run verify*",
+          "npm run build*",
+          "npm run check*",
+          "npm run guard*",
+          "npm run format:check*",
+          "npm -w * test*",
+          "npm -w * run test*",
+          "npm -w * run build*",
+          "npm -w * run check*",
           "npx vitest*",
           "npx eslint*",
-          "npx playwright*",
-          "npx astro*",
-          "npx tsc*",
+          "npx tsc --noEmit*",
+          "npx tsc -p * --noEmit*",
+          "npx playwright test*",
+          "npx astro check*",
           "npx prettier --check*",
-          "node packages/guards/src/infrastructure/check-tokens.ts*",
+          "node tools/checks/*",
+          "node packages/*/bin/*",
+          "node packages/*/scripts/*",
+          "node packages/*/src/*",
+          "node apps/docs/scripts/*",
+          "node --test apps/docs/scripts/*",
           "git status*",
           "git diff*",
           "git log*",
@@ -102,8 +127,7 @@
           "grep *",
           "rg *",
           "find *",
-          "wc *",
-          "node tools/checks/*"
+          "wc *"
         ],
         "effect": "allow"
       }
@@ -116,7 +140,7 @@
       "matcher": "shell",
       "action": {
         "type": "command",
-        "command": "node tools/agents/kiro-hook.ts"
+        "command": "node tools/agents/kiro-hook.ts reviewer"
       },
       "timeout": 10
     }
