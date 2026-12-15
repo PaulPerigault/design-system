@@ -1,0 +1,60 @@
+---
+/**
+ * PricingTable : grille d'offres tarifaires. Zéro JavaScript, aucun attribut `style` (CSP
+ * stricte). Chaque offre est un `<li>` avec un titre, un prix écrit tel quel (le composant ne
+ * formate rien), une liste de contenus et un lien d'action facultatif. L'offre recommandée est
+ * signalée par le texte « Recommandé » et par `data-highlighted`, jamais par la couleur seule
+ * (WCAG 1.4.1). Pas de slot : aucun enfant à viser avec `:global()`.
+ */
+import './pricing-table.css';
+
+interface Plan {
+  name: string;
+  price: string;
+  period?: string;
+  features: string[];
+  cta?: { label: string; href: string };
+  highlighted?: boolean;
+}
+
+interface Props {
+  /** Nom de la liste d'offres, lu par les lecteurs d'écran (par exemple « Offres »). */
+  caption: string;
+  /** Offres affichées, dans l'ordre. Au moins une. */
+  plans: Plan[];
+  /** Libellé de l'étiquette de l'offre recommandée. Défaut : « Recommandé ». */
+  highlightLabel?: string;
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const DEFAULT_LABEL = 'Recommandé';
+const { caption, plans, highlightLabel = DEFAULT_LABEL, class: className } = Astro.props;
+if (caption.trim() === '') throw new Error('PricingTable : « caption » est obligatoire.');
+if (plans.length === 0) throw new Error('PricingTable : « plans » ne peut pas être vide.');
+---
+
+<section class:list={['pp-pricing', className]} aria-label={caption}>
+  <ul class="pp-pricing__list" role="list">
+    {plans.map((plan) => (
+      <li class="pp-pricing__plan" data-highlighted={plan.highlighted ? 'true' : undefined}>
+        {plan.highlighted && <p class="pp-pricing__badge">{highlightLabel}</p>}
+        <h3 class="pp-pricing__name">{plan.name}</h3>
+        <p class="pp-pricing__price">
+          <span class="pp-pricing__amount">{plan.price}</span>
+          {plan.period && <span class="pp-pricing__period">{plan.period}</span>}
+        </p>
+        <ul class="pp-pricing__features" role="list">
+          {plan.features.map((feature) => (
+            <li>{feature}</li>
+          ))}
+        </ul>
+        {plan.cta && (
+          <a class="pp-pricing__cta" href={plan.cta.href}>
+            {plan.cta.label}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,77 @@
+/* Styles de PricingTable : fichier global, classes `.pp-pricing*`, variantes par `data-*`. */
+.pp-pricing__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pp-size-measure) / 2), 100%), 1fr));
+  gap: var(--pp-space-s);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.pp-pricing__plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pp-space-xs);
+  padding: var(--pp-space-m);
+  border: var(--pp-size-rule) solid var(--pp-color-line);
+  border-radius: var(--pp-radius-surface);
+  background-color: var(--pp-color-surface);
+  color: var(--pp-color-fg);
+}
+
+.pp-pricing__plan[data-highlighted='true'] {
+  border-color: var(--pp-color-accent);
+}
+
+.pp-pricing__badge {
+  margin-block: 0;
+  font-size: var(--pp-font-size--1);
+  font-weight: var(--pp-font-weight-semibold);
+  color: var(--pp-color-accent);
+}
+
+.pp-pricing__name {
+  margin-block: 0;
+  font-size: var(--pp-font-size-0);
+  line-height: var(--pp-font-line-height-heading);
+}
+
+.pp-pricing__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pp-space-3xs);
+  margin-block: 0;
+}
+
+.pp-pricing__amount {
+  font-size: var(--pp-font-size-2);
+  font-weight: var(--pp-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-pricing__period {
+  font-size: var(--pp-font-size--1);
+  color: var(--pp-color-muted);
+}
+
+.pp-pricing__features {
+  display: grid;
+  flex-grow: 1;
+  gap: var(--pp-space-3xs);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.pp-pricing__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--pp-size-target-min);
+  padding-inline: var(--pp-space-s);
+  border: var(--pp-size-rule) solid var(--pp-color-accent);
+  border-radius: var(--pp-radius-control);
+  color: var(--pp-color-fg);
+  text-decoration: none;
+}
