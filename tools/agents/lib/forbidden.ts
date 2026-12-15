@@ -3,6 +3,9 @@
 // tout le reste est refusé. Les règles `permissions` de .kiro/agents/*.json y sont alignées (test).
 // Défense en profondeur : le contrôle de propriété du dispatcher reste la garantie finale.
 
+import { gitSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
+import { copySafe, rmSafe } from './forbidden-paths.ts';
+
 export type Profile = 'lead' | 'worker' | 'reviewer';
 export const PROFILES: readonly Profile[] = ['lead', 'worker', 'reviewer'];
 
@@ -19,7 +22,6 @@ const OUTSIDE = /(?:^|=)(?:\/(?!dev\/null$)|~)|(?:^|\/)\.\.(?:\/|$)/;
 const SENSITIVE = /\.npmrc|(?:^|[/=])\.env|\.secrets|id_rsa|\.aws|\.ssh/;
 const LEAD_LOG = /^docs\/lots\/[\w.-]+$/;
 const GIT_READ = /^(?:status|diff|log|show|ls-files|rev-parse|blame|for-each-ref)$/;
-const GIT_OPTION = /^(?:--output|-O|--open-files)/;
 const WORKSPACE = /^(?:-w|--workspace)$/;
 const SCRIPT =
   /^(?:test|lint|format(?::check)?|build(?::data)?|verify|guard|registry|e2e|proofs|measure|check(?::[\w:-]+)?|(?:audit|benchmark):[\w-]+|(?:color|data):vectors)$/;
@@ -39,12 +41,13 @@ function without(option: RegExp): Rule {
 }
 
 // npm : `test` ou `run <script nommé>`, éventuellement après `-w <espace de travail>`.
-const npm: Rule = (args, profile) => {
+const npmScript: Rule = (args, profile) => {
   const [verb, script = ''] = args.slice(WORKSPACE.test(args[0] ?? '') ? 2 : 0);
   if (verb === 'test') return true;
   const lead = profile === 'lead' && LEAD_SCRIPT.test(script);
   return verb === 'run' && (SCRIPT.test(script) || lead);
 };
+const npm: Rule = (args, profile) => npmSafe(args) && npmScript(args, profile);
 
 // node : un script du dépôt (aucune option sauf `--test`), jamais `-e`, `-p`, `--import`…
 const node: Rule = (args, profile) => {
@@ -56,23 +59,24 @@ const node: Rule = (args, profile) => {
 
 const npx: Rule = ([tool = '', sub = '']) =>
   NPX.test(tool) || (NPX_SUB.get(tool)?.test(sub) ?? false);
-const git: Rule = (args, profile) =>
-  GIT_READ.test(args[0] ?? '') && without(GIT_OPTION)(args, profile);
+const git: Rule = (args) => GIT_READ.test(args[0] ?? '') && gitSafe(args);
 
 const READERS = 'ls cat head tail grep wc cut tr diff echo pwd test cd sleep'.split(' ');
 const READ: [string, Rule][] = [
   ...READERS.map((name): [string, Rule] => [name, any]),
-  ['rg', without(/^--pre/)],
+  ['rg', rgSafe],
   ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls)$/)],
-  ['sort', without(/^(?:-o|--output)/)],
+  ['sort', sortSafe],
   ['git', git],
   ['npm', npm],
   ['npx', npx],
   ['node', node],
 ];
 const WRITE: [string, Rule][] = [
-  ...['mkdir', 'mv', 'cp'].map((name): [string, Rule] => [name, any]),
-  ['rm', without(/^(?:\.\/?|\*|\.git\b.*)$/)],
+  ['mkdir', any],
+  ['mv', copySafe],
+  ['cp', copySafe],
+  ['rm', rmSafe],
 ];
 const READ_RULES = new Map(READ);
 const WRITE_RULES = new Map([...READ, ...WRITE]);
