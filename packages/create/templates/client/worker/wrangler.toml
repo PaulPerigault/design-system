@@ -1,6 +1,8 @@
 name = "contact-worker"
 main = "build/worker/shim.mjs"
-compatibility_date = "2025-01-01"
+compatibility_date = "2025-09-01"
+# Le Worker n'est joignable que par la route du domaine (infra/main.tf), pas sur workers.dev.
+workers_dev = false
 
 [build]
 command = "cargo install -q worker-build && worker-build --release"
