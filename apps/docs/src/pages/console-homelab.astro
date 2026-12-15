@@ -1,0 +1,38 @@
+---
+import HomelabDemo from '../components/HomelabDemo.astro';
+import DocsLayout from '../layouts/DocsLayout.astro';
+---
+
+<DocsLayout
+  title="Console homelab · Design system · Paul Perigault"
+  description="Une console d’infrastructure personnelle avec les composants de données : états de services, charge, disques et jauge, en SVG statique, sur données fictives."
+>
+  <div class="docs-prose homelab-page">
+    <h1>Console homelab de démonstration</h1>
+    <p>
+      Cette page assemble l’état de cinq services, la charge de trois nœuds, leurs disques, une
+      jauge de mémoire et le détail des valeurs. Elle est rendue au build, sans JavaScript.
+    </p>
+    <p role="note" class="homelab-note">
+      <strong>Données d’exemple.</strong> Les nœuds, services et valeurs sont fictifs, lus dans
+      <code>apps/docs/src/components/examples/homelab-data.ts</code>.
+    </p>
+    <HomelabDemo />
+    <p>
+      Voir aussi le <a href="/tableau-de-bord/">tableau de bord</a> et la page
+      <a href="/donnees/">Données</a>.
+    </p>
+  </div>
+</DocsLayout>
+
+<style>
+  .homelab-note {
+    padding: var(--pp-space-s);
+    border: var(--pp-size-rule) solid var(--pp-color-line);
+    border-radius: var(--pp-radius-control);
+  }
+
+  .homelab-page :global(:where(p, li, h2)) {
+    overflow-wrap: anywhere;
+  }
+</style>
