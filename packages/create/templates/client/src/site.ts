@@ -6,8 +6,8 @@ export const site = {
   lang: 'fr',
   description: 'À COMPLÉTER : une phrase qui dit ce que fait l’entreprise, pour qui.',
   email: 'À COMPLÉTER : adresse de contact',
-  // Adresse du Worker de contact (`worker/`), sans barre finale.
-  contactEndpoint: 'https://À COMPLÉTER.workers.dev/api/contact',
+  // Chemin du Worker de contact (`worker/`), servi par la route du domaine (infra/main.tf).
+  contactEndpoint: '/api/contact',
   nav: [
     { label: 'Accueil', href: '/' },
     { label: 'Services', href: '/services/' },

@@ -1,7 +1,7 @@
 //! Entrée du Worker (wasm32). Ne journalise ni le courriel ni le message.
 use worker::*;
 
-use crate::cors::origin_allowed;
+use crate::cors::request_allowed;
 use crate::mail::resend_payload;
 use crate::validate::{parse, Rejected};
 
@@ -30,17 +30,43 @@ async fn send(env: &Env, payload: String) -> Result<bool> {
     let response = Fetch::Request(Request::new_with_init(RESEND_URL, &init)?)
         .send()
         .await?;
-    Ok(response.status_code() < 300)
+    let status = response.status_code();
+    if status >= 300 {
+        // Code HTTP seul : jamais d'adresse ni de message dans les journaux.
+        console_error!("resend a répondu {status}");
+    }
+    Ok(status < 300)
+}
+
+const FORM_TYPE: &str = "application/x-www-form-urlencoded";
+
+fn header(req: &Request, name: &str) -> Option<String> {
+    req.headers().get(name).ok().flatten()
+}
+
+/// Origine, type et taille annoncée : contrôlés avant de lire le corps.
+fn acceptable(req: &Request, env: &Env) -> bool {
+    let allowed = var(env, "ALLOWED_ORIGIN");
+    let sent = header(req, "Origin");
+    let origin_ok = request_allowed(
+        sent.as_deref(),
+        header(req, "Sec-Fetch-Site").as_deref(),
+        &allowed,
+    );
+    let typed = header(req, "Content-Type").is_some_and(|t| t.starts_with(FORM_TYPE));
+    let small = header(req, "Content-Length")
+        .and_then(|n| n.parse::<usize>().ok())
+        .is_none_or(|n| n <= BODY_MAX);
+    origin_ok && typed && small
 }
 
 async fn contact(mut req: Request, env: &Env) -> Result<Response> {
-    let origin = req.headers().get("Origin")?;
-    if !origin_allowed(origin.as_deref(), &var(env, "ALLOWED_ORIGIN")) {
-        return Response::error("origine refusée", 403);
+    if !acceptable(&req, env) {
+        return to_page(env, "/contact/erreur/");
     }
     let body = req.text().await?;
     if body.len() > BODY_MAX {
-        return Response::error("corps trop grand", 413);
+        return to_page(env, "/contact/erreur/");
     }
     match parse(&body) {
         Err(Rejected::Honeypot) => to_page(env, "/contact/merci/"),

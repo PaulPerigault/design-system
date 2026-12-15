@@ -16,6 +16,6 @@ Relire le plan, puis `tofu apply` à la main : c'est une décision humaine. Ordr
 2. `tofu apply` ;
 3. `npm run build`, puis `wrangler pages deploy dist --project-name <projet>`.
 
-Le formulaire envoie vers `https://<domaine>/api/contact` : reporter cette adresse dans
-`src/site.ts`, et `https://<domaine>` dans `ALLOWED_ORIGIN` et `SITE_URL` de `worker/wrangler.toml`.
+Le formulaire envoie vers `/api/contact` du même domaine (route du Worker). En local, `npm run dev`
+ne sert pas cette route. Reporter `https://<domaine>` dans `ALLOWED_ORIGIN` et `SITE_URL` de `worker/wrangler.toml`.
 L'état est local et ignoré par git ; pour le partager, déclarer un backend `s3` sur un bucket R2.

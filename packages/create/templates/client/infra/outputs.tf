@@ -4,6 +4,6 @@ output "pages_subdomain" {
 }
 
 output "contact_endpoint" {
-  description = "Adresse à reporter dans src/site.ts (contactEndpoint)."
+  description = "Adresse publique du Worker (le formulaire poste sur /api/contact, même domaine)."
   value       = "https://${var.domain}/api/contact"
 }

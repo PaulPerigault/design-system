@@ -22,6 +22,27 @@ resource "cloudflare_dns_record" "site" {
   proxied = true
 }
 
+# Limitation de débit du plan gratuit : une règle, fenêtre de 10 s, comptage par IP.
+resource "cloudflare_ruleset" "contact_rate_limit" {
+  zone_id = var.zone_id
+  name    = "Limite du formulaire de contact"
+  kind    = "zone"
+  phase   = "http_ratelimit"
+
+  rules = [{
+    action      = "block"
+    description = "Au plus 3 envois du formulaire par 10 s et par IP"
+    expression  = "(http.request.uri.path eq \"/api/contact\")"
+    enabled     = true
+    ratelimit = {
+      characteristics     = ["ip.src"]
+      period              = 10
+      requests_per_period = 3
+      mitigation_timeout  = 10
+    }
+  }]
+}
+
 # Le formulaire envoie vers le même domaine : pas de CORS ouvert, pas d'adresse workers.dev.
 resource "cloudflare_workers_route" "contact" {
   zone_id = var.zone_id

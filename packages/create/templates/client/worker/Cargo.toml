@@ -18,6 +18,7 @@ worker = "0.6"
 [profile.release]
 opt-level = "s"
 lto = true
+codegen-units = 1
 
 # worker-macros 0.6.7 utilise `syn::ItemFn` sans activer la fonctionnalité `full` : on l'active
 # côté hôte (les procédés de compilation partagent ces fonctionnalités).
