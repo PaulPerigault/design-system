@@ -55,6 +55,13 @@ fn check(c: &Contact) -> Vec<(&'static str, &'static str)> {
     errors
 }
 
+/// Valeur non vide d'un champ du corps (jeton Turnstile, par exemple), sans le valider.
+pub fn field_value(body: &str, key: &str) -> Option<String> {
+    form_urlencoded::parse(body.as_bytes())
+        .find(|(k, v)| k == key && !v.is_empty())
+        .map(|(_, v)| v.into_owned())
+}
+
 /// Lit un corps `application/x-www-form-urlencoded`.
 pub fn parse(body: &str) -> Result<Contact, Rejected> {
     let pairs: Vec<(String, String)> = form_urlencoded::parse(body.as_bytes())

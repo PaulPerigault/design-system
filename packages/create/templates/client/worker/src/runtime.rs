@@ -1,16 +1,34 @@
 //! Entrée du Worker (wasm32). Ne journalise ni le courriel ni le message.
+use std::cell::RefCell;
+
 use worker::*;
 
 use crate::cors::request_allowed;
 use crate::mail::resend_payload;
-use crate::validate::{parse, Rejected};
+use crate::pipeline::{process, Limiter, Mailer, NoCheck, Verdict, Verifier};
+use crate::turnstile;
+use crate::validate::Contact;
+use crate::window::Window;
 
 const BODY_MAX: usize = 16 * 1024;
 const SEE_OTHER: u16 = 303;
 const RESEND_URL: &str = "https://api.resend.com/emails";
+const FORM_TYPE: &str = "application/x-www-form-urlencoded";
+const LIMITER_BINDING: &str = "CONTACT_LIMITER";
+const FALLBACK_LIMIT: u32 = 5;
+const FALLBACK_SECONDS: u64 = 60;
+const MILLIS: u64 = 1000;
+
+thread_local! {
+    static FALLBACK: RefCell<Window> = RefCell::new(Window::new(FALLBACK_LIMIT, FALLBACK_SECONDS));
+}
 
 fn var(env: &Env, name: &str) -> String {
     env.var(name).map(|v| v.to_string()).unwrap_or_default()
+}
+
+fn header(req: &Request, name: &str) -> Option<String> {
+    req.headers().get(name).ok().flatten()
 }
 
 fn to_page(env: &Env, path: &str) -> Result<Response> {
@@ -18,30 +36,87 @@ fn to_page(env: &Env, path: &str) -> Result<Response> {
     Response::redirect_with_status(url, SEE_OTHER)
 }
 
-async fn send(env: &Env, payload: String) -> Result<bool> {
-    let key = env.secret("RESEND_API_KEY")?.to_string();
-    let headers = Headers::new();
-    headers.set("Authorization", &format!("Bearer {key}"))?;
-    headers.set("Content-Type", "application/json")?;
+async fn post_form(url: &str, headers: Headers, body: String) -> Result<Response> {
     let mut init = RequestInit::new();
     init.with_method(Method::Post)
         .with_headers(headers)
-        .with_body(Some(payload.into()));
-    let response = Fetch::Request(Request::new_with_init(RESEND_URL, &init)?)
+        .with_body(Some(body.into()));
+    Fetch::Request(Request::new_with_init(url, &init)?)
         .send()
-        .await?;
-    let status = response.status_code();
-    if status >= 300 {
-        // Code HTTP seul : jamais d'adresse ni de message dans les journaux.
-        console_error!("resend a répondu {status}");
-    }
-    Ok(status < 300)
+        .await
 }
 
-const FORM_TYPE: &str = "application/x-www-form-urlencoded";
+/// Binding de débit de Cloudflare ; sans lui (ou en cas d'erreur), compteur par instance.
+struct CfLimiter<'a>(&'a Env);
 
-fn header(req: &Request, name: &str) -> Option<String> {
-    req.headers().get(name).ok().flatten()
+impl Limiter for CfLimiter<'_> {
+    async fn allow(&self, key: &str) -> bool {
+        if let Ok(limiter) = self.0.rate_limiter(LIMITER_BINDING) {
+            if let Ok(outcome) = limiter.limit(key.to_string()).await {
+                return outcome.success;
+            }
+        }
+        let now = Date::now().as_millis() / MILLIS;
+        FALLBACK.with(|window| window.borrow_mut().hit(key, now))
+    }
+}
+
+/// Courriel par Resend. Remplacer cette structure pour changer de fournisseur.
+struct ResendMailer<'a>(&'a Env);
+
+impl Mailer for ResendMailer<'_> {
+    async fn send(&self, contact: &Contact) -> bool {
+        let env = self.0;
+        let Ok(key) = env.secret("RESEND_API_KEY") else {
+            return false;
+        };
+        let payload = resend_payload(contact, &var(env, "MAIL_FROM"), &var(env, "MAIL_TO"));
+        let headers = Headers::new();
+        let set = headers
+            .set("Authorization", &format!("Bearer {key}"))
+            .is_ok()
+            && headers.set("Content-Type", "application/json").is_ok();
+        let Some(status) = (if set {
+            post_form(RESEND_URL, headers, payload).await.ok()
+        } else {
+            None
+        })
+        .map(|response| response.status_code()) else {
+            return false;
+        };
+        if status >= 300 {
+            // Code HTTP seul : jamais d'adresse ni de message dans les journaux.
+            console_error!("resend a répondu {status}");
+        }
+        status < 300
+    }
+}
+
+/// Turnstile : actif seulement quand le secret `TURNSTILE_SECRET` existe.
+struct SiteVerify {
+    secret: String,
+    ip: String,
+}
+
+impl Verifier for SiteVerify {
+    async fn verify(&self, token: Option<&str>) -> bool {
+        let Some(token) = token else {
+            return false;
+        };
+        let ip = (!self.ip.is_empty()).then_some(self.ip.as_str());
+        let body = turnstile::request_body(&self.secret, token, ip);
+        let headers = Headers::new();
+        if headers.set("Content-Type", FORM_TYPE).is_err() {
+            return false;
+        }
+        match post_form(turnstile::SITEVERIFY_URL, headers, body).await {
+            Ok(mut response) => response
+                .text()
+                .await
+                .is_ok_and(|t| turnstile::is_success(&t)),
+            Err(_) => false,
+        }
+    }
 }
 
 /// Origine, type et taille annoncée : contrôlés avant de lire le corps.
@@ -64,22 +139,25 @@ async fn contact(mut req: Request, env: &Env) -> Result<Response> {
     if !acceptable(&req, env) {
         return to_page(env, "/contact/erreur/");
     }
+    let key = header(&req, "CF-Connecting-IP").unwrap_or_default();
     let body = req.text().await?;
     if body.len() > BODY_MAX {
         return to_page(env, "/contact/erreur/");
     }
-    match parse(&body) {
-        Err(Rejected::Honeypot) => to_page(env, "/contact/merci/"),
-        Err(Rejected::Fields(_)) => to_page(env, "/contact/erreur/"),
-        Ok(c) => {
-            let payload = resend_payload(&c, &var(env, "MAIL_FROM"), &var(env, "MAIL_TO"));
-            let page = if send(env, payload).await.unwrap_or(false) {
-                "merci"
-            } else {
-                "erreur"
+    let (limiter, mailer) = (CfLimiter(env), ResendMailer(env));
+    let verdict = match env.secret("TURNSTILE_SECRET") {
+        Ok(secret) => {
+            let verifier = SiteVerify {
+                secret: secret.to_string(),
+                ip: key.clone(),
             };
-            to_page(env, &format!("/contact/{page}/"))
+            process(&body, &key, (&limiter, &verifier, &mailer)).await
         }
+        Err(_) => process(&body, &key, (&limiter, &NoCheck, &mailer)).await,
+    };
+    match verdict {
+        Verdict::Thanks => to_page(env, "/contact/merci/"),
+        Verdict::Failure | Verdict::TooMany => to_page(env, "/contact/erreur/"),
     }
 }
 

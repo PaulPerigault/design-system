@@ -1,11 +1,11 @@
 name = "contact-worker"
 main = "build/worker/shim.mjs"
-compatibility_date = "2025-09-01"
+compatibility_date = "2026-11-01"
 # Le Worker n'est joignable que par la route du domaine (infra/main.tf), pas sur workers.dev.
 workers_dev = false
 
 [build]
-command = "cargo install -q worker-build && worker-build --release"
+command = "cargo install -q --locked worker-build && worker-build --release"
 
 # Le secret RESEND_API_KEY ne s’écrit jamais ici : `wrangler secret put RESEND_API_KEY`.
 [vars]
@@ -13,3 +13,17 @@ ALLOWED_ORIGIN = "A_COMPLETER"
 SITE_URL = "A_COMPLETER"
 MAIL_TO = "A_COMPLETER"
 MAIL_FROM = "A_COMPLETER"
+
+# Débit : 5 envois par minute et par adresse IP (binding Cloudflare, wrangler 4.36 ou plus).
+# Sans lui, le Worker compte par instance (approximatif). Change `namespace_id` si le compte
+# a déjà un binding de débit portant cet identifiant.
+[[ratelimits]]
+name = "CONTACT_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Turnstile (facultatif) : `wrangler secret put TURNSTILE_SECRET` active la vérification du jeton
+# `cf-turnstile-response`. Il faut alors ajouter le widget à la page de contact (il demande du
+# JavaScript : le site n'est plus entièrement sans JavaScript). Sans le secret : aucune vérification.
