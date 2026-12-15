@@ -14,6 +14,7 @@ const OPTIONS = {
   'dry-run': { type: 'boolean' },
   force: { type: 'boolean' },
   client: { type: 'boolean' },
+  strict: { type: 'boolean' },
   from: { type: 'string' },
   out: { type: 'string' },
   'accent-hue': { type: 'string' },
@@ -28,12 +29,14 @@ export const USAGE = [
   '  add <élément>      ajoute @paulperigault/astro aux dépendances, affiche l’import',
   '  eject <élément>    copie les sources dans le projet et les inscrit au verrou',
   '  diff <élément>     compare la copie éjectée au paquet installé',
+  '  doctor <dossier>   vérifie un site généré (structure, contenu à compléter, CSP)',
   '  <dossier>          raccourci de create (npm create @paulperigault <dossier>)',
   'options :',
   '  --dry-run          liste les écritures sans rien écrire',
   '  --from <dossier>   paquet astro hors node_modules (add, eject, diff)',
   `  --out <dossier>    dossier cible d’eject (défaut : ${DEFAULT_OUT})`,
   '  --client           create : site de livraison (contenu, contact, légal, SEO, infra)',
+  '  --strict           doctor : un avertissement vaut aussi un échec',
   '  --force            eject : écrase les copies et l’entrée du verrou',
   '  --accent-hue <deg> create : teinte d’accent du site (OKLCH, 0 à 360)',
   '  --font-stack <pile> create : pile de la police de texte du site',
@@ -56,6 +59,7 @@ function dispatch(
     'dry-run'?: boolean | undefined;
     force?: boolean | undefined;
     client?: boolean | undefined;
+    strict?: boolean | undefined;
   } & {
     from?: string | undefined;
     out?: string | undefined;
@@ -75,6 +79,7 @@ function dispatch(
     dryRun: values['dry-run'] === true,
     force,
     client: values.client,
+    strict: values.strict,
     from,
     out,
     accentHue: values['accent-hue'],

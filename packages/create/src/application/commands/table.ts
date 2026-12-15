@@ -3,10 +3,19 @@ import type { CreateIo, ThemeBuilder } from '../ports.ts';
 import * as add from './add.ts';
 import * as create from './create.ts';
 import * as diff from './diff.ts';
+import * as doctor from './doctor.ts';
 import * as eject from './eject.ts';
 
 /** Options propres à certaines commandes : ailleurs, elles sont refusées. */
-export const SCOPED = ['force', 'from', 'out', 'accent-hue', 'font-stack', 'client'] as const;
+export const SCOPED = [
+  'force',
+  'from',
+  'out',
+  'accent-hue',
+  'font-stack',
+  'client',
+  'strict',
+] as const;
 
 export interface CommandOptions {
   positionals: string[];
@@ -17,6 +26,7 @@ export interface CommandOptions {
   accentHue: string | undefined;
   fontStack: string | undefined;
   client: boolean | undefined;
+  strict: boolean | undefined;
 }
 
 export interface Context {
@@ -36,6 +46,7 @@ export const COMMANDS = {
   add: { run: add.run, arg: '<élément>', allowed: ['from'] },
   eject: { run: eject.run, arg: '<élément>', allowed: ['force', 'from', 'out'] },
   diff: { run: diff.run, arg: '<élément>', allowed: ['from'] },
+  doctor: { run: doctor.run, arg: '<dossier>', allowed: ['strict'] },
 } satisfies Record<string, Command>;
 
 export type CommandName = keyof typeof COMMANDS;
