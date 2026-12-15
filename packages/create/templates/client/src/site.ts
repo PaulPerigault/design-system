@@ -22,7 +22,10 @@ export const site = {
   nav: [
     { label: 'Accueil', href: '/' },
     { label: 'Services', href: '/services/' },
+    { label: 'Tarifs', href: '/tarifs/' },
     { label: 'À propos', href: '/a-propos/' },
+    // FAQ : décommenter après avoir complété src/faq.ts.
+    // { label: 'FAQ', href: '/faq/' },
     // Blog : décommenter quand le premier article est publié (src/content/blog/).
     // { label: 'Blog', href: '/blog/' },
     { label: 'Contact', href: '/contact/' },

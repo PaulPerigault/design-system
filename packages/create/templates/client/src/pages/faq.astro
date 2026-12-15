@@ -1,0 +1,21 @@
+---
+import Accordion from '@paulperigault/astro/Accordion.astro';
+import Base from '../layouts/Base.astro';
+import { faq } from '../faq.ts';
+
+const items = faq.map(({ id, question }) => ({ id, summary: question }));
+const entries = faq.map(({ question, answer }) => ({ question, answer }));
+---
+
+<Base
+  title="Questions fréquentes"
+  description="Les réponses aux questions les plus posées avant de travailler ensemble."
+  faq={entries}
+>
+  <h1>Questions fréquentes</h1>
+  <Accordion items={items}>
+    {faq.map(({ id, answer }) => (
+      <p slot={id}>{answer}</p>
+    ))}
+  </Accordion>
+</Base>
