@@ -2,6 +2,7 @@
 # dépendance à wasm-bindgen, la liaison WebAssembly vivra dans des crates `-wasm` minces.
 [workspace]
 resolver = "3"
+exclude = ["packages/create/templates/client/worker"]
 members = [
     "crates/pp-color",
     "crates/pp-color-wasm",
