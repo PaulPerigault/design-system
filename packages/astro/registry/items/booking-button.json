@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "booking-button",
+  "type": "registry:ui",
+  "title": "BookingButton",
+  "description": "Lien vers un agenda externe, stylé en bouton, avec la sortie du site écrite en clair.",
+  "files": [
+    {
+      "path": "packages/astro/src/navigation/BookingButton.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/navigation/booking-button.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": ["--pp-font-size-0", "--pp-font-weight-regular", "--pp-space-3xs", "--pp-space-xs"],
+    "version": "0.0.0"
+  }
+}

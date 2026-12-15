@@ -600,6 +600,78 @@
   {
     "a11y": {
       "guaranteed": [
+        "Seules les adresses https sont acceptées : le composant refuse http, javascript: et les chemins relatifs.",
+        "rel=\"noopener noreferrer\", pas de target : aucun nouvel onglet imposé.",
+        "Cible d'au moins 44 px, comme Button."
+      ],
+      "integrator": [
+        "Écrire une mention de sortie claire dans note, traduite avec le reste du site.",
+        "Vérifier ce que le service d'agenda collecte avant de le lier : la page de confidentialité doit le dire."
+      ],
+      "keyboard": [
+        "Tab met le focus sur le lien ; Entrée l'ouvre dans le même onglet.",
+        "Aucune autre touche n'est gérée par le composant."
+      ],
+      "screenReader": [
+        "Le lien est annoncé avec son libellé suivi de la mention visible (par exemple « agenda externe »).",
+        "Le nom accessible contient le texte visible (WCAG 2.5.3)."
+      ]
+    },
+    "avoid": [
+      "Pour une action dans la page (envoyer, valider) : utiliser Button.",
+      "Pour un lien interne : utiliser un lien ordinaire ou Button avec href."
+    ],
+    "evidence": [
+      "[WCAG 2.5.3 Étiquette dans le nom](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)",
+      "[WCAG 3.2.5 Changement à la demande](https://www.w3.org/WAI/WCAG22/Understanding/change-on-request.html)",
+      "Tests : packages/astro/test/BookingButton.test.ts"
+    ],
+    "group": "navigation",
+    "props": [
+      {
+        "description": "Adresse de l'agenda, en `https:`.",
+        "fallback": "—",
+        "name": "`href` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Mention visible de la sortie du site, par exemple « agenda externe ».",
+        "fallback": "—",
+        "name": "`note` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Importance de l'action (défaut `primary`).",
+        "fallback": "—",
+        "name": "`tone`",
+        "type": "`\"primary\" | \"secondary\" | \"quiet\"`"
+      },
+      {
+        "description": "Taille (défaut `m`).",
+        "fallback": "—",
+        "name": "`size`",
+        "type": "`\"m\" | \"l\"`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "booking-button",
+    "snippet": "<BookingButton href=\"https://agenda.exemple.fr/atelier\" note=\"agenda externe\">\n  Prendre rendez-vous\n</BookingButton>",
+    "summary": "BookingButton mène à un agenda de rendez-vous hébergé ailleurs, avec la sortie du site écrite en clair.",
+    "title": "BookingButton",
+    "tokens": ["--pp-font-size-0", "--pp-font-weight-regular", "--pp-space-3xs", "--pp-space-xs"],
+    "use": [
+      "Proposer de prendre rendez-vous avec un service d'agenda tiers depuis la page de contact ou d'accueil.",
+      "Garder une seule action principale par vue : le ton secondaire convient aux pages déjà chargées."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "Repère nav nommé par label, liste ol avec `role=\"list\"`.",
         "Le dernier élément est rendu sans lien, avec `aria-current=\"page\"`.",
         "Liens soulignés, page courante en graisse : l’information ne repose pas sur la couleur.",
@@ -1391,6 +1463,104 @@
     "use": [
       "Choisir dans une longue liste connue, comme des pays ou des villes.",
       "Accepter aussi une saisie libre : le formulaire envoie le texte du champ."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
+        "Le numéro de téléphone est écrit comme donné ; le lien tel: ne garde que les chiffres et le +.",
+        "Un champ absent ne laisse aucun libellé ni trou ; un libellé manquant fait échouer le rendu.",
+        "Aucun texte en dur : tout vient des props."
+      ],
+      "integrator": [
+        "Fournir les libellés dans la langue du site.",
+        "Garder les mêmes coordonnées que dans les données structurées du site (JSON-LD) et les mentions légales."
+      ],
+      "keyboard": [
+        "Les liens tel: et mailto: reçoivent le focus dans l'ordre du document.",
+        "Aucune touche n'est gérée par le composant."
+      ],
+      "screenReader": [
+        "Les coordonnées sont dans un élément address, balisage prévu pour les coordonnées de contact.",
+        "Les horaires forment une liste de description nommée par le libellé fourni."
+      ]
+    },
+    "avoid": [
+      "Pour un formulaire : utiliser Field, Input et Textarea.",
+      "Pour le contenu d'un pied de page entier : utiliser SiteFooter."
+    ],
+    "evidence": [
+      "[WCAG 1.3.1 Information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)",
+      "[HTML Standard, élément address](https://html.spec.whatwg.org/multipage/sections.html#the-address-element)",
+      "Tests : packages/astro/test/ContactCard.test.ts"
+    ],
+    "group": "content",
+    "props": [
+      {
+        "description": "Nom de l'entreprise, titre de la carte.",
+        "fallback": "—",
+        "name": "`name` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Niveau du titre : `h2` (défaut) ou `h3`.",
+        "fallback": "`'h2'`",
+        "name": "`headingLevel`",
+        "type": "`\"h2\" | \"h3\"`"
+      },
+      {
+        "description": "Lignes de l'adresse postale, dans l'ordre d'écriture.",
+        "fallback": "`[]`",
+        "name": "`address`",
+        "type": "`string[]`"
+      },
+      {
+        "description": "Numéro de téléphone tel qu'on veut l'afficher.",
+        "fallback": "—",
+        "name": "`phone`",
+        "type": "`string`"
+      },
+      {
+        "description": "Adresse de courriel.",
+        "fallback": "—",
+        "name": "`email`",
+        "type": "`string`"
+      },
+      {
+        "description": "Horaires : un jour ou une plage de jours et l'amplitude, par exemple « Mardi au vendredi ».",
+        "fallback": "`[]`",
+        "name": "`hours`",
+        "type": "`{ days: string; time: string; }[]`"
+      },
+      {
+        "description": "Libellés des rubriques : requis pour chaque rubrique présente.",
+        "fallback": "—",
+        "name": "`labels` (obligatoire)",
+        "type": "`{ phone?: string; email?: string; hours?: string; }`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "contact-card",
+    "snippet": "<ContactCard\n  name=\"Atelier Roche\"\n  address={['12 rue des Tanneurs', '49100 Angers']}\n  phone=\"+33 2 00 00 00 00\"\n  email=\"contact@atelier-roche.example\"\n  hours={[{ days: 'Mardi au vendredi', time: '9 h à 18 h' }]}\n  labels={{ phone: 'Téléphone', email: 'Courriel', hours: 'Horaires' }}\n/>",
+    "summary": "ContactCard présente les coordonnées d'une entreprise : adresse, téléphone, courriel et horaires.",
+    "title": "ContactCard",
+    "tokens": [
+      "--pp-color-fg",
+      "--pp-color-muted",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-1",
+      "--pp-size-measure",
+      "--pp-space-3xs",
+      "--pp-space-xs"
+    ],
+    "use": [
+      "Donner les coordonnées sur la page de contact ou dans un pied de page.",
+      "Faire de l'adresse postale, du téléphone et du courriel des liens utilisables sur mobile."
     ]
   },
   {

@@ -1,0 +1,55 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import BookingButtonExamples from '../../components/examples/booking-button.astro';
+
+const snippet = `<BookingButton href="https://agenda.exemple.fr/atelier" note="agenda externe">
+  Prendre rendez-vous
+</BookingButton>`;
+---
+
+<ComponentPage
+  slug="booking-button"
+  title="BookingButton"
+  summary="BookingButton mène à un agenda de rendez-vous hébergé ailleurs, avec la sortie du site écrite en clair."
+  use={[
+    "Proposer de prendre rendez-vous avec un service d'agenda tiers depuis la page de contact ou d'accueil.",
+    'Garder une seule action principale par vue : le ton secondaire convient aux pages déjà chargées.',
+  ]}
+  avoid={[
+    'Pour une action dans la page (envoyer, valider) : utiliser Button.',
+    'Pour un lien interne : utiliser un lien ordinaire ou Button avec href.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      "Tab met le focus sur le lien ; Entrée l'ouvre dans le même onglet.",
+      "Aucune autre touche n'est gérée par le composant.",
+    ],
+    screenReader: [
+      'Le lien est annoncé avec son libellé suivi de la mention visible (par exemple « agenda externe »).',
+      'Le nom accessible contient le texte visible (WCAG 2.5.3).',
+    ],
+    guaranteed: [
+      'Seules les adresses https sont acceptées : le composant refuse http, javascript: et les chemins relatifs.',
+      'rel="noopener noreferrer", pas de target : aucun nouvel onglet imposé.',
+      "Cible d'au moins 44 px, comme Button.",
+    ],
+    integrator: [
+      'Écrire une mention de sortie claire dans note, traduite avec le reste du site.',
+      "Vérifier ce que le service d'agenda collecte avant de le lier : la page de confidentialité doit le dire.",
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 2.5.3 Étiquette dans le nom',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html',
+    },
+    {
+      label: 'WCAG 3.2.5 Changement à la demande',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/change-on-request.html',
+    },
+    { label: 'Tests : packages/astro/test/BookingButton.test.ts' },
+  ]}
+>
+  <BookingButtonExamples />
+</ComponentPage>

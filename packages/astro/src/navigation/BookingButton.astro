@@ -1,0 +1,42 @@
+---
+import '../forms/button.css';
+import './booking-button.css';
+import { button } from '../forms/button-variants';
+
+/**
+ * BookingButton : lien vers un agenda de prise de rendez-vous hébergé ailleurs, stylé en
+ * bouton. Zéro JavaScript, aucun `style`, aucun texte en dur : le libellé est le slot et la
+ * mention « agenda externe » arrive par `note`, visible, pour que personne ne soit surpris de
+ * quitter le site (WCAG 3.2.2 ; le nom accessible contient le libellé visible, 2.5.3). Le lien
+ * s'ouvre dans le même onglet, avec `rel="noopener noreferrer"`. Seules les adresses `https:`
+ * sont acceptées.
+ */
+interface Props {
+  /** Adresse de l'agenda, en `https:`. */
+  href: string;
+  /** Mention visible de la sortie du site, par exemple « agenda externe ». */
+  note: string;
+  /** Importance de l'action (défaut `primary`). */
+  tone?: 'primary' | 'secondary' | 'quiet';
+  /** Taille (défaut `m`). */
+  size?: 'm' | 'l';
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const HTTPS = /^https:\/\/[^\s/]+/;
+const { href, note, tone, size, class: className } = Astro.props;
+if (!HTTPS.test(href)) throw new Error('BookingButton : « href » doit être une adresse https.');
+if (note.trim() === '') throw new Error('BookingButton : « note » est obligatoire.');
+---
+
+<a
+  class:list={[button({ tone, size }), 'pp-booking', className]}
+  href={href}
+  rel="noopener noreferrer"
+>
+  <span>
+    <slot />
+  </span>
+  <span class="pp-booking__note">{note}</span>
+</a>

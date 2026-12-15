@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "contact-card",
+  "type": "registry:ui",
+  "title": "ContactCard",
+  "description": "Coordonnées d'une entreprise : adresse, téléphone, courriel et horaires.",
+  "files": [
+    {
+      "path": "packages/astro/src/content/ContactCard.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/content/contact-card.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": [
+      "--pp-color-fg",
+      "--pp-color-muted",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-1",
+      "--pp-size-measure",
+      "--pp-space-3xs",
+      "--pp-space-xs"
+    ],
+    "version": "0.0.0"
+  }
+}

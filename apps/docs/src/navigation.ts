@@ -62,6 +62,7 @@ export const GROUPS: readonly DocGroup[] = [
       link('stat', 'Stat'),
       link('pricing-table', 'PricingTable'),
       link('testimonial', 'Testimonial'),
+      link('contact-card', 'ContactCard'),
       link('hero', 'Hero'),
       link('timeline', 'Timeline'),
       link('milestones-3d', 'Milestones3D'),
@@ -81,6 +82,7 @@ export const GROUPS: readonly DocGroup[] = [
       link('site-header', 'SiteHeader'),
       link('site-footer', 'SiteFooter'),
       link('skip-link', 'SkipLink'),
+      link('booking-button', 'BookingButton'),
     ],
   },
   {
