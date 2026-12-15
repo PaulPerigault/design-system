@@ -1,0 +1,23 @@
+---
+import type { Post } from '../lib/blog.ts';
+import { isoDay, longDate, readingMinutes } from '../lib/blog.ts';
+
+interface Props {
+  post: Post;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { post, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<article>
+  <Heading>
+    <a href={`/blog/${post.slug}/`}>{post.title}</a>
+  </Heading>
+  <p>
+    <time datetime={isoDay(post.date)}>{longDate(post.date)}</time>· {readingMinutes(post.body)} min
+    de lecture
+  </p>
+  <p>{post.description}</p>
+</article>

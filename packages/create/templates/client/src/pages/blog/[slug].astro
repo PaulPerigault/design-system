@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Prose from '@paulperigault/astro/Prose.astro';
+import Base from '../../layouts/Base.astro';
+import { isoDay, longDate, readingMinutes } from '../../lib/blog.ts';
+import { allPosts } from '../../lib/posts.ts';
+
+export async function getStaticPaths() {
+  const visible = new Set((await allPosts()).map((post) => post.slug));
+  const entries = await getCollection('blog', ({ id }) => visible.has(id));
+  return entries.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <article>
+    <h1>{entry.data.title}</h1>
+    <p>
+      <time datetime={isoDay(entry.data.date)}>{longDate(entry.data.date)}</time>·{' '}
+      {readingMinutes(entry.body ?? '')} min de lecture
+    </p>
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</Base>
