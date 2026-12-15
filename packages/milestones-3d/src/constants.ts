@@ -6,8 +6,18 @@ export const MAX_CODE_LENGTH = 16;
 /** Identifiant réservé de l'objectif dans la scène (refusé pour un jalon : `@` n'est pas admis). */
 export const GOAL_ID = '@goal';
 
-/** Canevas compact : plus étroit que ce nombre de pixels CSS (téléphone), cadrage de l'active seule. */
+/**
+ * Canevas compact : plus étroit ou plus bas que ce nombre de pixels CSS, cadrage de l'active seule.
+ * Le cadrage groupé donne au badge 0,32 de la hauteur de la scène (test `framing.rs`) : 154 px à
+ * 480 px de haut. En dessous, seul le cadrage compact atteint 150 px (issue #412).
+ */
 export const COMPACT_MAX_CSS_PX = 480;
+/**
+ * Scène compacte et basse : moins haute que ce nombre de pixels CSS, la médaille active prend toute
+ * la hauteur, sans place d'étiquette dessous (le panneau de détail porte le même texte). Avec cette
+ * place, le badge couvre 0,48 de la hauteur (`framing.rs`) : 154 px à 320 px, trop peu en dessous.
+ */
+export const SHORT_MAX_CSS_PX = 320;
 
 /** Délai laissé au navigateur pour restaurer un contexte perdu, avant le repli définitif. */
 export const CONTEXT_RESTORE_TIMEOUT_MS = 2000;

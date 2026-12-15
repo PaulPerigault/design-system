@@ -1,0 +1,14 @@
+---
+import Alert from '@paulperigault/astro/Alert.astro';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Message envoyé" description="Votre message a bien été envoyé." noindex>
+  <h1>Message envoyé</h1>
+  <Alert tone="passed" toneLabel="Réussi" live="polite">
+    Merci, nous vous répondons par courriel.
+  </Alert>
+  <p>
+    <a href="/">Retour à l'accueil</a>
+  </p>
+</Base>

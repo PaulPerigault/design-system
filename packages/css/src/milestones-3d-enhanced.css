@@ -9,6 +9,12 @@
   /* Hauteur de défilement par étape, en fractions de la hauteur d'écran (ADR-0013). */
   --milestones-step: 70svh;
   --milestones-screen: 100svh;
+  /*
+   * Plancher de la scène sous 48rem (issue #412) : le panneau de détail défile dans ce qui
+   * reste (`max-block-size: min(40svh, 100%)`, `milestones-3d-panel.css`).
+   * 40svh = 267 px à 667 px de haut, badge actif de 159 px (cadrage bas, `framingOf`).
+   */
+  --milestones-stage-min: 40svh;
 }
 
 .pp-milestones__stage {
@@ -22,7 +28,9 @@
 .pp-milestones[data-state] .pp-milestones__frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto auto minmax(var(--pp-size-control-height), auto);
+  grid-template-rows:
+    auto minmax(var(--milestones-stage-min), 1fr) auto auto
+    minmax(var(--pp-size-control-height), auto);
   grid-template-areas: 'skip' 'stage' 'panel' 'list' 'nav';
   gap: var(--pp-space-xs);
   box-sizing: border-box;

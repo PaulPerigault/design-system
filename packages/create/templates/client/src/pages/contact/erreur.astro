@@ -1,0 +1,15 @@
+---
+import Alert from '@paulperigault/astro/Alert.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.ts';
+---
+
+<Base title="Message non envoyé" description="Le message n'a pas pu être envoyé." noindex>
+  <h1>Message non envoyé</h1>
+  <Alert tone="failed" toneLabel="Échec" live="assertive">
+    Le formulaire a été refusé ou le service est indisponible. Votre message n'est pas parti.
+  </Alert>
+  <p>
+    <a href="/contact/">Revenir au formulaire</a> ou écrire à {site.email}.
+  </p>
+</Base>

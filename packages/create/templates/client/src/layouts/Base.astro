@@ -1,0 +1,64 @@
+---
+import '@paulperigault/css';
+import Container from '@paulperigault/astro/Container.astro';
+import SiteFooter from '@paulperigault/astro/SiteFooter.astro';
+import SiteHeader from '@paulperigault/astro/SiteHeader.astro';
+import SiteNav from '@paulperigault/astro/SiteNav.astro';
+import Seo from '../components/Seo.astro';
+import { site } from '../site.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const path = Astro.url.pathname;
+const withCurrent = (items: readonly { label: string; href: string }[]) =>
+  items.map((item) => ({ ...item, current: item.href === path }));
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Seo title={title} description={description} noindex={noindex} />
+  </head>
+  <body>
+    <a class="skip" href="#contenu">
+      Aller au contenu
+    </a>
+    <SiteHeader>
+      <a slot="signature" href="/">
+        {site.name}
+      </a>
+      <SiteNav slot="navigation" label="Navigation principale" items={withCurrent(site.nav)} />
+    </SiteHeader>
+    <Container as="main" width="measure" gutter="m">
+      <div id="contenu" tabindex="-1">
+        <slot />
+      </div>
+    </Container>
+    <SiteFooter>
+      <p slot="identity">{site.name}</p>
+      <p slot="contact">{site.email}</p>
+      <SiteNav slot="links" label="Informations légales" items={withCurrent(site.legal)} />
+    </SiteFooter>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    inset-inline-start: var(--pp-space-s);
+    inset-block-start: calc(-1 * var(--pp-space-3xl));
+    padding: var(--pp-space-xs) var(--pp-space-s);
+    background: var(--pp-color-surface);
+  }
+
+  .skip:focus {
+    inset-block-start: var(--pp-space-s);
+  }
+</style>

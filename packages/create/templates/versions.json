@@ -1,6 +1,7 @@
 {
   "@commitlint/cli": "20.5.3",
   "@commitlint/config-conventional": "20.5.3",
+  "@paulperigault/astro": "0.0.0",
   "@paulperigault/css": "0.0.0",
   "@paulperigault/guards": "0.0.0",
   "@paulperigault/mcp": "0.0.0",

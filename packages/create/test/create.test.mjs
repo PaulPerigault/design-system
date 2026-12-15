@@ -43,7 +43,7 @@ describe('create : package.json', () => {
     const all = { ...manifest.dependencies, ...manifest.devDependencies };
     const deps = ['@paulperigault/css', '@paulperigault/tokens', 'astro'];
     expect(Object.keys(manifest.dependencies)).toEqual(deps);
-    expect(all).toEqual(template.versions);
+    expect(all).toEqual({ ...template.versions, '@paulperigault/astro': undefined });
     expect(Object.values(all).every((version) => /^\d+\.\d+\.\d+$/.test(version))).toBe(true);
     expect(() => sitePackageJson('x', { ...all, astro: '^7.0.0' })).toThrow('astro');
   });
@@ -105,7 +105,7 @@ describe('gabarit', () => {
   it('ignore les entrées commençant par `.` (.DS_Store)', () => {
     const e = (name, dir = false) => ({ name, isDirectory: () => dir });
     const tree = { '/t/site': [e('.DS_Store'), e('a'), e('s', true)], '/t/site/s': [e('.x')] };
-    const io = { cwd: '/', readdir: (dir) => tree[dir], readText: () => '{}' };
+    const io = { cwd: '/', readdir: (dir) => tree[dir], readText: () => '{}', exists: () => false };
     expect(loadTemplate(io, '/t').files.map((file) => file.path)).toEqual(['a']);
   });
 

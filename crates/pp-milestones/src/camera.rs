@@ -21,6 +21,9 @@ pub const CLOSE_FILL_NARROW: f32 = 0.4;
 /// Canevas compact (téléphone, scène étroite) : le support couvre `CLOSE_FILL_COMPACT` de la
 /// demi-largeur, le badge (88 %) fait au moins 150 px à 390 px d'écran.
 pub const CLOSE_FILL_COMPACT: f32 = 0.64;
+/// Canevas compact et bas (issue #412) : départ de la recherche plus près que la place disponible ;
+/// le contrôle des marges de `camera_fit` fixe la taille finale (la plus grande qui tient).
+pub const CLOSE_FILL_SHORT: f32 = 0.72;
 pub const CLOSE_FILL_MOBILE: f32 = 0.6;
 const WIDE_SPAN: f32 = 0.5;
 pub const NARROW_ASPECT: f32 = 1.3;
@@ -73,9 +76,13 @@ pub fn focus(s: f32) -> f32 {
 /// Part de remplissage selon le cadre : `CLOSE_FILL_NARROW` en portrait et presque carré (bureau,
 /// scène à côté du panneau), jusqu'à `CLOSE_FILL_MOBILE` à `NARROW_ASPECT` (mobile, scène basse et
 /// large), puis retour à `CLOSE_FILL` en paysage large.
-fn close_fill(aspect: f32, compact: bool) -> f32 {
-    if compact {
-        return CLOSE_FILL_COMPACT;
+fn close_fill(aspect: f32, framing: Framing) -> f32 {
+    if framing.compact {
+        return if framing.short {
+            CLOSE_FILL_SHORT
+        } else {
+            CLOSE_FILL_COMPACT
+        };
     }
     if aspect <= 1.0 {
         return CLOSE_FILL_NARROW;
@@ -94,12 +101,15 @@ fn close_fill(aspect: f32, compact: bool) -> f32 {
     )
 }
 
-/// Format du canevas : rapport largeur/hauteur, et `compact` quand il est étroit en pixels CSS
-/// (téléphone) : seule la médaille active est alors cadrée, en grand.
+/// Format du canevas : rapport largeur/hauteur, `compact` quand il est étroit ou bas en pixels CSS
+/// (téléphone) : seule la médaille active est alors cadrée, en grand. `short` (compact seulement) :
+/// scène trop basse pour loger le badge à sa taille utile et l'étiquette dessous ; la médaille prend
+/// toute la hauteur, l'étiquette cède (le panneau de détail porte le même texte, issue #412).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Framing {
     pub aspect: f32,
     pub compact: bool,
+    pub short: bool,
 }
 
 impl Framing {
@@ -108,6 +118,7 @@ impl Framing {
         Self {
             aspect,
             compact: false,
+            short: false,
         }
     }
 }
@@ -123,7 +134,7 @@ pub fn close_distance(aspect: f32) -> f32 {
 #[must_use]
 pub fn fit_distance(framing: Framing) -> f32 {
     let aspect = safe_aspect(framing.aspect);
-    let fill = close_fill(aspect, framing.compact);
+    let fill = close_fill(aspect, framing);
     let half_extent = (vertical_fov(aspect) * HALF).tan() * aspect.min(1.0);
     (MEDAL_RADIUS / (fill * half_extent)).min(MAX_CLOSE_DISTANCE)
 }

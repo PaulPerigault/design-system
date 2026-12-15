@@ -40,8 +40,8 @@ export interface RawScene {
   warmed(): boolean;
   frame(now: number): boolean;
   resize(width: number, height: number): void;
-  /** Canevas étroit en pixels CSS : la scène cadre la médaille active seule, en grand. */
-  setCompact(compact: boolean): void;
+  /** Format en pixels CSS (`framingOf`) : active seule en grand ; sans place d'étiquette. */
+  setFraming(compact: boolean, short: boolean): void;
   setTheme(theme: Float32Array): void;
   setProgress(progress: number): void;
   progressOf(id: string): number;

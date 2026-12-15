@@ -54,8 +54,12 @@ describe('états du composant', () => {
     const near = rule(".pp-milestones__panel[data-near='false']");
     expect(near).toMatch(/visibility:\s*hidden/);
     expect(near).not.toContain('display');
+    // Issue #412 : la scène garde un plancher, le panneau cède et défile dans sa rangée.
     expect(rule('.pp-milestones[data-state] .pp-milestones__panel')).toMatch(
-      /max-block-size:\s*40svh/,
+      /max-block-size:\s*min\(40svh,\s*100%\)/,
+    );
+    expect(rule('.pp-milestones[data-state] .pp-milestones__frame')).toMatch(
+      /minmax\(var\(--milestones-stage-min\),\s*1fr\)/,
     );
   });
 

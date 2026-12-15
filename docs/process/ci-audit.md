@@ -55,3 +55,12 @@ Source : `gh run view` sur les runs de `develop` (#31, #32) et de la PR `docs/pr
 Visuel : 198 captures comparées en 3 min, dans un seul job (une installation, un Chromium, un build)
 au lieu de 13 jobs. Il est appelé par `ci` sur les PR de rendu seulement et exigé par l'agrégat `ci`.
 Périmètre, poids et procédure de régénération : `docs/process/visual-references.md`.
+
+## Hooks (issue #177, 2026-12-15)
+
+Sans hook local, un fichier de plus de 120 lignes n'apparaissait qu'en CI (`guard`), après la PR
+(#169). Hook retenu : `pre-commit` lance `npx lint-staged` puis `npm run check:size`. Ce contrôle
+parcourt `packages`, `apps` et `tools` sans build ni test : il ne rallonge pas le commit de façon
+notable. Un dépassement bloque le commit avec le message de `check:size` (fichier, nombre de
+lignes, maximum). Le `pre-push` reste supprimé et `npm run verify` ne tourne pas en local par hook :
+le piège de Windows (tests déjà rouges, contournement par `HUSKY=0`) ne revient pas.

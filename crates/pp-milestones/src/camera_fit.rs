@@ -41,6 +41,15 @@ fn disc(center: Vec3, camera: &Camera, matrix: glam::Mat4, aspect: f32) -> Optio
     Some((middle, Vec2::new(half_x, half_x * aspect)))
 }
 
+/// Place de l'étiquette sous l'active : aucune pour une scène compacte et basse (`Framing::short`).
+fn label_room(framing: Framing) -> f32 {
+    match (framing.compact, framing.short) {
+        (true, true) => 0.0,
+        (true, false) => LABEL_ROOM_COMPACT,
+        _ => LABEL_ROOM,
+    }
+}
+
 fn camera_at_distance(
     index: usize,
     stops: usize,
@@ -50,11 +59,7 @@ fn camera_at_distance(
     let aspect = framing.aspect;
     let base = path_point(ordinal(index));
     let points = centers(index, stops, framing.compact);
-    let room = if framing.compact {
-        LABEL_ROOM_COMPACT
-    } else {
-        LABEL_ROOM
-    };
+    let room = label_room(framing);
     // Active seule : elle est centrée au-dessus de la place de son étiquette.
     let lift = if points.len() == 1 { room * HALF } else { 0.0 };
     let eye = base + elevated_back(ordinal(index), FACE_PITCH) * distance;

@@ -13,6 +13,7 @@ const CODE_USAGE = 2;
 const OPTIONS = {
   'dry-run': { type: 'boolean' },
   force: { type: 'boolean' },
+  client: { type: 'boolean' },
   from: { type: 'string' },
   out: { type: 'string' },
   'accent-hue': { type: 'string' },
@@ -32,6 +33,7 @@ export const USAGE = [
   '  --dry-run          liste les écritures sans rien écrire',
   '  --from <dossier>   paquet astro hors node_modules (add, eject, diff)',
   `  --out <dossier>    dossier cible d’eject (défaut : ${DEFAULT_OUT})`,
+  '  --client           create : site de livraison (contenu, contact, légal, SEO, infra)',
   '  --force            eject : écrase les copies et l’entrée du verrou',
   '  --accent-hue <deg> create : teinte d’accent du site (OKLCH, 0 à 360)',
   '  --font-stack <pile> create : pile de la police de texte du site',
@@ -50,7 +52,11 @@ function usageError(io: CreateIo, message: string): number {
 /** Lance la commande ; seul `create` charge le gabarit. Une erreur levée par la commande vaut 2. */
 function dispatch(
   { name, rest }: { name: CommandName; rest: string[] },
-  values: { 'dry-run'?: boolean | undefined; force?: boolean | undefined } & {
+  values: {
+    'dry-run'?: boolean | undefined;
+    force?: boolean | undefined;
+    client?: boolean | undefined;
+  } & {
     from?: string | undefined;
     out?: string | undefined;
     'accent-hue'?: string | undefined;
@@ -68,6 +74,7 @@ function dispatch(
     positionals: rest,
     dryRun: values['dry-run'] === true,
     force,
+    client: values.client,
     from,
     out,
     accentHue: values['accent-hue'],
