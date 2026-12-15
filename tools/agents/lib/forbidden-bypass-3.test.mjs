@@ -27,6 +27,16 @@ const BYPASSES = Object.entries({
     'cat .git/config',
   ],
   'globs de rg': ["rg -g '.e[n]v' x", "rg x -g '.*'", 'rg --iglob=.env x', 'rg --files'],
+  'unicode, tsc, diff récursif, secrets': [
+    'rm -r toolſ/agents',
+    'cat .ſecrets',
+    'npx tsc tools/agents/run.ts',
+    'npx tsc -p tsconfig.json',
+    'diff -r src .',
+    'cat id_ed25519',
+    'rm -r .agents',
+    'npx vitest run -u',
+  ],
   'lectures hors index': [
     'git diff --no-index a b',
     'git blame --contents x y',

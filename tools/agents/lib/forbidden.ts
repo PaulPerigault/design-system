@@ -2,7 +2,7 @@
 // n'est admis que si programme et arguments sont nommés ici ; alignée sur .kiro/agents/*.json (test).
 
 import { gitSafe, grepSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
-import { ROUTE } from './shell-words.ts';
+import { NON_ASCII, PATTERN, ROUTE } from './shell-words.ts';
 import { copySafe, mkdirSafe, npxSafe, rmSafe } from './forbidden-paths.ts';
 
 export type Profile = 'lead' | 'worker' | 'reviewer';
@@ -20,9 +20,7 @@ const ENV_PREFIX = /^(?:PP_[A-Z0-9_]+|CI)=[\w.-]*$/;
 // Chemin absolu, `~` ou `..` en début de mot, après `=`, `:`, `,` ou collé à une option (`-f/x`).
 const OUTSIDE = /(?:^|[=:,]|^-[\w-]*)(?:\/(?!dev\/null$)|~)|(?:^|[/=:,]|^-[\w-]*)\.\.(?:\/|$)/;
 const SENSITIVE =
-  /\.npmrc|(?:^|[/=:,]|^-[\w-]*)(?:\.env|\.git(?:\/|$))|\.secrets|id_rsa|\.aws|\.ssh/i;
-// Joker, classe ou accolade : non citées, le hook les refuse ; citées, seuls grep et rg (motifs).
-const PATTERN = /[*[\]{}]|(?<!\$)\?/;
+  /\.npmrc|(?:^|[/=:,]|^-[\w-]*)(?:\.env|\.git(?:\/|$))|\.secrets|id_rsa|id_ed25519|\.netrc|\.gnupg|\.pem|\.aws|\.ssh/i;
 const PATTERN_READERS = new Set(['grep', 'rg']);
 const LEAD_LOG = /^docs\/lots\/[\w.-]+$/;
 const GIT_READ = /^(?:status|diff|log|show|ls-files|rev-parse|blame|for-each-ref)$/;
@@ -68,11 +66,12 @@ const npx: Rule = (args, profile) =>
 const git: Rule = (args) => GIT_READ.test(args[0] ?? '') && gitSafe(args);
 
 // Sans `cd` : les chemins sont jugés depuis la racine du worktree (`cd tools && rm -r agents`).
-const READERS = 'ls cat head tail wc cut tr diff echo pwd test sleep'.split(' ');
+const READERS = 'ls cat head tail wc cut tr echo pwd test sleep'.split(' ');
 const READ: [string, Rule][] = [
   ...READERS.map((name): [string, Rule] => [name, any]),
   ['grep', grepSafe],
   ['rg', rgSafe],
+  ['diff', without(/^-[^-]*[rR]|^--rec/)],
   ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls|files0-from)$/)],
   ['sort', sortSafe],
   ['git', git],
@@ -94,8 +93,9 @@ const pathReason = (words: string[]): string | null => {
   return words.some((word) => SENSITIVE.test(word)) ? 'fichier sensible' : null;
 };
 const patternReason = (command: string, words: string[]): string | null =>
-  !PATTERN_READERS.has(command) && words.some((word) => PATTERN.test(word) && !ROUTE.test(word))
-    ? 'joker, classe ou accolade'
+  !PATTERN_READERS.has(command) &&
+  words.some((word) => (PATTERN.test(word) && !ROUTE.test(word)) || NON_ASCII.test(word))
+    ? 'joker, accolade ou caractère non ASCII'
     : null;
 
 const writable = (target: string, profile: Profile): boolean =>

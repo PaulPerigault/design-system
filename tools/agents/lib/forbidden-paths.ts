@@ -6,7 +6,14 @@
 type ArgsRule = (args: string[]) => boolean;
 
 const PROTECTED_ROOTS = ['tools'];
-const PROTECTED_ANYWHERE = new Set(['.git', '.kiro', '.claude', '.github', 'node_modules']);
+const PROTECTED_ANYWHERE = new Set([
+  '.git',
+  '.kiro',
+  '.claude',
+  '.github',
+  '.agents',
+  'node_modules',
+]);
 // Joker, classe ou accolade : le shell en ferait d'autres chemins que ceux qu'on lit ici.
 const PATTERN = /[*?[\]{}]/;
 // cp et mv : dossier cible en option (`-t`, `--target-directory`), valeur collée ou non.
@@ -44,16 +51,18 @@ export const mkdirSafe: ArgsRule = rmSafe;
 // d'extension est refusée), sauf la configuration Playwright de la documentation ; en écriture
 // (`--write`, `--fix`, `-w`), au moins un chemin nommé et aucun chemin protégé.
 const NPX_OPTIONS = new Map([
-  ['vitest', /^(?:--project|-u|--update|--run)(?:=[\w.-]+)?$/],
+  ['vitest', /^(?:--project|--run)(?:=[\w.-]+)?$/],
   ['eslint', /^(?:--fix|--no-warn-ignored|--max-warnings(?:=\d+)?)$/],
   ['prettier', /^(?:--check|--write|--list-different|-l)$/],
   ['tsc', /^(?:-p|--project|--noEmit)$/],
-  ['playwright', /^(?:--project|--update-snapshots|-c)(?:=[\w.-]+)?$/],
+  ['playwright', /^(?:--project(?:=[\w.-]+)?|--update-snapshots|-c)$/],
 ]);
 const NPX_WRITE = /^(?:--write|--fix|-w)(?:=|$)/;
 const PLAYWRIGHT_CONFIG = ['-c', 'apps/docs/playwright.config.ts'];
 
+// tsc émet à côté des sources sans `--noEmit`.
 const optionsSafe = (tool: string, args: string[]): boolean =>
+  (tool !== 'tsc' || args.includes('--noEmit')) &&
   args.every((arg, index) => {
     if (!arg.startsWith('-')) return args[index - 1] !== '-c' || arg === PLAYWRIGHT_CONFIG[1];
     return NPX_OPTIONS.get(tool)?.test(arg) ?? false;

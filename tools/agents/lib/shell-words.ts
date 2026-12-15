@@ -26,6 +26,10 @@ export function expands(raw: string): boolean {
 }
 
 /** Vrai si le mot brut `raw` contient un joker, une classe ou une accolade hors guillemets. */
+// Joker, classe ou accolade : non citées, le hook les refuse ; citées, seuls grep et rg (motifs).
+export const PATTERN = /[*[\]{}]|(?<!\$)\?/;
+// Repli de casse des systèmes de fichiers (`ſ` vaut `s`) : un nom non ASCII est ambigu.
+export const NON_ASCII = /[^\t -~]/;
 // Route dynamique d'Astro (`[id].astro`) : un nom de fichier, pas une classe de joker.
 export const ROUTE = /^[\w./-]*\[(?:\.\.\.)?\w+\]\.astro$/;
 
