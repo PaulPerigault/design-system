@@ -65,7 +65,7 @@ function dependencies({ manifest }: SiteSnapshot): Finding[] {
     );
 }
 
-function content({ texts, files }: SiteSnapshot): Finding[] {
+function content({ texts }: SiteSnapshot): Finding[] {
   const out: Finding[] = [];
   const marked = Object.entries(texts).filter(([, text]) => PLACEHOLDER.test(text));
   if (marked.length > 0) {
@@ -82,11 +82,11 @@ function content({ texts, files }: SiteSnapshot): Finding[] {
     }
   }
   const config = texts['astro.config.mjs'] ?? '';
-  if (files.has('astro.config.mjs') && config.includes(FICTIONAL_HOST)) {
+  if (config.includes(FICTIONAL_HOST) && !config.includes('SITE_URL')) {
     out.push(
       found(
         'avert',
-        `adresse publique fictive (${FICTIONAL_HOST}) : définir SITE_URL au déploiement`,
+        `adresse publique fictive (${FICTIONAL_HOST}) écrite en dur : la lire de SITE_URL`,
       ),
     );
   }

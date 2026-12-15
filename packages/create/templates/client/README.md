@@ -31,6 +31,8 @@ publique) à la construction : `SITE_URL=https://exemple.fr npm run build`.
 
 ## Mise en ligne
 
+La liste de contrôle est dans `LIVRAISON.md`.
+
 Rien n'est déployé par ce dépôt. Suivre `infra/README.md`, après `npm run launch`.
 
 ## Blog et flux RSS

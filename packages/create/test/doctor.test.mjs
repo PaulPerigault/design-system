@@ -66,6 +66,10 @@ describe('doctor', () => {
     for (const part of ['page 404', 'package-lock.json', 'exemple.invalid', '@paulperigault/css']) {
       expect(text).toContain(part);
     }
+    const fromEnv = "site: process.env.SITE_URL ?? 'https://exemple.invalid'";
+    expect(run({ ...GOOD, '/s/astro.config.mjs': fromEnv }, '/s').out.join('\n')).not.toContain(
+      'exemple.invalid',
+    );
   });
 
   it('ignore node_modules et refuse un dossier introuvable', () => {
