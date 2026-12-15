@@ -1,0 +1,55 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import SkipLinkExamples from '../../components/examples/skip-link.astro';
+
+const snippet = `<SkipLink>Aller au contenu</SkipLink>
+<header>…</header>
+<main id="contenu">…</main>`;
+---
+
+<ComponentPage
+  slug="skip-link"
+  title="SkipLink"
+  summary="SkipLink permet de passer l’en-tête au clavier : premier lien de la page, visible au focus."
+  use={[
+    'Placer en premier enfant du body, avant l’en-tête, sur chaque page.',
+    'Viser l’identifiant du conteneur principal (par défaut #contenu).',
+  ]}
+  avoid={[
+    'Pour naviguer entre sections d’une page longue : utiliser SiteNav ou un sommaire.',
+    'Ne pas le masquer avec display: none : il doit rester focalisable.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Tab depuis le haut de la page : le lien reçoit le focus et apparaît.',
+      'Entrée : le focus passe au contenu principal.',
+    ],
+    screenReader: [
+      'Le lien est annoncé avec son libellé : le slot est obligatoire en pratique.',
+      'La cible doit exister : le composant ne vérifie que la forme de l’ancre.',
+    ],
+    guaranteed: [
+      'Cible d’au moins la taille minimale (WCAG 2.5.8).',
+      'Invisible sans focus, jamais retiré de l’ordre de tabulation.',
+      'Aucun JavaScript, aucun style en ligne.',
+    ],
+    integrator: [
+      'L’élément main porte l’identifiant visé et, si besoin, tabindex=-1 pour recevoir le focus.',
+      'Traduire le libellé sur un site anglais.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 2.4.1 Contourner des blocs',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html',
+    },
+    {
+      label: 'WCAG 2.5.8 Taille de la cible (minimum)',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+    },
+    { label: 'Tests : packages/astro/test/SkipLink.test.ts' },
+  ]}
+>
+  <SkipLinkExamples />
+</ComponentPage>

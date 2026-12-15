@@ -1,0 +1,42 @@
+---
+/**
+ * Testimonial : témoignage d'un client. `<figure>` avec `<blockquote>` pour la citation et
+ * `<figcaption>` pour l'auteur, son rôle et la source. Zéro JavaScript, aucun `style`, aucun
+ * guillemet ajouté par le composant : la citation arrive telle quelle. Une source vérifiable
+ * (`source`) rend l'avis contrôlable ; sans elle, ne pas présenter l'avis comme prouvé.
+ */
+import './testimonial.css';
+
+interface Props {
+  /** Texte de la citation, sans guillemets. */
+  quote: string;
+  /** Nom de la personne ou de l'entreprise qui témoigne. */
+  author: string;
+  /** Fonction ou contexte (par exemple « Gérante, atelier de reliure »). */
+  role?: string;
+  /** Où l'avis est publié (libellé et adresse), pour le contrôler. */
+  source?: { label: string; href: string };
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { quote, author, role, source, class: className } = Astro.props;
+if (quote.trim() === '' || author.trim() === '') {
+  throw new Error('Testimonial : « quote » et « author » sont obligatoires.');
+}
+---
+
+<figure class:list={['pp-testimonial', className]}>
+  <blockquote class="pp-testimonial__quote" cite={source?.href}>
+    <p>{quote}</p>
+  </blockquote>
+  <figcaption class="pp-testimonial__caption">
+    <span class="pp-testimonial__author">{author}</span>
+    {role && <span class="pp-testimonial__role">{role}</span>}
+    {source && (
+      <a class="pp-testimonial__source" href={source.href}>
+        {source.label}
+      </a>
+    )}
+  </figcaption>
+</figure>

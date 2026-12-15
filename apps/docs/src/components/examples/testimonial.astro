@@ -1,0 +1,15 @@
+---
+/** Exemples vivants de la page Testimonial : avec et sans source. */
+import Stack from '@paulperigault/astro/Stack.astro';
+import Testimonial from '@paulperigault/astro/Testimonial.astro';
+---
+
+<Stack space="m">
+  <Testimonial
+    quote="Le site était en ligne en trois jours, et il s’affiche vite sur mon téléphone."
+    author="Claire M."
+    role="Gérante, atelier de reliure"
+    source={{ label: 'Avis publié', href: '/utiliser/' }}
+  />
+  <Testimonial quote="Un devis clair, sans surprise." author="Atelier Roche" />
+</Stack>

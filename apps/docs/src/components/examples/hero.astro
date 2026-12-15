@@ -1,0 +1,31 @@
+---
+/** Exemples vivants de la page Hero : les trois dispositions. */
+import Button from '@paulperigault/astro/Button.astro';
+import Hero from '@paulperigault/astro/Hero.astro';
+import Stack from '@paulperigault/astro/Stack.astro';
+---
+
+<Stack space="l">
+  <Hero title="Des sites rapides pour les ateliers" headingLevel={2}>
+    <p>Conception, mise en ligne et suivi, au forfait.</p>
+    <Button slot="actions" href="/utiliser/">
+      Demander un devis
+    </Button>
+  </Hero>
+  <Hero title="Un devis sous deux jours" headingLevel={2} variant="centered">
+    <p>Décrivez votre projet, je réponds avec un prix fixe.</p>
+  </Hero>
+  <Hero title="Une page, un objectif" headingLevel={2} variant="split">
+    <p>Chaque page répond à une seule question du visiteur.</p>
+    <svg
+      slot="media"
+      viewBox="0 0 96 96"
+      width="96"
+      height="96"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="48" cy="48" r="40" fill="none" stroke="currentColor" stroke-width="2"></circle>
+    </svg>
+  </Hero>
+</Stack>

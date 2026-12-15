@@ -1,0 +1,29 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skip-link",
+  "type": "registry:ui",
+  "title": "SkipLink",
+  "description": "Lien d’évitement : premier lien de la page, visible au focus clavier.",
+  "files": [
+    {
+      "path": "packages/astro/src/navigation/SkipLink.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/navigation/skip-link.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": [
+      "--pp-color-bg",
+      "--pp-color-fg",
+      "--pp-color-line",
+      "--pp-size-rule",
+      "--pp-size-target-min",
+      "--pp-space-3xs",
+      "--pp-space-s"
+    ],
+    "version": "0.0.0"
+  }
+}

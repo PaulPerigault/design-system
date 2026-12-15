@@ -1,0 +1,26 @@
+---
+/**
+ * SkipLink : lien d'évitement, premier élément focalisable de la page (WCAG 2.4.1). Invisible
+ * tant qu'il n'a pas le focus, puis affiché en haut à l'inline-start avec une cible >= minimale.
+ * Zéro JavaScript, aucun `style`, aucun texte en dur : le libellé est le contenu du slot.
+ * `href` vise l'identifiant du conteneur principal (défaut `#contenu`).
+ */
+import './skip-link.css';
+
+interface Props {
+  /** Ancre du contenu principal, par exemple `#contenu`. Doit commencer par `#`. */
+  href?: `#${string}`;
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const ANCHOR = /^#.+/;
+const { href = '#contenu', class: className } = Astro.props;
+if (!ANCHOR.test(href)) {
+  throw new Error('SkipLink : « href » doit être une ancre (par exemple #contenu).');
+}
+---
+
+<a class:list={['pp-skip-link', className]} href={href}>
+  <slot />
+</a>
