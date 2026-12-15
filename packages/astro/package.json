@@ -81,6 +81,7 @@
     "./EmptyState.astro": "./src/content/EmptyState.astro",
     "./Skeleton.astro": "./src/feedback/Skeleton.astro",
     "./Stat.astro": "./src/content/Stat.astro",
+    "./PricingTable.astro": "./src/content/PricingTable.astro",
     "./Timeline.astro": "./src/content/Timeline.astro",
     "./Pagination.astro": "./src/navigation/Pagination.astro",
     "./SiteNav.astro": "./src/navigation/SiteNav.astro",

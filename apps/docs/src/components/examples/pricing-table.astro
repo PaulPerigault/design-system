@@ -1,0 +1,19 @@
+---
+/** Exemples vivants de la page PricingTable : trois offres dont une recommandée. */
+import PricingTable from '@paulperigault/astro/PricingTable.astro';
+
+const plans = [
+  { name: 'Essentiel', price: '490 €', features: ['Une page', 'Formulaire de contact'] },
+  {
+    name: 'Complet',
+    price: '990 €',
+    period: 'par site',
+    features: ['Cinq pages', 'Blog en Markdown', 'Référencement'],
+    cta: { label: 'Demander un devis', href: '/utiliser/' },
+    highlighted: true,
+  },
+  { name: 'Sur mesure', price: 'Sur devis', features: ['Besoins spécifiques'] },
+];
+---
+
+<PricingTable caption="Offres" plans={plans} />

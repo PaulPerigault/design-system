@@ -1,0 +1,61 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import PricingTableExamples from '../../components/examples/pricing-table.astro';
+
+const snippet = `<PricingTable
+  caption="Offres"
+  plans={[
+    { name: 'Essentiel', price: '490 €', features: ['Une page'] },
+    { name: 'Complet', price: '990 €', period: 'par site', features: ['Cinq pages'], highlighted: true,
+      cta: { label: 'Demander un devis', href: '/contact' } },
+  ]}
+/>`;
+---
+
+<ComponentPage
+  slug="pricing-table"
+  title="PricingTable"
+  summary="PricingTable présente des offres tarifaires côte à côte : nom, prix, contenu et lien d’action."
+  use={[
+    'Comparer deux à quatre offres sur une page de tarifs de prestataire.',
+    'Mettre une offre en avant sans que la couleur porte seule le sens.',
+  ]}
+  avoid={[
+    'Pour comparer de nombreux critères ligne à ligne : utiliser Table.',
+    'Pour un seul indicateur chiffré : utiliser Stat.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Seuls les liens d’action reçoivent le focus, dans l’ordre du document.',
+      'Aucune touche n’est gérée par le composant.',
+    ],
+    screenReader: [
+      'La section porte un nom (aria-label) ; chaque offre est un élément de liste avec un titre h3.',
+      'L’offre recommandée est annoncée par le texte « Recommandé ».',
+    ],
+    guaranteed: [
+      'La recommandation passe par un texte, pas par la couleur seule (WCAG 1.4.1).',
+      'Le lien d’action respecte la cible minimale de 24 px (WCAG 2.5.8).',
+      'Une colonne à 320 px, sans media query ni attribut style.',
+    ],
+    integrator: [
+      'Écrire les prix déjà formatés : le composant ne formate rien.',
+      'Placer la liste sous un titre h2 pour que les h3 restent ordonnés.',
+      'Traduire le libellé avec highlightLabel sur un site anglais.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.4.1 Utilisation de la couleur',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html',
+    },
+    {
+      label: 'WCAG 2.5.8 Taille de la cible (minimum)',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html',
+    },
+    { label: 'Tests : packages/astro/test/PricingTable.test.ts' },
+  ]}
+>
+  <PricingTableExamples />
+</ComponentPage>

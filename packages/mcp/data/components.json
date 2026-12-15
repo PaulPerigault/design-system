@@ -3454,6 +3454,92 @@
   {
     "a11y": {
       "guaranteed": [
+        "La recommandation passe par un texte, pas par la couleur seule (WCAG 1.4.1).",
+        "Le lien d’action respecte la cible minimale de 24 px (WCAG 2.5.8).",
+        "Une colonne à 320 px, sans media query ni attribut style."
+      ],
+      "integrator": [
+        "Écrire les prix déjà formatés : le composant ne formate rien.",
+        "Placer la liste sous un titre h2 pour que les h3 restent ordonnés.",
+        "Traduire le libellé avec highlightLabel sur un site anglais."
+      ],
+      "keyboard": [
+        "Seuls les liens d’action reçoivent le focus, dans l’ordre du document.",
+        "Aucune touche n’est gérée par le composant."
+      ],
+      "screenReader": [
+        "La section porte un nom (aria-label) ; chaque offre est un élément de liste avec un titre h3.",
+        "L’offre recommandée est annoncée par le texte « Recommandé »."
+      ]
+    },
+    "avoid": [
+      "Pour comparer de nombreux critères ligne à ligne : utiliser Table.",
+      "Pour un seul indicateur chiffré : utiliser Stat."
+    ],
+    "evidence": [
+      "[WCAG 1.4.1 Utilisation de la couleur](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)",
+      "[WCAG 2.5.8 Taille de la cible (minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)",
+      "Tests : packages/astro/test/PricingTable.test.ts"
+    ],
+    "group": "content",
+    "props": [
+      {
+        "description": "Nom de la liste d'offres, lu par les lecteurs d'écran (par exemple « Offres »).",
+        "fallback": "—",
+        "name": "`caption` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Offres affichées, dans l'ordre. Au moins une.",
+        "fallback": "—",
+        "name": "`plans` (obligatoire)",
+        "type": "`Plan[]`"
+      },
+      {
+        "description": "Libellé de l'étiquette de l'offre recommandée. Défaut : « Recommandé ».",
+        "fallback": "`DEFAULT_LABEL`",
+        "name": "`highlightLabel`",
+        "type": "`string`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "pricing-table",
+    "snippet": "<PricingTable\n  caption=\"Offres\"\n  plans={[\n    { name: 'Essentiel', price: '490 €', features: ['Une page'] },\n    { name: 'Complet', price: '990 €', period: 'par site', features: ['Cinq pages'], highlighted: true,\n      cta: { label: 'Demander un devis', href: '/contact' } },\n  ]}\n/>",
+    "summary": "PricingTable présente des offres tarifaires côte à côte : nom, prix, contenu et lien d’action.",
+    "title": "PricingTable",
+    "tokens": [
+      "--pp-color-accent",
+      "--pp-color-fg",
+      "--pp-color-line",
+      "--pp-color-muted",
+      "--pp-color-surface",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-0",
+      "--pp-font-size-2",
+      "--pp-font-weight-semibold",
+      "--pp-radius-control",
+      "--pp-radius-surface",
+      "--pp-size-measure",
+      "--pp-size-rule",
+      "--pp-size-target-min",
+      "--pp-space-3xs",
+      "--pp-space-m",
+      "--pp-space-s",
+      "--pp-space-xs"
+    ],
+    "use": [
+      "Comparer deux à quatre offres sur une page de tarifs de prestataire.",
+      "Mettre une offre en avant sans que la couleur porte seule le sens."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "Élément progress ou meter natif, sans rôle ajouté.",
         "Aucun script ; la valeur est écrite en texte, jamais par la couleur seule.",
         "Sous prefers-reduced-motion: reduce, l’animation de la barre indéterminée est retirée."
