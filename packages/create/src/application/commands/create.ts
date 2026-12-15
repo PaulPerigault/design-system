@@ -1,10 +1,7 @@
 import { posix } from 'node:path';
 import { resolveIn } from '../../domain/paths.ts';
-import type { PlanEntry } from '../../domain/plan.ts';
-import { sitePackageJson } from '../../domain/site-package-json.ts';
-import { THEME_FILE, withThemeImport } from '../../domain/theme-css.ts';
-import { outputPath } from '../../domain/template.ts';
 import type { SiteTemplate } from '../../domain/template.ts';
+import { sitePlan } from '../../domain/site-plan.ts';
 import { CreateError } from '../../errors.ts';
 import { applyPlan } from '../apply-plan.ts';
 import type { CreateIo, ThemeBuilder, ThemeRequest } from '../ports.ts';
@@ -13,7 +10,7 @@ const CODE_OK = 0;
 const CODE_REFUSED = 1;
 const CODE_USAGE = 2;
 const SAFE_PATH = /^[\w./-]+$/;
-const USAGE = 'usage : create <dossier> [--dry-run]';
+const USAGE = 'usage : create <dossier> [--client] [--dry-run]';
 
 /** Vrai si `abs` existe et n'est pas un dossier vide (un fichier compte comme occupé). */
 function isOccupied(io: CreateIo, abs: string): boolean {
@@ -23,29 +20,6 @@ function isOccupied(io: CreateIo, abs: string): boolean {
   } catch {
     return true;
   }
-}
-
-/**
- * Plan d'écriture : `package.json` généré puis fichiers du gabarit, `_` → `.`.
- * `dir` : dossier cible tel que saisi ; `name` : dernier segment du dossier résolu.
- */
-function sitePlan(
-  dir: string,
-  template: SiteTemplate,
-  name: string,
-  themeCss?: string,
-): PlanEntry[] {
-  const templateFiles =
-    themeCss === undefined
-      ? template.files
-      : [...withThemeImport(template.files), { path: THEME_FILE, content: themeCss }];
-  const files = [
-    { path: 'package.json', content: sitePackageJson(name, template.versions) },
-    ...templateFiles.map(({ path, content }) => ({ path: outputPath(path), content })),
-  ];
-  return files
-    .sort((a, b) => (a.path < b.path ? -1 : Number(a.path > b.path)))
-    .map(({ path, content }) => ({ path: posix.join(dir, path), content }));
 }
 
 /** Dossier prêt pour un shell : entre guillemets simples dès qu'un caractère sort de `[\w./-]`. */
@@ -71,6 +45,7 @@ function nextSteps(io: CreateIo, dir: string): void {
 export interface CreateArgs extends ThemeRequest {
   positionals?: string[] | undefined;
   dryRun?: boolean | undefined;
+  client?: boolean | undefined;
 }
 
 /** CSS de thème demandé (`undefined` sans option) ; une demande invalide lève une erreur typée. */
@@ -87,11 +62,12 @@ function themeOf(
 }
 
 /**
- * `create <dossier>` : site Astro minimal consommateur du design system.
+ * `create <dossier>` : site Astro minimal consommateur du design system ; `--client` : site
+ * de livraison (contenu Markdown, contact, pages légales, SEO, Worker, OpenTofu).
  * Ne génère jamais dans un dossier non vide, même avec `--force`. Rend le code de sortie.
  */
 export function run(
-  { positionals = [], dryRun = false, accentHue, fontStack }: CreateArgs,
+  { positionals = [], dryRun = false, client, accentHue, fontStack }: CreateArgs,
   {
     io,
     template,
@@ -109,7 +85,15 @@ export function run(
     return CODE_REFUSED;
   }
   const css = themeOf({ accentHue, fontStack }, theme);
-  const code = applyPlan(io, sitePlan(dir, template, posix.basename(target), css), { dryRun });
+  const code = applyPlan(
+    io,
+    sitePlan(dir, template, {
+      name: posix.basename(target),
+      client: Boolean(client),
+      themeCss: css,
+    }),
+    { dryRun },
+  );
   if (code === CODE_OK) nextSteps(io, dir);
   return code;
 }

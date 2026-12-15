@@ -3,6 +3,7 @@ import { CreateError } from '../errors.ts';
 // `tokens` : lu par pp-guards.config.json, donc direct (le hissage d'une dépendance transitive
 // n'est pas garanti).
 const DEPENDENCIES = ['@paulperigault/css', '@paulperigault/tokens', 'astro'];
+const CLIENT_DEPENDENCIES = ['@paulperigault/astro'];
 const DEV_DEPENDENCIES = [
   '@commitlint/cli',
   '@commitlint/config-conventional',
@@ -18,6 +19,7 @@ const SCRIPTS = {
   verify: 'npm run guard && astro build',
   prepare: 'husky',
 };
+const CLIENT_SCRIPTS = { launch: 'node scripts/check-placeholders.mjs' };
 const NODE_RANGE = '>=24';
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/i;
 const INVALID_CHARS = /[^a-z0-9._-]/g;
@@ -54,14 +56,21 @@ function exactVersions(versions: Record<string, string>, names: string[]): Recor
  * `package.json` du site généré (texte JSON, 2 espaces, saut de ligne final). `name` : nom du
  * dossier ou nom npm ; `versions` : versions exactes (`templates/versions.json`).
  */
-export function sitePackageJson(name: string, versions: Record<string, string>): string {
+export function sitePackageJson(
+  name: string,
+  versions: Record<string, string>,
+  client = false,
+): string {
   const manifest = {
     name: npmName(name),
     private: true,
     type: 'module',
     engines: { node: NODE_RANGE },
-    scripts: SCRIPTS,
-    dependencies: exactVersions(versions, DEPENDENCIES),
+    scripts: client ? { ...SCRIPTS, ...CLIENT_SCRIPTS } : SCRIPTS,
+    dependencies: exactVersions(
+      versions,
+      client ? [...DEPENDENCIES, ...CLIENT_DEPENDENCIES] : DEPENDENCIES,
+    ),
     devDependencies: exactVersions(versions, DEV_DEPENDENCIES),
   };
   return `${JSON.stringify(manifest, null, INDENT)}\n`;

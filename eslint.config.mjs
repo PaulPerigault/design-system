@@ -67,7 +67,12 @@ export default tseslint.config(
   },
   {
     // Outils Node (dispatcher, contrôles, hooks) : sorties console et globaux Node assumés.
-    files: ['tools/**/*.{mjs,ts}', 'packages/*/scripts/**/*.{mjs,ts}', 'packages/*/bin/**/*.mjs'],
+    files: [
+      'tools/**/*.{mjs,ts}',
+      'packages/*/scripts/**/*.{mjs,ts}',
+      'packages/create/templates/*/scripts/**/*.mjs',
+      'packages/*/bin/**/*.mjs',
+    ],
     rules: { 'no-console': 'off', 'no-undef': 'off', '@typescript-eslint/no-magic-numbers': 'off' },
   },
   eslintConfigPrettier,

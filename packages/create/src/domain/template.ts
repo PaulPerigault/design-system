@@ -12,6 +12,8 @@ export interface TemplateFile {
 
 export interface SiteTemplate {
   files: TemplateFile[];
+  /** Fichiers de l'option `--client` : ils s'ajoutent à `files` et en remplacent les doublons. */
+  clientFiles: TemplateFile[];
   versions: Record<string, string>;
 }
 

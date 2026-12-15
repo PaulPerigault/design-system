@@ -1,0 +1,13 @@
+name = "contact-worker"
+main = "build/worker/shim.mjs"
+compatibility_date = "2025-01-01"
+
+[build]
+command = "cargo install -q worker-build && worker-build --release"
+
+# Le secret RESEND_API_KEY ne s’écrit jamais ici : `wrangler secret put RESEND_API_KEY`.
+[vars]
+ALLOWED_ORIGIN = "A_COMPLETER"
+SITE_URL = "A_COMPLETER"
+MAIL_TO = "A_COMPLETER"
+MAIL_FROM = "A_COMPLETER"
