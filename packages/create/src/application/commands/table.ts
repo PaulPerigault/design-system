@@ -6,7 +6,7 @@ import * as diff from './diff.ts';
 import * as eject from './eject.ts';
 
 /** Options propres à certaines commandes : ailleurs, elles sont refusées. */
-export const SCOPED = ['force', 'from', 'out', 'accent-hue', 'font-stack'] as const;
+export const SCOPED = ['force', 'from', 'out', 'accent-hue', 'font-stack', 'client'] as const;
 
 export interface CommandOptions {
   positionals: string[];
@@ -16,6 +16,7 @@ export interface CommandOptions {
   out: string | undefined;
   accentHue: string | undefined;
   fontStack: string | undefined;
+  client: boolean | undefined;
 }
 
 export interface Context {
@@ -31,7 +32,7 @@ interface Command {
 }
 
 export const COMMANDS = {
-  create: { run: create.run, arg: '<dossier>', allowed: ['accent-hue', 'font-stack'] },
+  create: { run: create.run, arg: '<dossier>', allowed: ['accent-hue', 'font-stack', 'client'] },
   add: { run: add.run, arg: '<élément>', allowed: ['from'] },
   eject: { run: eject.run, arg: '<élément>', allowed: ['force', 'from', 'out'] },
   diff: { run: diff.run, arg: '<élément>', allowed: ['from'] },

@@ -1,0 +1,19 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Prose from '@paulperigault/astro/Prose.astro';
+import Base from '../layouts/Base.astro';
+
+interface Props {
+  entry: CollectionEntry<'pages'>;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <Prose>
+    <Content />
+  </Prose>
+</Base>

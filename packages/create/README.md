@@ -32,6 +32,7 @@ de `@paulperigault/astro` ou son titre, sans tenir compte de la casse.
 - `--force` : écrase les copies existantes et l'entrée du verrou (`eject`)
 - `--accent-hue <degrés>` : teinte d'accent du site, en degrés OKLCH de 0 à 360 (`create`)
 - `--font-stack <pile>` : pile de familles de la police de texte du site (`create`)
+- `--client` : site de livraison pour un client (voir ci-dessous) (`create`)
 - `-h`, `--help` : affiche l'aide
 - `-v`, `--version` : affiche la version
 
@@ -80,6 +81,21 @@ retour à la ligne est refusée avec un message, et la commande n'écrit rien (c
 ne s'appliquent qu'à `create`.
 
 Codes : `0` écrit (ou plan affiché avec `--dry-run`), `1` dossier non vide ou conflit, `2` usage.
+
+#### `create <dossier> --client`
+
+Ajoute au site de base un site de livraison complet, sans déploiement :
+
+- contenu en Markdown (`src/content/pages/*.md`, collection Astro validée : titre et description) ;
+- formulaire de contact natif (sans JavaScript), reçu par un Worker Cloudflare en Rust (`worker/`,
+  validation pure testée par `cargo test`, envoi par Resend, secret hors du dépôt) ;
+- pages légales (mentions légales, confidentialité) en modèles à compléter ;
+- SEO : titre, description, adresse canonique, Open Graph, données structurées, `sitemap.xml`,
+  `robots.txt` ;
+- infrastructure OpenTofu pour Cloudflare (`infra/` : Pages, domaine, DNS, route du Worker) ;
+- `npm run launch` échoue tant qu'un champ « À COMPLÉTER » reste dans le site.
+
+Rien n'est appliqué ni déployé : `tofu apply` et `wrangler deploy` restent des gestes humains.
 
 ### `add <élément>`
 

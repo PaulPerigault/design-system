@@ -1,0 +1,50 @@
+---
+import Button from '@paulperigault/astro/Button.astro';
+import Field from '@paulperigault/astro/Field.astro';
+import Input from '@paulperigault/astro/Input.astro';
+import Stack from '@paulperigault/astro/Stack.astro';
+import Textarea from '@paulperigault/astro/Textarea.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.ts';
+---
+
+<Base title="Contact" description={`Écrire à ${site.name}.`}>
+  <h1>Contact</h1>
+  <p>Tous les champs sont obligatoires. Nous répondons par courriel.</p>
+  <form method="post" action={site.contactEndpoint}>
+    <Stack gap="m">
+      <Field id="nom" label="Nom" required requiredLabel="obligatoire">
+        <Input id="nom" name="name" required autocomplete="name" />
+      </Field>
+      <Field id="courriel" label="Courriel" required requiredLabel="obligatoire">
+        <Input id="courriel" name="email" type="email" required autocomplete="email" />
+      </Field>
+      <Field
+        id="message"
+        label="Message"
+        required
+        requiredLabel="obligatoire"
+        hint="10 caractères au moins."
+      >
+        <Textarea id="message" name="message" required rows={6} describedBy="message-hint" />
+      </Field>
+      <div class="piege" aria-hidden="true">
+        <label>
+          Ne pas remplir <input name="website" tabindex="-1" autocomplete="off" />
+        </label>
+      </div>
+      <Button type="submit">Envoyer</Button>
+    </Stack>
+  </form>
+  <p>
+    Ce formulaire n'enregistre que ces trois champs : voir la
+    <a href="/confidentialite/">politique de confidentialité</a>.
+  </p>
+</Base>
+
+<style>
+  .piege {
+    position: absolute;
+    inset-inline-start: -100vw;
+  }
+</style>
