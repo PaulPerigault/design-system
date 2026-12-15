@@ -1,0 +1,118 @@
+{
+  "services": [
+    {
+      "name": "Passerelle",
+      "node": "noeud-1",
+      "state": "passed",
+      "label": "Actif",
+      "detail": "Disponible depuis 41 jours"
+    },
+    {
+      "name": "Sauvegardes",
+      "node": "noeud-2",
+      "state": "running",
+      "label": "En cours",
+      "detail": "Copie nocturne, 62 % faite"
+    },
+    {
+      "name": "Médiathèque",
+      "node": "noeud-2",
+      "state": "degraded",
+      "label": "Dégradé",
+      "detail": "Un disque sur trois est lent"
+    },
+    {
+      "name": "Domotique",
+      "node": "noeud-3",
+      "state": "passed",
+      "label": "Actif",
+      "detail": "Disponible depuis 9 jours"
+    },
+    {
+      "name": "Supervision",
+      "node": "noeud-1",
+      "state": "failed",
+      "label": "Arrêté",
+      "detail": "Arrêt à 03 h 12, redémarrage manuel"
+    }
+  ],
+  "loadByNode": {
+    "schema": 1,
+    "x": {
+      "kind": "category",
+      "label": "Heure",
+      "values": ["00:00", "04:00", "08:00", "12:00", "16:00", "20:00"]
+    },
+    "series": [
+      {
+        "id": "noeud-1",
+        "label": "Nœud 1",
+        "unit": "%",
+        "values": [12, 9, 31, 44, 38, 22]
+      },
+      {
+        "id": "noeud-2",
+        "label": "Nœud 2",
+        "unit": "%",
+        "values": [58, 71, 33, 29, 35, 40]
+      },
+      {
+        "id": "noeud-3",
+        "label": "Nœud 3",
+        "unit": "%",
+        "values": [7, 6, 8, 12, 15, 10]
+      }
+    ]
+  },
+  "diskByNode": {
+    "schema": 1,
+    "x": {
+      "kind": "category",
+      "label": "Nœud",
+      "values": ["Nœud 1", "Nœud 2", "Nœud 3"]
+    },
+    "series": [
+      {
+        "id": "disque",
+        "label": "Disque occupé",
+        "unit": "%",
+        "values": [48, 83, 27]
+      }
+    ]
+  },
+  "memory": {
+    "value": 64,
+    "unit": "%",
+    "label": "Mémoire utilisée (nœud 2)",
+    "zones": [
+      {
+        "label": "Normale",
+        "to": 70,
+        "tone": "good"
+      },
+      {
+        "label": "Élevée",
+        "to": 90,
+        "tone": "warning"
+      },
+      {
+        "label": "Saturée",
+        "tone": "bad"
+      }
+    ]
+  },
+  "uptime": {
+    "title": "Disponibilité sur 30 jours",
+    "value": 99.4,
+    "unit": "%",
+    "reference": 99.9,
+    "referenceLabel": "objectif"
+  },
+  "incidents": {
+    "title": "Incidents ouverts",
+    "value": 2,
+    "unit": "",
+    "reference": 0,
+    "referenceLabel": "la semaine dernière"
+  }
+}

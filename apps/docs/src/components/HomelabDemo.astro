@@ -1,0 +1,106 @@
+---
+/** Console de démonstration d'un homelab : états de services, charge, disques, jauge, détail. */
+import AreaChart from '@paulperigault/astro/AreaChart.astro';
+import BarChart from '@paulperigault/astro/BarChart.astro';
+import DataTable from '@paulperigault/astro/DataTable.astro';
+import GaugeChart from '@paulperigault/astro/GaugeChart.astro';
+import Grid from '@paulperigault/astro/Grid.astro';
+import KpiCard from '@paulperigault/astro/KpiCard.astro';
+import Stack from '@paulperigault/astro/Stack.astro';
+import Status from '@paulperigault/astro/Status.astro';
+import {
+  diskByNode,
+  incidents,
+  loadByNode,
+  memory,
+  services,
+  uptime,
+} from './examples/homelab-data.ts';
+---
+
+<Stack space="xl">
+  <section aria-labelledby="hl-etat" class="homelab-block">
+    <Stack space="m">
+      <h2 id="hl-etat">État des services</h2>
+      <Grid min="narrow" space="m">
+        <KpiCard id="hl-dispo" {...uptime} />
+        <KpiCard id="hl-incidents" {...incidents} />
+      </Grid>
+      <ul role="list" class="homelab-services">
+        {services.map((service) => (
+          <li>
+            <Status state={service.state} label={service.label} />
+            <span class="homelab-name">{service.name}</span>
+            <span class="homelab-detail">
+              {service.node} : {service.detail}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Stack>
+  </section>
+
+  <section aria-labelledby="hl-charge" class="homelab-block">
+    <Stack space="m">
+      <h2 id="hl-charge">Charge sur 24 heures</h2>
+      <AreaChart id="hl-aire" title="Charge processeur par nœud" dataset={loadByNode} />
+    </Stack>
+  </section>
+
+  <section aria-labelledby="hl-capacite" class="homelab-block">
+    <Stack space="m">
+      <h2 id="hl-capacite">Capacité</h2>
+      <Grid min="wide" space="l">
+        <BarChart id="hl-disques" title="Disque occupé par nœud" dataset={diskByNode} showValues />
+        <GaugeChart id="hl-memoire" title={memory.label} {...memory} />
+      </Grid>
+    </Stack>
+  </section>
+
+  <section aria-labelledby="hl-detail" class="homelab-block">
+    <Stack space="m">
+      <h2 id="hl-detail">Détail des valeurs</h2>
+      <DataTable
+        id="hl-tableau"
+        title="Charge processeur par nœud et par heure"
+        dataset={loadByNode}
+      />
+    </Stack>
+  </section>
+</Stack>
+
+<style>
+  .homelab-block :global(:where(h2, p)) {
+    margin: 0;
+  }
+
+  .homelab-services {
+    display: grid;
+    gap: var(--pp-space-xs);
+    margin: 0;
+    padding-inline: 0;
+    list-style: none;
+  }
+
+  .homelab-services > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--pp-space-3xs) var(--pp-space-s);
+  }
+
+  .homelab-name {
+    font-weight: var(--pp-font-weight-semibold);
+  }
+
+  .homelab-detail {
+    color: var(--pp-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  @media print {
+    .homelab-block {
+      break-inside: avoid;
+    }
+  }
+</style>
