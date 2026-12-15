@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.ts';
+---
+
+<Base title="Page introuvable" description="Cette page n'existe pas ou a changé d'adresse." noindex>
+  <h1>Page introuvable</h1>
+  <p>Cette adresse ne mène à aucune page. Elle a peut-être changé.</p>
+  <ul role="list">
+    {site.nav.map((item) => (
+      <li>
+        <a href={item.href}>{item.label}</a>
+      </li>
+    ))}
+  </ul>
+  <p>Vous pouvez aussi écrire à {site.email}.</p>
+</Base>
