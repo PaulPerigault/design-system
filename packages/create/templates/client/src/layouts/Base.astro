@@ -5,15 +5,18 @@ import SiteFooter from '@paulperigault/astro/SiteFooter.astro';
 import SiteHeader from '@paulperigault/astro/SiteHeader.astro';
 import SiteNav from '@paulperigault/astro/SiteNav.astro';
 import Seo from '../components/Seo.astro';
+import type { Crumb, FaqEntry } from '../lib/jsonld.ts';
 import { site } from '../site.ts';
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  breadcrumb?: readonly Crumb[];
+  faq?: readonly FaqEntry[];
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, breadcrumb, faq } = Astro.props;
 const path = Astro.url.pathname;
 const withCurrent = (items: readonly { label: string; href: string }[]) =>
   items.map((item) => ({ ...item, current: item.href === path }));
@@ -24,7 +27,13 @@ const withCurrent = (items: readonly { label: string; href: string }[]) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Seo title={title} description={description} noindex={noindex} />
+    <Seo
+      title={title}
+      description={description}
+      noindex={noindex}
+      breadcrumb={breadcrumb}
+      faq={faq}
+    />
   </head>
   <body>
     <a class="skip" href="#contenu">

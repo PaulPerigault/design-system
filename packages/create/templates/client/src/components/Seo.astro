@@ -1,9 +1,12 @@
 ---
 /**
  * Seo : balises de `<head>` d'une page : titre, description, adresse canonique, Open Graph,
- * données structurées. Aucun script envoyé au navigateur, aucun pisteur.
+ * données structurées JSON-LD. Un script `application/ld+json` n'est pas exécuté : aucun JS
+ * envoyé au navigateur, aucun pisteur, rien à autoriser dans la CSP.
  */
-import { canonical, organizationJsonLd } from '../lib/seo.ts';
+import type { Crumb, FaqEntry } from '../lib/jsonld.ts';
+import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd } from '../lib/jsonld.ts';
+import { canonical, toScriptJson } from '../lib/seo.ts';
 import { site } from '../site.ts';
 
 interface Props {
@@ -11,11 +14,20 @@ interface Props {
   description: string;
   /** `true` : la page reste hors des moteurs de recherche (remerciement, erreur). */
   noindex?: boolean;
+  /** Fil d'Ariane de la page, de l'accueil à la page courante, adresses absolues. */
+  breadcrumb?: readonly Crumb[];
+  /** Questions et réponses visibles sur la page (FAQPage). */
+  faq?: readonly FaqEntry[];
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, breadcrumb = [], faq = [] } = Astro.props;
 const url = canonical(Astro.site, Astro.url.pathname);
 const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
+const structured = [
+  localBusinessJsonLd(site, canonical(Astro.site, '/')),
+  breadcrumbJsonLd(breadcrumb),
+  faqJsonLd(faq),
+].filter((data) => data !== null);
 ---
 
 <title>{fullTitle}</title>
@@ -28,7 +40,6 @@ const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 <meta property="og:description" content={description} />
 <meta property="og:url" content={url} />
 <meta property="og:locale" content={site.locale} />
-<script
-  type="application/ld+json"
-  set:html={organizationJsonLd(site, canonical(Astro.site, '/'))}
-/>
+{structured.map((data) => (
+  <script type="application/ld+json" set:html={toScriptJson(data)} />
+))}

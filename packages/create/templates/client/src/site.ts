@@ -6,6 +6,17 @@ export const site = {
   lang: 'fr',
   description: 'À COMPLÉTER : une phrase qui dit ce que fait l’entreprise, pour qui.',
   email: 'À COMPLÉTER : adresse de contact',
+  // Champs facultatifs des données structurées (LocalBusiness) : un champ absent n'est pas
+  // publié. Décommenter ceux qui s'appliquent.
+  // telephone: '+33 1 23 45 67 89',
+  // address: {
+  //   streetAddress: '1 rue de l’Exemple',
+  //   postalCode: '75001',
+  //   addressLocality: 'Paris',
+  //   addressCountry: 'FR',
+  // },
+  // openingHours: ['Mo-Fr 09:00-18:00'],
+  // sameAs: ['https://www.linkedin.com/company/exemple'],
   // Chemin du Worker de contact (`worker/`), servi par la route du domaine (infra/main.tf).
   contactEndpoint: '/api/contact',
   nav: [
