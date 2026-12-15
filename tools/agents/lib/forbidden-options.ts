@@ -9,7 +9,8 @@ const WORKSPACE = /^(?:-w|--workspace)$/;
 const SORT_OPTION = /^-(?:[bfnruV]+|[bfnruV]*[kt].*)?$/;
 // rg : préprocesseur, binaire de nom d'hôte, décompression (programme externe), -z groupé ;
 // fichiers cachés ou ignorés (-u, -., --hidden, --no-ignore…), où vivent les secrets.
-const RG_OPTION = /^(?:--pre|--hostname-bin|--search-z|--hid|--no-ig|--unr|-[^-]*[z.u])/;
+const RG_OPTION =
+  /^(?:--glob|--iglob|--ignore-file|--type-add|--files|-[^-]*g|--pre|--hostname-bin|--search-z|--hid|--no-ig|--unr|-[^-]*[z.u])/;
 // grep : lecture récursive (-r, -R, -d recurse), qui atteint les secrets sans les nommer.
 const GREP_SHORT = /^-[^-]*[rRd]/;
 const GREP_LONG: readonly [string, number][] = [
@@ -24,6 +25,8 @@ const GIT_LONG: readonly [string, number][] = [
   ['--open-files-in-pager', '--op'.length],
   ['--ext-diff', '--e'.length],
   ['--textconv', '--textc'.length],
+  ['--no-index', '--no-in'.length],
+  ['--contents', '--con'.length],
 ];
 
 /** Vrai si `arg` (avant `=`) est une abréviation d'au moins `min` caractères de `full`. */
@@ -49,7 +52,9 @@ export const gitSafe: ArgsRule = (args) =>
 
 // npm : aucune option avant `--` (`--script-shell`, `--prefix`, `--ignore-scripts`,
 // `--node-options`…), sauf `-w <espace de travail>` en tête ; après `--`, elles vont au script.
-export const npmSafe: ArgsRule = (args) => {
+// Après `--`, les arguments vont au script (sortie, écriture) : seul le profil lead en passe.
+export const npmSafe = (args: string[], profile: string): boolean => {
+  if (args.includes('--') && profile !== 'lead') return false;
   const end = args.includes('--') ? args.indexOf('--') : args.length;
   const start = WORKSPACE.test(args[0] ?? '') ? 1 : 0;
   return !args.slice(start, end).some((arg) => arg.startsWith('-'));

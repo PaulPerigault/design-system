@@ -1,9 +1,8 @@
-// Liste blanche des commandes shell des agents Kiro (#176) : un segment de commande (découpé par
-// kiro-hook.ts) n'est admis que si son programme et ses arguments sont nommés ici pour le profil ;
-// tout le reste est refusé. Les règles `permissions` de .kiro/agents/*.json y sont alignées (test).
-// Défense en profondeur : le contrôle de propriété du dispatcher reste la garantie finale.
+// Liste blanche des commandes shell des agents Kiro (#176) : un segment (découpé par kiro-hook.ts)
+// n'est admis que si programme et arguments sont nommés ici ; alignée sur .kiro/agents/*.json (test).
 
 import { gitSafe, grepSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
+import { ROUTE } from './shell-words.ts';
 import { copySafe, mkdirSafe, npxSafe, rmSafe } from './forbidden-paths.ts';
 
 export type Profile = 'lead' | 'worker' | 'reviewer';
@@ -20,7 +19,8 @@ type Rule = (args: string[], profile: Profile) => boolean;
 const ENV_PREFIX = /^(?:PP_[A-Z0-9_]+|CI)=[\w.-]*$/;
 // Chemin absolu, `~` ou `..` en début de mot, après `=`, `:`, `,` ou collé à une option (`-f/x`).
 const OUTSIDE = /(?:^|[=:,]|^-[\w-]*)(?:\/(?!dev\/null$)|~)|(?:^|[/=:,]|^-[\w-]*)\.\.(?:\/|$)/;
-const SENSITIVE = /\.npmrc|(?:^|[/=:,]|^-[\w-]*)\.env|\.secrets|id_rsa|\.aws|\.ssh/;
+const SENSITIVE =
+  /\.npmrc|(?:^|[/=:,]|^-[\w-]*)(?:\.env|\.git(?:\/|$))|\.secrets|id_rsa|\.aws|\.ssh/i;
 // Joker, classe ou accolade : non citées, le hook les refuse ; citées, seuls grep et rg (motifs).
 const PATTERN = /[*[\]{}]|(?<!\$)\?/;
 const PATTERN_READERS = new Set(['grep', 'rg']);
@@ -51,7 +51,7 @@ const npmScript: Rule = (args, profile) => {
   const lead = profile === 'lead' && LEAD_SCRIPT.test(script);
   return verb === 'run' && (SCRIPT.test(script) || lead);
 };
-const npm: Rule = (args, profile) => npmSafe(args) && npmScript(args, profile);
+const npm: Rule = (args, profile) => npmSafe(args, profile) && npmScript(args, profile);
 
 // node : un script du dépôt (aucune option sauf `--test`), jamais `-e`, `-p`, `--import`…
 const node: Rule = (args, profile) => {
@@ -73,7 +73,7 @@ const READ: [string, Rule][] = [
   ...READERS.map((name): [string, Rule] => [name, any]),
   ['grep', grepSafe],
   ['rg', rgSafe],
-  ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls)$/)],
+  ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls|files0-from)$/)],
   ['sort', sortSafe],
   ['git', git],
   ['npm', npm],
@@ -94,7 +94,7 @@ const pathReason = (words: string[]): string | null => {
   return words.some((word) => SENSITIVE.test(word)) ? 'fichier sensible' : null;
 };
 const patternReason = (command: string, words: string[]): string | null =>
-  !PATTERN_READERS.has(command) && words.some((word) => PATTERN.test(word))
+  !PATTERN_READERS.has(command) && words.some((word) => PATTERN.test(word) && !ROUTE.test(word))
     ? 'joker, classe ou accolade'
     : null;
 

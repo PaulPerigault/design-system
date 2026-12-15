@@ -70,7 +70,7 @@ const ALLOWED = [
   'mkdir -p packages/astro/src/x',
   'grep -n x packages/astro/src/x.ts',
   "grep -n 'a.*b' packages/x.ts",
-  "rg -n --glob '*.ts' x packages",
+  'rg -n x packages',
 ];
 
 describe('commandes de travail toujours admises (seconde relecture)', () => {

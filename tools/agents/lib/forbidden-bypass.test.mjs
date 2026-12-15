@@ -62,11 +62,11 @@ describe('contournements de la liste blanche', () => {
 const ALLOWED = [
   ['reviewer', 'echo \'a$b\' "plain" ¦ grep -n \'x`y\' packages/x.ts ¦ test $? -eq 0 ¦ echo "$?"'],
   ['reviewer', 'sort -u f ¦ sort -rn -k2,2 -t, f ¦ sort -k 2 - ¦ ls | sort -fV'],
-  ['reviewer', "rg -n --glob '*.ts' x packages ¦ rg -i -e foo"],
+  ['reviewer', 'rg -n x packages ¦ rg -i -e foo'],
   ['reviewer', 'git log --oneline -10 ¦ git diff --stat --text ¦ git diff --no-ext-diff'],
   ['worker', 'rm -rf packages/astro/dist ¦ rm ./packages/x.ts ¦ cp a.ts packages/b.ts'],
   ['worker', 'mv packages/a.ts packages/b.ts ¦ npm -w @paulperigault/docs run build'],
-  ['worker', 'npm test -- --project astro ¦ npm run test -- --reporter=dot'],
+  ['lead', 'npm run agents:batch -- --lot L3 --parallel 3'],
 ].map(([profile, list]) => [profile, split(list)]);
 
 describe('commandes de travail toujours admises', () => {

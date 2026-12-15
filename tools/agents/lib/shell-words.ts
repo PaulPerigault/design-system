@@ -26,7 +26,11 @@ export function expands(raw: string): boolean {
 }
 
 /** Vrai si le mot brut `raw` contient un joker, une classe ou une accolade hors guillemets. */
+// Route dynamique d'Astro (`[id].astro`) : un nom de fichier, pas une classe de joker.
+export const ROUTE = /^[\w./-]*\[(?:\.\.\.)?\w+\]\.astro$/;
+
 export function globs(raw: string): boolean {
+  if (ROUTE.test(raw)) return false;
   const pieces = raw.match(PIECE) ?? [];
   return pieces.some((piece) => !QUOTED.test(piece) && GLOB.test(piece));
 }

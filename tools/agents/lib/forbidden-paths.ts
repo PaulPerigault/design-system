@@ -40,18 +40,23 @@ export const rmSafe: ArgsRule = (args) => pathsSafe(args, null);
 export const copySafe: ArgsRule = (args) => pathsSafe(args, TARGET_OPTION);
 export const mkdirSafe: ArgsRule = rmSafe;
 
-// npx : jamais de configuration, d'extension ni de racine choisies par l'agent (code exécuté),
-// sauf la configuration Playwright de la documentation ; en écriture (`--write`, `--fix`, `-w`),
-// au moins un chemin nommé et aucun chemin protégé (sans chemin, eslint corrige tout le dépôt).
-const NPX_CONFIG = /^(?:--config|--plugin|--root|--rulesdir|-c)/;
+// npx : options en liste blanche par outil (toute option de sortie, de configuration ou
+// d'extension est refusée), sauf la configuration Playwright de la documentation ; en écriture
+// (`--write`, `--fix`, `-w`), au moins un chemin nommé et aucun chemin protégé.
+const NPX_OPTIONS = new Map([
+  ['vitest', /^(?:--project|-u|--update|--run)(?:=[\w.-]+)?$/],
+  ['eslint', /^(?:--fix|--no-warn-ignored|--max-warnings(?:=\d+)?)$/],
+  ['prettier', /^(?:--check|--write|--list-different|-l)$/],
+  ['tsc', /^(?:-p|--project|--noEmit)$/],
+  ['playwright', /^(?:--project|--update-snapshots|-c)(?:=[\w.-]+)?$/],
+]);
 const NPX_WRITE = /^(?:--write|--fix|-w)(?:=|$)/;
 const PLAYWRIGHT_CONFIG = ['-c', 'apps/docs/playwright.config.ts'];
 
-const configSafe = (tool: string, args: string[]): boolean =>
+const optionsSafe = (tool: string, args: string[]): boolean =>
   args.every((arg, index) => {
-    if (!NPX_CONFIG.test(arg)) return true;
-    const pair = [arg, args[index + 1]];
-    return tool === 'playwright' && pair.every((word, at) => word === PLAYWRIGHT_CONFIG[at]);
+    if (!arg.startsWith('-')) return args[index - 1] !== '-c' || arg === PLAYWRIGHT_CONFIG[1];
+    return NPX_OPTIONS.get(tool)?.test(arg) ?? false;
   });
 
 const writeSafe = (args: string[]): boolean => {
@@ -60,6 +65,6 @@ const writeSafe = (args: string[]): boolean => {
   return paths.length > 0 && pathsSafe(paths, null);
 };
 
-/** Arguments de `npx <tool>` (outil exclu) : configuration et écriture bornées. */
+/** Arguments de `npx <tool>` (outil exclu) : options, configuration et écriture bornées. */
 export const npxSafe = (tool: string, args: string[]): boolean =>
-  configSafe(tool, args) && writeSafe(args);
+  optionsSafe(tool, args) && writeSafe(args);
