@@ -32,6 +32,14 @@ branche `lot/<id>` déjà sélectionnée dans ton dossier de travail. L'orchestr
    modèle et palier, crédits lus dans `.agents/routing-log.jsonl` et les revues, **changements
    partagés demandés**), puis marque le lot `prêt pour validation` dans la file.
 
+## Lire l'état partagé
+
+Les résultats du dispatcher (`.agents/runs/<id>.result.json`, `<id>.summary.md`,
+`<id>.review-<modèle>.md`) et `.agents/routing-log.jsonl` vivent à la racine du dépôt principal,
+celle de `.agents/lead-queue.md`, pas dans ton dossier de travail. Lis-les avec l'outil `read`
+(chemin absolu), jamais en shell : le hook refuse tout chemin absolu, `~` ou `..` dans une
+commande (`cat`, `tail`, `grep`…), et `node` n'accepte que les options nommées pour chaque script.
+
 ## Fichiers partagés : jamais toi
 
 `packages/*/package.json` (exports, dépendances), `index.ts`, `registry.json`,

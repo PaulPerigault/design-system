@@ -4,6 +4,7 @@
 import { gitSafe, grepSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
 import { NON_ASCII, PATTERN, ROUTE } from './shell-words.ts';
 import { copySafe, mkdirSafe, npxSafe, rmSafe } from './forbidden-paths.ts';
+import { nodeSafe } from './forbidden-node.ts';
 
 export type Profile = 'lead' | 'worker' | 'reviewer';
 export const PROFILES: readonly Profile[] = ['lead', 'worker', 'reviewer'];
@@ -28,9 +29,6 @@ const WORKSPACE = /^(?:-w|--workspace)$/;
 const SCRIPT =
   /^(?:test|lint|format(?::check)?|build(?::data)?|verify|guard|registry|e2e|proofs|measure|check(?::[\w:-]+)?|(?:audit|benchmark):[\w-]+|(?:color|data):vectors)$/;
 const LEAD_SCRIPT = /^agents:(?:run|batch)$/;
-const NODE_SCRIPT =
-  /^(?:tools\/checks\/|apps\/docs\/scripts\/|packages\/[\w-]+\/(?:bin|scripts|src)\/)[\w./-]+\.(?:mjs|js|ts)$/;
-const LEAD_NODE = /^tools\/agents\/(?:run|batch|review|integrate)\.ts$/;
 const NPX = /^(?:vitest|eslint|prettier|tsc)$/;
 const NPX_SUB = new Map([
   ['playwright', /^test$/],
@@ -51,14 +49,7 @@ const npmScript: Rule = (args, profile) => {
 };
 const npm: Rule = (args, profile) => npmSafe(args, profile) && npmScript(args, profile);
 
-// node : un script du dépôt (aucune option sauf `--test`), jamais `-e`, `-p`, `--import`…
-const node: Rule = (args, profile) => {
-  const scripts = args[0] === '--test' ? args.slice(1) : args.slice(0, 1);
-  const allowed = (script: string): boolean =>
-    NODE_SCRIPT.test(script) || (profile === 'lead' && LEAD_NODE.test(script));
-  return scripts.length > 0 && scripts.every(allowed);
-};
-
+// node : un script du dépôt et ses options admises (forbidden-node.ts), jamais `-e`, `--import`…
 const npxTool: Rule = ([tool = '', sub = '']) =>
   NPX.test(tool) || (NPX_SUB.get(tool)?.test(sub) ?? false);
 const npx: Rule = (args, profile) =>
@@ -77,7 +68,7 @@ const READ: [string, Rule][] = [
   ['git', git],
   ['npm', npm],
   ['npx', npx],
-  ['node', node],
+  ['node', nodeSafe],
 ];
 const WRITE: [string, Rule][] = [
   ['mkdir', mkdirSafe],

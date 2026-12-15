@@ -80,7 +80,7 @@ describe('commandes de travail toujours admises (seconde relecture)', () => {
 });
 
 // Relevé non reproduit : après le script, `--import` ou `--require` vont au script (process.argv),
-// pas à Node ; les commandes d'acceptation passent ainsi `--tokens`, `--check`, `--self-test`.
+// pas à Node ; depuis #426, seules les options nommées pour le script passent (`--check`…).
 it('node : une option après le script est un argument du script', () => {
   const script = 'process.stdout.write(JSON.stringify([process.execArgv, process.argv.slice(2)]))';
   const run = spawnSync('node', ['-', '--import=./absent.mjs'], {
@@ -88,5 +88,6 @@ it('node : une option après le script est un argument du script', () => {
     encoding: 'utf8',
   });
   expect([run.status, JSON.parse(run.stdout)]).toEqual([0, [[], ['--import=./absent.mjs']]]);
-  expect(forbiddenReason('node tools/checks/size.mjs --import=./x.mjs', 'worker')).toBeNull();
+  expect(forbiddenReason('node tools/checks/size.mjs --import=./x.mjs', 'worker')).not.toBeNull();
+  expect(forbiddenReason('node packages/tokens/scripts/build.ts --check', 'worker')).toBeNull();
 });

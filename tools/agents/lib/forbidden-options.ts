@@ -59,3 +59,51 @@ export const npmSafe = (args: string[], profile: string): boolean => {
   const start = WORKSPACE.test(args[0] ?? '') ? 1 : 0;
   return !args.slice(start, end).some((arg) => arg.startsWith('-'));
 };
+
+// Scripts `node` (forbidden-node.ts, #426) : options en liste blanche, sans abréviation.
+export type Check = (value: string) => boolean;
+
+// Options admises : drapeaux exacts, options à valeur (`--x v` ou `--x=v`), positionnels.
+export interface Spec {
+  flags?: readonly string[];
+  values?: ReadonlyMap<string, Check>;
+  positional?: Check;
+}
+
+export const word: Check = (value) => value !== '' && !value.startsWith('-');
+export const valued = (names: readonly string[], check: Check = word): ReadonlyMap<string, Check> =>
+  new Map(names.map((name) => [name, check]));
+
+/** Nom, valeur et nombre de mots de l'option en `index` : `--x=v` (1) ou `--x v` (2). */
+const splitOption = (args: string[], index: number): [string, string | undefined, number] => {
+  const arg = args[index] ?? '';
+  const equal = arg.startsWith('--') ? arg.indexOf('=') : -1;
+  return equal > 0 ? [arg.slice(0, equal), arg.slice(equal + 1), 1] : [arg, args[index + 1], 2];
+};
+
+/** Mots pris par l'option en `index`, 0 si `spec` la refuse. */
+function optionStep(args: string[], index: number, spec: Spec): number {
+  if (spec.flags?.includes(args[index] ?? '')) return 1;
+  const [name, value, step] = splitOption(args, index);
+  const check = spec.values?.get(name);
+  return check !== undefined && value !== undefined && check(value) ? step : 0;
+}
+
+/** Positionnels de `args` si chaque mot est admis par `spec`, sinon `null`. */
+export function parseWords(args: string[], spec: Spec): string[] | null {
+  const positionals: string[] = [];
+  for (let index = 0; index < args.length;) {
+    const arg = args[index] ?? '';
+    const option = arg.startsWith('-');
+    const step = option ? optionStep(args, index, spec) : Number(spec.positional?.(arg) === true);
+    if (step === 0) return null;
+    if (!option) positionals.push(arg);
+    index += step;
+  }
+  return positionals;
+}
+
+export const only =
+  (spec: Spec): ArgsRule =>
+  (args) =>
+    parseWords(args, spec) !== null;
