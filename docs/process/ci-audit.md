@@ -64,3 +64,14 @@ parcourt `packages`, `apps` et `tools` sans build ni test : il ne rallonge pas l
 notable. Un dépassement bloque le commit avec le message de `check:size` (fichier, nombre de
 lignes, maximum). Le `pre-push` reste supprimé et `npm run verify` ne tourne pas en local par hook :
 le piège de Windows (tests déjà rouges, contournement par `HUSKY=0`) ne revient pas.
+
+## Matrice e2e en trois tranches (#385)
+
+Avant : 37 min 56 s sur la PR de release #370 (run 44794309898), plafond du job 45 min.
+Après : le job `e2e` se partage en trois tranches Playwright (`--shard=i/3`) quand `changes`
+indique la matrice complète ; une PR de rendu ordinaire garde une seule tranche (`1/1`).
+Mesure : run 49675321534 (`workflow_dispatch`, matrice complète, branche `ci/e2e-tranches`) :
+tranche 1/3 en 11 min 20 s, 2/3 en 11 min 28 s, 3/3 en 15 min 21 s, soit 15 min 21 s de bout en
+bout, sous les 18 minutes visées. Même couverture : Playwright répartit les mêmes tests entre
+les tranches. Le check requis `ci` est inchangé ; le contrôle d'attente du run `edited` reconnaît
+les noms `e2e (i/n)`.
