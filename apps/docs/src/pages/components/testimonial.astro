@@ -1,0 +1,58 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import TestimonialExamples from '../../components/examples/testimonial.astro';
+
+const snippet = `<Testimonial
+  quote="Le site était en ligne en trois jours."
+  author="Claire M."
+  role="Gérante, atelier de reliure"
+  source={{ label: 'Avis publié', href: 'https://exemple.fr/avis/1' }}
+/>`;
+---
+
+<ComponentPage
+  slug="testimonial"
+  title="Testimonial"
+  summary="Testimonial présente l’avis d’un client : citation, auteur, rôle et source vérifiable."
+  use={[
+    'Afficher un avis de client sur une page d’accueil ou de services.',
+    'Relier l’avis à l’endroit où il est publié pour qu’on puisse le contrôler.',
+  ]}
+  avoid={[
+    'Pour une citation éditoriale longue : utiliser Prose.',
+    'Inventer ou retoucher un avis : sans source, ne pas le présenter comme prouvé.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Seul le lien de source reçoit le focus.',
+      'Aucune touche n’est gérée par le composant.',
+    ],
+    screenReader: [
+      'La citation est dans un blockquote, l’auteur dans figcaption : la figure est annoncée avec son texte.',
+      'Le composant n’ajoute aucun guillemet : la citation est lue telle qu’elle est écrite.',
+    ],
+    guaranteed: [
+      'Citation et auteur obligatoires : le composant refuse sinon.',
+      'Le lien de source a un libellé explicite, pas « cliquez ici ».',
+    ],
+    integrator: [
+      'Ne publier que des avis réels, avec accord de leur auteur.',
+      'Fournir source pour les avis publiés ailleurs.',
+      'Écrire les guillemets typographiques dans la citation si on les veut.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    {
+      label: 'WCAG 2.4.4 Fonction du lien',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html',
+    },
+    { label: 'Tests : packages/astro/test/Testimonial.test.ts' },
+  ]}
+>
+  <TestimonialExamples />
+</ComponentPage>

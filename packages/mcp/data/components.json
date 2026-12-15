@@ -2414,6 +2414,83 @@
   {
     "a11y": {
       "guaranteed": [
+        "Aucun attribut style, aucune media query : la disposition split se replie seule.",
+        "Le titre est équilibré (text-wrap: balance) sans changer l’ordre de lecture."
+      ],
+      "integrator": [
+        "Un seul h1 par page.",
+        "Fournir l’alternative textuelle de l’image du slot media.",
+        "Garder le texte d’appui court : deux phrases au plus."
+      ],
+      "keyboard": [
+        "Seuls les liens et boutons placés dans le slot actions reçoivent le focus, dans l’ordre du document.",
+        "Aucune touche n’est gérée par le composant."
+      ],
+      "screenReader": [
+        "Le titre est un h1 (ou h2 avec headingLevel) : il donne le nom de la page.",
+        "L’image du slot media doit porter un texte alternatif ou alt vide si elle est décorative."
+      ]
+    },
+    "avoid": [
+      "Pour une carte de contenu dans une liste : utiliser Card.",
+      "Plus d’un h1 par page : passer headingLevel à 2 pour un second bandeau."
+    ],
+    "evidence": [
+      "[WCAG 1.3.1 Information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)",
+      "[WCAG 2.4.6 En-têtes et étiquettes](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)",
+      "Tests : packages/astro/test/Hero.test.ts"
+    ],
+    "group": "content",
+    "props": [
+      {
+        "description": "Titre du bandeau.",
+        "fallback": "—",
+        "name": "`title` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Niveau du titre : 1 (défaut, une seule fois par page) ou 2.",
+        "fallback": "`LEVEL_1`",
+        "name": "`headingLevel`",
+        "type": "`1 | 2`"
+      },
+      {
+        "description": "Disposition : `simple` (défaut), `centered` ou `split`.",
+        "fallback": "`'simple'`",
+        "name": "`variant`",
+        "type": "`\"simple\" | \"centered\" | \"split\"`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "hero",
+    "snippet": "<Hero title=\"Des sites rapides pour les ateliers\" variant=\"split\">\n  <p>Conception, mise en ligne et suivi, au forfait.</p>\n  <Button slot=\"actions\" href=\"/contact/\">Demander un devis</Button>\n</Hero>",
+    "summary": "Hero ouvre une page : titre, texte d’appui, actions et média facultatif, en trois dispositions.",
+    "title": "Hero",
+    "tokens": [
+      "--pp-color-fg",
+      "--pp-font-line-height-body",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-1",
+      "--pp-font-size-4",
+      "--pp-size-measure",
+      "--pp-space-l",
+      "--pp-space-m",
+      "--pp-space-s",
+      "--pp-space-xs"
+    ],
+    "use": [
+      "Ouvrir la page d’accueil d’un site de prestataire avec une promesse et une action.",
+      "Choisir la disposition par data-variant : simple, centered ou split."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "id, name, type, autocomplete, inputmode et enterkeyhint transmis tels quels (Input.test.ts).",
         "Aucun texte en dur : le composant n’écrit ni libellé ni message.",
         "Hauteur minimale au plus grand de control-height et target-min (forms.spec.ts)."
@@ -4497,6 +4574,68 @@
   {
     "a11y": {
       "guaranteed": [
+        "Cible d’au moins la taille minimale (WCAG 2.5.8).",
+        "Invisible sans focus, jamais retiré de l’ordre de tabulation.",
+        "Aucun JavaScript, aucun style en ligne."
+      ],
+      "integrator": [
+        "L’élément main porte l’identifiant visé et, si besoin, tabindex=-1 pour recevoir le focus.",
+        "Traduire le libellé sur un site anglais."
+      ],
+      "keyboard": [
+        "Tab depuis le haut de la page : le lien reçoit le focus et apparaît.",
+        "Entrée : le focus passe au contenu principal."
+      ],
+      "screenReader": [
+        "Le lien est annoncé avec son libellé : le slot est obligatoire en pratique.",
+        "La cible doit exister : le composant ne vérifie que la forme de l’ancre."
+      ]
+    },
+    "avoid": [
+      "Pour naviguer entre sections d’une page longue : utiliser SiteNav ou un sommaire.",
+      "Ne pas le masquer avec display: none : il doit rester focalisable."
+    ],
+    "evidence": [
+      "[WCAG 2.4.1 Contourner des blocs](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)",
+      "[WCAG 2.5.8 Taille de la cible (minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)",
+      "Tests : packages/astro/test/SkipLink.test.ts"
+    ],
+    "group": "navigation",
+    "props": [
+      {
+        "description": "Ancre du contenu principal, par exemple `#contenu`. Doit commencer par `#`.",
+        "fallback": "`'#contenu'`",
+        "name": "`href`",
+        "type": "`` `#${string}` ``"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "skip-link",
+    "snippet": "<SkipLink>Aller au contenu</SkipLink>\n<header>…</header>\n<main id=\"contenu\">…</main>",
+    "summary": "SkipLink permet de passer l’en-tête au clavier : premier lien de la page, visible au focus.",
+    "title": "SkipLink",
+    "tokens": [
+      "--pp-color-bg",
+      "--pp-color-fg",
+      "--pp-color-line",
+      "--pp-size-rule",
+      "--pp-size-target-min",
+      "--pp-space-3xs",
+      "--pp-space-s"
+    ],
+    "use": [
+      "Placer en premier enfant du body, avant l’en-tête, sur chaque page.",
+      "Viser l’identifiant du conteneur principal (par défaut #contenu)."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "Le point final, le plus haut et le plus bas ont une forme distincte (cercle, triangle haut, triangle bas) et sont écrits dans la légende avec leur valeur : la couleur ne porte jamais seule le sens (WCAG 1.4.1).",
         "La valeur finale est écrite en texte, de la taille du texte courant.",
         "Une série qui finit sur un trou le dit : le dernier point marqué est le dernier présent.",
@@ -5188,6 +5327,91 @@
     "use": [
       "Regrouper des panneaux de même nature, que le lecteur compare ou parcourt un à un.",
       "Garder tout le contenu accessible quand le script ne se charge pas."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
+        "Citation et auteur obligatoires : le composant refuse sinon.",
+        "Le lien de source a un libellé explicite, pas « cliquez ici »."
+      ],
+      "integrator": [
+        "Ne publier que des avis réels, avec accord de leur auteur.",
+        "Fournir source pour les avis publiés ailleurs.",
+        "Écrire les guillemets typographiques dans la citation si on les veut."
+      ],
+      "keyboard": [
+        "Seul le lien de source reçoit le focus.",
+        "Aucune touche n’est gérée par le composant."
+      ],
+      "screenReader": [
+        "La citation est dans un blockquote, l’auteur dans figcaption : la figure est annoncée avec son texte.",
+        "Le composant n’ajoute aucun guillemet : la citation est lue telle qu’elle est écrite."
+      ]
+    },
+    "avoid": [
+      "Pour une citation éditoriale longue : utiliser Prose.",
+      "Inventer ou retoucher un avis : sans source, ne pas le présenter comme prouvé."
+    ],
+    "evidence": [
+      "[WCAG 1.3.1 Information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)",
+      "[WCAG 2.4.4 Fonction du lien](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html)",
+      "Tests : packages/astro/test/Testimonial.test.ts"
+    ],
+    "group": "content",
+    "props": [
+      {
+        "description": "Texte de la citation, sans guillemets.",
+        "fallback": "—",
+        "name": "`quote` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Nom de la personne ou de l'entreprise qui témoigne.",
+        "fallback": "—",
+        "name": "`author` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Fonction ou contexte (par exemple « Gérante, atelier de reliure »).",
+        "fallback": "—",
+        "name": "`role`",
+        "type": "`string`"
+      },
+      {
+        "description": "Où l'avis est publié (libellé et adresse), pour le contrôler.",
+        "fallback": "—",
+        "name": "`source`",
+        "type": "`{ label: string; href: string; }`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "testimonial",
+    "snippet": "<Testimonial\n  quote=\"Le site était en ligne en trois jours.\"\n  author=\"Claire M.\"\n  role=\"Gérante, atelier de reliure\"\n  source={{ label: 'Avis publié', href: 'https://exemple.fr/avis/1' }}\n/>",
+    "summary": "Testimonial présente l’avis d’un client : citation, auteur, rôle et source vérifiable.",
+    "title": "Testimonial",
+    "tokens": [
+      "--pp-color-accent",
+      "--pp-color-fg",
+      "--pp-color-muted",
+      "--pp-font-line-height-body",
+      "--pp-font-size-0",
+      "--pp-font-size-1",
+      "--pp-font-weight-semibold",
+      "--pp-size-measure",
+      "--pp-size-rule",
+      "--pp-space-3xs",
+      "--pp-space-s",
+      "--pp-space-xs"
+    ],
+    "use": [
+      "Afficher un avis de client sur une page d’accueil ou de services.",
+      "Relier l’avis à l’endroit où il est publié pour qu’on puisse le contrôler."
     ]
   },
   {

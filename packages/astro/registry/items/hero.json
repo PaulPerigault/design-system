@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hero",
+  "type": "registry:ui",
+  "title": "Hero",
+  "description": "Bandeau d’accueil : titre, texte d’appui, actions et média, en trois dispositions.",
+  "files": [
+    {
+      "path": "packages/astro/src/content/Hero.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/content/hero.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": [
+      "--pp-color-fg",
+      "--pp-font-line-height-body",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-1",
+      "--pp-font-size-4",
+      "--pp-size-measure",
+      "--pp-space-l",
+      "--pp-space-m",
+      "--pp-space-s",
+      "--pp-space-xs"
+    ],
+    "version": "0.0.0"
+  }
+}

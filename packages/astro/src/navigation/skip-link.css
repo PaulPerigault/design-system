@@ -1,0 +1,19 @@
+/* Styles de SkipLink : fichier global, classe `.pp-skip-link`. */
+.pp-skip-link {
+  position: absolute;
+  inset-block-start: var(--pp-space-3xs);
+  inset-inline-start: var(--pp-space-3xs);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--pp-size-target-min);
+  padding-inline: var(--pp-space-s);
+  border: var(--pp-size-rule) solid var(--pp-color-line);
+  background-color: var(--pp-color-bg);
+  color: var(--pp-color-fg);
+  transform: translateY(-200%);
+}
+
+.pp-skip-link:focus {
+  transform: none;
+}

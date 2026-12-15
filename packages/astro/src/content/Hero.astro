@@ -1,0 +1,49 @@
+---
+/**
+ * Hero : bandeau d'accueil d'une page. Un titre (h1 par défaut), un texte d'appui en slot par
+ * défaut, des actions (slot `actions`) et un média facultatif (slot `media`). Variantes par
+ * `data-variant` : `simple` (colonne, alignée au début), `centered` (centrée), `split` (texte et
+ * média côte à côte dès que la place le permet, sans media query). Zéro JavaScript, aucun
+ * `style`. Le contenu des slots est visé par sélecteurs d'enfants dans `hero.css` (fichier global).
+ */
+import './hero.css';
+
+const VARIANTS = ['simple', 'centered', 'split'] as const;
+const LEVEL_1 = 1;
+const LEVEL_2 = 2;
+
+interface Props {
+  /** Titre du bandeau. */
+  title: string;
+  /** Niveau du titre : 1 (défaut, une seule fois par page) ou 2. */
+  headingLevel?: typeof LEVEL_1 | typeof LEVEL_2;
+  /** Disposition : `simple` (défaut), `centered` ou `split`. */
+  variant?: (typeof VARIANTS)[number];
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { title, headingLevel = LEVEL_1, variant = 'simple', class: className } = Astro.props;
+if (title.trim() === '') throw new Error('Hero : « title » est obligatoire.');
+const Heading = headingLevel === LEVEL_2 ? 'h2' : 'h1';
+const layout = VARIANTS.includes(variant) ? variant : 'simple';
+---
+
+<section class:list={['pp-hero', className]} data-variant={layout}>
+  <div class="pp-hero__text">
+    <Heading class="pp-hero__title">{title}</Heading>
+    <div class="pp-hero__lead">
+      <slot />
+    </div>
+    {Astro.slots.has('actions') && (
+      <div class="pp-hero__actions">
+        <slot name="actions" />
+      </div>
+    )}
+  </div>
+  {Astro.slots.has('media') && (
+    <div class="pp-hero__media">
+      <slot name="media" />
+    </div>
+  )}
+</section>

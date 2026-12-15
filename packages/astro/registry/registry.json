@@ -1194,6 +1194,37 @@
       }
     },
     {
+      "name": "hero",
+      "type": "registry:ui",
+      "title": "Hero",
+      "description": "Bandeau d’accueil : titre, texte d’appui, actions et média, en trois dispositions.",
+      "files": [
+        {
+          "path": "packages/astro/src/content/Hero.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/content/hero.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": [
+          "--pp-color-fg",
+          "--pp-font-line-height-body",
+          "--pp-font-line-height-heading",
+          "--pp-font-size-1",
+          "--pp-font-size-4",
+          "--pp-size-measure",
+          "--pp-space-l",
+          "--pp-space-m",
+          "--pp-space-s",
+          "--pp-space-xs"
+        ],
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
@@ -2305,6 +2336,34 @@
       }
     },
     {
+      "name": "skip-link",
+      "type": "registry:ui",
+      "title": "SkipLink",
+      "description": "Lien d’évitement : premier lien de la page, visible au focus clavier.",
+      "files": [
+        {
+          "path": "packages/astro/src/navigation/SkipLink.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/navigation/skip-link.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": [
+          "--pp-color-bg",
+          "--pp-color-fg",
+          "--pp-color-line",
+          "--pp-size-rule",
+          "--pp-size-target-min",
+          "--pp-space-3xs",
+          "--pp-space-s"
+        ],
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "sparkline",
       "type": "registry:ui",
       "title": "Sparkline",
@@ -2617,6 +2676,39 @@
           "--pp-size-focus-width",
           "--pp-size-rule",
           "--pp-size-target-min",
+          "--pp-space-3xs",
+          "--pp-space-s",
+          "--pp-space-xs"
+        ],
+        "version": "0.0.0"
+      }
+    },
+    {
+      "name": "testimonial",
+      "type": "registry:ui",
+      "title": "Testimonial",
+      "description": "Avis de client : citation, auteur, rôle et source vérifiable.",
+      "files": [
+        {
+          "path": "packages/astro/src/content/Testimonial.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/content/testimonial.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": [
+          "--pp-color-accent",
+          "--pp-color-fg",
+          "--pp-color-muted",
+          "--pp-font-line-height-body",
+          "--pp-font-size-0",
+          "--pp-font-size-1",
+          "--pp-font-weight-semibold",
+          "--pp-size-measure",
+          "--pp-size-rule",
           "--pp-space-3xs",
           "--pp-space-s",
           "--pp-space-xs"

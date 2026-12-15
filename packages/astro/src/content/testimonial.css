@@ -1,0 +1,41 @@
+/* Styles de Testimonial : fichier global, classes `.pp-testimonial*`. */
+.pp-testimonial {
+  display: grid;
+  gap: var(--pp-space-xs);
+  max-inline-size: var(--pp-size-measure);
+  margin-block: 0;
+  margin-inline: 0;
+  padding-inline-start: var(--pp-space-s);
+  border-inline-start: var(--pp-size-rule) solid var(--pp-color-accent);
+  color: var(--pp-color-fg);
+}
+
+.pp-testimonial__quote {
+  margin-block: 0;
+  margin-inline: 0;
+  font-size: var(--pp-font-size-1);
+  line-height: var(--pp-font-line-height-body);
+}
+
+.pp-testimonial__quote > p {
+  margin-block: 0;
+}
+
+.pp-testimonial__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pp-space-3xs) var(--pp-space-xs);
+  font-size: var(--pp-font-size-0);
+}
+
+.pp-testimonial__author {
+  font-weight: var(--pp-font-weight-semibold);
+}
+
+.pp-testimonial__role {
+  color: var(--pp-color-muted);
+}
+
+.pp-testimonial__source {
+  color: inherit;
+}

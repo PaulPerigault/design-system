@@ -1,0 +1,56 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import HeroExamples from '../../components/examples/hero.astro';
+
+const snippet = `<Hero title="Des sites rapides pour les ateliers" variant="split">
+  <p>Conception, mise en ligne et suivi, au forfait.</p>
+  <Button slot="actions" href="/contact/">Demander un devis</Button>
+</Hero>`;
+---
+
+<ComponentPage
+  slug="hero"
+  title="Hero"
+  summary="Hero ouvre une page : titre, texte d’appui, actions et média facultatif, en trois dispositions."
+  use={[
+    'Ouvrir la page d’accueil d’un site de prestataire avec une promesse et une action.',
+    'Choisir la disposition par data-variant : simple, centered ou split.',
+  ]}
+  avoid={[
+    'Pour une carte de contenu dans une liste : utiliser Card.',
+    'Plus d’un h1 par page : passer headingLevel à 2 pour un second bandeau.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Seuls les liens et boutons placés dans le slot actions reçoivent le focus, dans l’ordre du document.',
+      'Aucune touche n’est gérée par le composant.',
+    ],
+    screenReader: [
+      'Le titre est un h1 (ou h2 avec headingLevel) : il donne le nom de la page.',
+      'L’image du slot media doit porter un texte alternatif ou alt vide si elle est décorative.',
+    ],
+    guaranteed: [
+      'Aucun attribut style, aucune media query : la disposition split se replie seule.',
+      'Le titre est équilibré (text-wrap: balance) sans changer l’ordre de lecture.',
+    ],
+    integrator: [
+      'Un seul h1 par page.',
+      'Fournir l’alternative textuelle de l’image du slot media.',
+      'Garder le texte d’appui court : deux phrases au plus.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    {
+      label: 'WCAG 2.4.6 En-têtes et étiquettes',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html',
+    },
+    { label: 'Tests : packages/astro/test/Hero.test.ts' },
+  ]}
+>
+  <HeroExamples />
+</ComponentPage>

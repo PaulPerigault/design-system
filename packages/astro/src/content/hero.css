@@ -1,0 +1,56 @@
+/* Styles de Hero : fichier global, classes `.pp-hero*`, variantes par `data-variant`. */
+.pp-hero {
+  display: grid;
+  gap: var(--pp-space-m);
+  padding-block: var(--pp-space-l);
+  color: var(--pp-color-fg);
+}
+
+.pp-hero[data-variant='split'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pp-size-measure) / 2), 100%), 1fr));
+  align-items: center;
+}
+
+.pp-hero[data-variant='centered'] {
+  justify-items: center;
+  text-align: center;
+}
+
+.pp-hero__text {
+  display: grid;
+  gap: var(--pp-space-s);
+  max-inline-size: var(--pp-size-measure);
+}
+
+.pp-hero__title {
+  margin-block: 0;
+  font-size: var(--pp-font-size-4);
+  line-height: var(--pp-font-line-height-heading);
+  text-wrap: balance;
+}
+
+.pp-hero__lead {
+  font-size: var(--pp-font-size-1);
+  line-height: var(--pp-font-line-height-body);
+}
+
+.pp-hero__lead > * {
+  margin-block: 0;
+}
+
+.pp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pp-space-xs);
+}
+
+.pp-hero[data-variant='centered'] .pp-hero__actions {
+  justify-content: center;
+}
+
+.pp-hero__media > img,
+.pp-hero__media > picture {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
