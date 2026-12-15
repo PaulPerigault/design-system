@@ -21,6 +21,8 @@ const SCRIPTS = {
 };
 const CLIENT_SCRIPTS = { launch: 'node scripts/check-placeholders.mjs' };
 const NODE_RANGE = '>=24';
+// GHSA-4x64-245j-54h4 et deux autres : css-what <= 8.0.0, tiré par astro > svgo.
+const OVERRIDES = { 'css-what': '^8.1.0' };
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/i;
 const INVALID_CHARS = /[^a-z0-9._-]/g;
 const LEADING_DOTS = /^[._]+/;
@@ -72,6 +74,7 @@ export function sitePackageJson(
       client ? [...DEPENDENCIES, ...CLIENT_DEPENDENCIES] : DEPENDENCIES,
     ),
     devDependencies: exactVersions(versions, DEV_DEPENDENCIES),
+    overrides: OVERRIDES,
   };
   return `${JSON.stringify(manifest, null, INDENT)}\n`;
 }

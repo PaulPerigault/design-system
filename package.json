@@ -54,7 +54,8 @@
     "check:mcp-self-test": "node packages/mcp/dist/bin/pp-mcp.js --self-test"
   },
   "overrides": {
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "css-what": "^8.1.0"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.4",
