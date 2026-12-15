@@ -29,6 +29,18 @@ Mesures après l'ADR-0013 (Chromium, 4G lente, CPU x6) : au mobile la médaille 
 
 La médaille active est cadrée pour que le badge fasse au moins 150 px CSS à 390 px de large (45 % de la largeur visée). L'enveloppe déclare le canevas « compact » (`setCompact`) quand sa largeur CSS est sous 480 px : la scène cadre alors la médaille active seule, en grand (support sur 0,64 de la demi-largeur, badge sur 88 % du diamètre du support), au-dessus d'une place d'étiquette plus haute ; les voisines peuvent être partiellement rognées par le bord. Le rapport d'écran ne suffit pas à distinguer le téléphone du bureau (0,98 et 0,95 mesurés avec le panneau ouvert), d'où le drapeau. Hors format compact, le cadrage groupé (active et deux suivantes entières dans le cadre) est conservé. Testé pour des rapports d'écran de 0,4 à 2,5.
 
+Amendement du 2026-12-15 (issue #412). La largeur seule ne suffisait pas : le badge mesure une part
+fixe de la **hauteur** de la scène (0,32 en cadrage groupé, 0,48 en compact, `framing.rs`), et à
+375 x 667 le panneau ne laissait que 137 px de haut à la scène (badge de 66 px sur la démo, 94 px
+sur le portfolio). Trois changements : (1) `framingOf(largeur, hauteur)` remplace `setCompact` par
+`setFraming(compact, short)` ; compact sous 480 px de large **ou de haut**, bas (`short`) sous 320
+px de haut ; (2) scène basse : l'active prend toute la hauteur, sans place d'étiquette (masquée
+faute de place, le panneau porte le même texte) ; (3) sous 48rem, la rangée de la scène a un
+plancher de 40svh (`--milestones-stage-min`, réservation comprise) et le panneau défile dans le
+reste. Mesuré sur la démo (Chromium, WebGL logiciel) : 159 px à 375 x 667, 168 px à 390 x 844,
+152 px à 360 x 640, 151 px à 320 x 640, 214 px à 1440 x 900 (inchangé). Aucun repli vers la liste
+n'est ajouté : il n'est pas nécessaire jusqu'à 320 x 640 sur la démo.
+
 ### Empreinte stable (CLS)
 
 Le défilement n'est pas une entrée récente : l'exclusion des décalages après un geste ne couvre pas l'activation par défilement. Seule une empreinte identique avant et après l'activation garantit un CLS nul, quel que soit le délai.

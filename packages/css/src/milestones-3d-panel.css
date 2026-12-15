@@ -21,7 +21,7 @@
   grid-area: panel;
   box-sizing: border-box;
   align-self: end;
-  max-block-size: 40svh;
+  max-block-size: min(40svh, 100%);
   overflow-block: auto;
 }
 

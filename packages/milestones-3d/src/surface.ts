@@ -1,7 +1,7 @@
 // Taille du canvas : résolution interne suivant la taille CSS (posée par la feuille de style, jamais
 // par un attribut `style`), plafonnée par `dprMax`. Un `ResizeObserver` redessine au changement.
 import type { Bag } from './bag.ts';
-import { COMPACT_MAX_CSS_PX } from './constants.ts';
+import { COMPACT_MAX_CSS_PX, SHORT_MAX_CSS_PX } from './constants.ts';
 import type { Env } from './env.ts';
 import { timed } from './phases.ts';
 import type { CanvasLike, RawScene } from './raw.ts';
@@ -15,6 +15,15 @@ export interface SurfaceDeps {
 }
 
 const MEASURED_RESIZES = 2;
+
+/**
+ * Cadrage selon la taille CSS de la scène, largeur **et** hauteur (issue #412) : le badge actif
+ * mesure une part fixe de la hauteur, la largeur seule ne dit donc rien de sa taille à l'écran.
+ */
+export function framingOf(width: number, height: number): { compact: boolean; short: boolean } {
+  const compact = width < COMPACT_MAX_CSS_PX || height < COMPACT_MAX_CSS_PX;
+  return { compact, short: compact && height < SHORT_MAX_CSS_PX };
+}
 
 /** Pixels de l'appareil pour une taille CSS : au moins un, rapport plafonné à `dprMax`. */
 export function devicePixels(css: number, ratio: number, dprMax: number): number {
@@ -41,7 +50,8 @@ export function watchSize(
     const [w, h] = [devicePixels(width, ratio, dprMax), devicePixels(height, ratio, dprMax)];
     if (`${w}x${h}` === applied) return;
     applied = `${w}x${h}`;
-    scene.setCompact(width < COMPACT_MAX_CSS_PX);
+    const { compact, short } = framingOf(width, height);
+    scene.setFraming(compact, short);
     // Les deux premiers redimensionnements sont mesurés (tampon de mesures borné).
     if (sizes < MEASURED_RESIZES) timed('resize', () => scene.resize(w, h));
     else scene.resize(w, h);

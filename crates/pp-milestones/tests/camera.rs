@@ -138,6 +138,7 @@ fn compact_share(aspect: f32, index: usize, stops: usize) -> f32 {
         Framing {
             aspect,
             compact: true,
+            short: false,
         },
         stops,
     );

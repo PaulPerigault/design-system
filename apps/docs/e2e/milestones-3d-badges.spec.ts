@@ -47,6 +47,10 @@ const measure = (page: Page): Promise<Measure[]> =>
 
 const MOBILE_MIN_PX = 150;
 const SETTLE_TIMEOUT_MS = 20_000;
+const PHONES = [
+  { width: 375, height: 667 },
+  { width: 390, height: 844 },
+] as const;
 
 test.describe('badges en images HTML intactes (ADR-0014)', () => {
   test.skip(!hasWasm(), 'build sans .wasm');
@@ -91,13 +95,18 @@ test.describe('badges en images HTML intactes (ADR-0014)', () => {
     expect(layer).toEqual(['none', 'none', 'none', '1']);
   });
 
-  test('mobile : le badge de la médaille active fait au moins 150 px de large', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await activate(page);
-    const widest = async (): Promise<number> =>
-      Math.max(0, ...(await measure(page)).map((badge) => badge.width));
-    await expect.poll(widest, { timeout: SETTLE_TIMEOUT_MS }).toBeGreaterThanOrEqual(MOBILE_MIN_PX);
-  });
+  // Issue #412 : la hauteur de la scène bornait le badge (66 px à 375 x 667 sur la démo).
+  for (const size of PHONES) {
+    test(`${size.width} x ${size.height} : le badge de la médaille active fait au moins 150 px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(size);
+      await activate(page);
+      const widest = async (): Promise<number> =>
+        Math.max(0, ...(await measure(page)).map((badge) => badge.width));
+      await expect
+        .poll(widest, { timeout: SETTLE_TIMEOUT_MS })
+        .toBeGreaterThanOrEqual(MOBILE_MIN_PX);
+    });
+  }
 });
