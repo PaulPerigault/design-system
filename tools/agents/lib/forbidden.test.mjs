@@ -29,7 +29,7 @@ const WORK = [
   'npm run verify',
   'npm -w @paulperigault/docs run build 2>&1 | tail -20',
   'git status --short | head -30; git log --oneline -10; ls tasks | grep -i T8 2>/dev/null',
-  "grep -rn 'process.env' packages | wc -l",
+  "grep -n 'process.env' packages/mcp/src/errors.ts | wc -l",
   'node packages/create/bin/pp-create.mjs diff stack --from packages/astro; test $? -eq 2',
 ];
 
@@ -52,9 +52,9 @@ describe('liste blanche', () => {
 });
 
 // Commandes d'acceptation des tâches existantes : admises pour ds-worker, qui les relance. Trois
-// `node -e` et une boucle `for` sont refusés à dessein (interpréteur, variable shell) : le
-// dispatcher les exécute lui-même, hors hook (acceptance.ts).
-const REFUSED_BY_DESIGN = /^node -e |^for f in /;
+// `node -e`, une boucle `for` et un `[id].astro` non cité sont refusés à dessein (interpréteur,
+// variable, motif du shell) : le dispatcher les exécute lui-même, hors hook (acceptance.ts).
+const REFUSED_BY_DESIGN = /^node -e |^for f in | \S*\[id\]\.astro /;
 const acceptance = readdirSync('tasks')
   .map((file) => /^---\n([\s\S]*?)\n---/.exec(readFileSync(`tasks/${file}`, 'utf8'))?.[1] ?? '')
   .flatMap((front) => [parseFrontMatter(front).acceptance ?? []].flat());

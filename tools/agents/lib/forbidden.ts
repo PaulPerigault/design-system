@@ -3,8 +3,8 @@
 // tout le reste est refusé. Les règles `permissions` de .kiro/agents/*.json y sont alignées (test).
 // Défense en profondeur : le contrôle de propriété du dispatcher reste la garantie finale.
 
-import { gitSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
-import { copySafe, rmSafe } from './forbidden-paths.ts';
+import { gitSafe, grepSafe, npmSafe, rgSafe, sortSafe } from './forbidden-options.ts';
+import { copySafe, mkdirSafe, npxSafe, rmSafe } from './forbidden-paths.ts';
 
 export type Profile = 'lead' | 'worker' | 'reviewer';
 export const PROFILES: readonly Profile[] = ['lead', 'worker', 'reviewer'];
@@ -18,8 +18,12 @@ export interface Segment {
 type Rule = (args: string[], profile: Profile) => boolean;
 
 const ENV_PREFIX = /^(?:PP_[A-Z0-9_]+|CI)=[\w.-]*$/;
-const OUTSIDE = /(?:^|=)(?:\/(?!dev\/null$)|~)|(?:^|\/)\.\.(?:\/|$)/;
-const SENSITIVE = /\.npmrc|(?:^|[/=])\.env|\.secrets|id_rsa|\.aws|\.ssh/;
+// Chemin absolu, `~` ou `..` en début de mot, après `=`, `:`, `,` ou collé à une option (`-f/x`).
+const OUTSIDE = /(?:^|[=:,]|^-[\w-]*)(?:\/(?!dev\/null$)|~)|(?:^|[/=:,]|^-[\w-]*)\.\.(?:\/|$)/;
+const SENSITIVE = /\.npmrc|(?:^|[/=:,]|^-[\w-]*)\.env|\.secrets|id_rsa|\.aws|\.ssh/;
+// Joker, classe ou accolade : non citées, le hook les refuse ; citées, seuls grep et rg (motifs).
+const PATTERN = /[*[\]{}]|(?<!\$)\?/;
+const PATTERN_READERS = new Set(['grep', 'rg']);
 const LEAD_LOG = /^docs\/lots\/[\w.-]+$/;
 const GIT_READ = /^(?:status|diff|log|show|ls-files|rev-parse|blame|for-each-ref)$/;
 const WORKSPACE = /^(?:-w|--workspace)$/;
@@ -57,13 +61,17 @@ const node: Rule = (args, profile) => {
   return scripts.length > 0 && scripts.every(allowed);
 };
 
-const npx: Rule = ([tool = '', sub = '']) =>
+const npxTool: Rule = ([tool = '', sub = '']) =>
   NPX.test(tool) || (NPX_SUB.get(tool)?.test(sub) ?? false);
+const npx: Rule = (args, profile) =>
+  npxTool(args, profile) && npxSafe(args[0] ?? '', args.slice(1));
 const git: Rule = (args) => GIT_READ.test(args[0] ?? '') && gitSafe(args);
 
-const READERS = 'ls cat head tail grep wc cut tr diff echo pwd test cd sleep'.split(' ');
+// Sans `cd` : les chemins sont jugés depuis la racine du worktree (`cd tools && rm -r agents`).
+const READERS = 'ls cat head tail wc cut tr diff echo pwd test sleep'.split(' ');
 const READ: [string, Rule][] = [
   ...READERS.map((name): [string, Rule] => [name, any]),
+  ['grep', grepSafe],
   ['rg', rgSafe],
   ['find', without(/^-(?:exec|execdir|ok|okdir|delete|fprint0?|fprintf|fls)$/)],
   ['sort', sortSafe],
@@ -73,7 +81,7 @@ const READ: [string, Rule][] = [
   ['node', node],
 ];
 const WRITE: [string, Rule][] = [
-  ['mkdir', any],
+  ['mkdir', mkdirSafe],
   ['mv', copySafe],
   ['cp', copySafe],
   ['rm', rmSafe],
@@ -85,6 +93,10 @@ const pathReason = (words: string[]): string | null => {
   if (words.some((word) => OUTSIDE.test(word))) return 'chemin hors du worktree';
   return words.some((word) => SENSITIVE.test(word)) ? 'fichier sensible' : null;
 };
+const patternReason = (command: string, words: string[]): string | null =>
+  !PATTERN_READERS.has(command) && words.some((word) => PATTERN.test(word))
+    ? 'joker, classe ou accolade'
+    : null;
 
 const writable = (target: string, profile: Profile): boolean =>
   target === '/dev/null' || (profile === 'lead' && LEAD_LOG.test(target));
@@ -103,5 +115,6 @@ export function segmentReason({ words, targets }: Segment, profile: Profile): st
   const [command, ...args] = commandOf(words);
   if (command === undefined) return words.length > 0 ? 'commande absente' : null;
   const rule = (profile === 'worker' ? WRITE_RULES : READ_RULES).get(command);
-  return rule?.(args, profile) ? null : `commande hors liste blanche (${command})`;
+  if (!rule?.(args, profile)) return `commande hors liste blanche (${command})`;
+  return patternReason(command, words);
 }

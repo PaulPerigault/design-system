@@ -7,8 +7,16 @@ type ArgsRule = (args: string[]) => boolean;
 const WORKSPACE = /^(?:-w|--workspace)$/;
 // sort : seules -b -f -n -r -u -V, et -k / -t (le reste du mot est leur valeur) ; `-` = stdin.
 const SORT_OPTION = /^-(?:[bfnruV]+|[bfnruV]*[kt].*)?$/;
-// rg : préprocesseur, binaire de nom d'hôte, décompression (programme externe), -z groupé.
-const RG_OPTION = /^(?:--pre|--hostname-bin|--search-z|-[^-]*z)/;
+// rg : préprocesseur, binaire de nom d'hôte, décompression (programme externe), -z groupé ;
+// fichiers cachés ou ignorés (-u, -., --hidden, --no-ignore…), où vivent les secrets.
+const RG_OPTION = /^(?:--pre|--hostname-bin|--search-z|--hid|--no-ig|--unr|-[^-]*[z.u])/;
+// grep : lecture récursive (-r, -R, -d recurse), qui atteint les secrets sans les nommer.
+const GREP_SHORT = /^-[^-]*[rRd]/;
+const GREP_LONG: readonly [string, number][] = [
+  ['--recursive', '--rec'.length],
+  ['--dereference-recursive', '--der'.length],
+  ['--directories', '--di'.length],
+];
 const GIT_OPTION = /^(?:--output|-O|--open-files)/;
 // Options longues de git qui écrivent ou lancent un programme, et longueur minimale d'abréviation.
 const GIT_LONG: readonly [string, number][] = [
@@ -28,6 +36,11 @@ export const sortSafe: ArgsRule = (args) =>
   args.every((arg) => !arg.startsWith('-') || SORT_OPTION.test(arg));
 
 export const rgSafe: ArgsRule = (args) => !args.some((arg) => RG_OPTION.test(arg));
+
+export const grepSafe: ArgsRule = (args) =>
+  !args.some(
+    (arg) => GREP_SHORT.test(arg) || GREP_LONG.some(([full, min]) => abbreviates(arg, full, min)),
+  );
 
 export const gitSafe: ArgsRule = (args) =>
   !args.some(

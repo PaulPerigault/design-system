@@ -60,7 +60,7 @@ describe('contournements de la liste blanche', () => {
 });
 
 const ALLOWED = [
-  ['reviewer', 'echo \'a$b\' "plain" ¦ grep -rn \'x`y\' packages ¦ test $? -eq 0 ¦ echo "$?"'],
+  ['reviewer', 'echo \'a$b\' "plain" ¦ grep -n \'x`y\' packages/x.ts ¦ test $? -eq 0 ¦ echo "$?"'],
   ['reviewer', 'sort -u f ¦ sort -rn -k2,2 -t, f ¦ sort -k 2 - ¦ ls | sort -fV'],
   ['reviewer', "rg -n --glob '*.ts' x packages ¦ rg -i -e foo"],
   ['reviewer', 'git log --oneline -10 ¦ git diff --stat --text ¦ git diff --no-ext-diff'],

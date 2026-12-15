@@ -7,6 +7,9 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import process from 'node:process';
 import { PROFILES, segmentReason } from './lib/forbidden.ts';
 import type { Profile, Segment } from './lib/forbidden.ts';
+import { expands, globs, unquote } from './lib/shell-words.ts';
+
+export { expands, globs };
 
 const BLOCK = 2;
 const INPUT_KEYS = ['tool_input', 'toolInput', 'input', 'arguments'];
@@ -16,9 +19,6 @@ const TOKEN =
 const SEPARATOR = /^(?:&&|\|\||[;|\n])$/;
 const FD_COPY = /^[0-9]?>&[0-9]$/;
 const REDIRECT = /^[0-9&]?>>?$/;
-const EXPANSION = /`|\$(?!\?)/;
-// Morceaux d'un mot brut : groupe '…', groupe "…", caractère échappé, suite de caractères nus.
-const PIECE = /'[^']*'|"(?:\\.|[^"\\])*"|\\.|[^'"\\]+/gy;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -38,20 +38,7 @@ export function commandText(raw: string): string | null {
 }
 
 const newSegment = (): Segment => ({ words: [], targets: [] });
-const unquote = (raw: string): string =>
-  raw.replace(
-    /'([^']*)'|"((?:\\.|[^"\\])*)"|\\(.)/g,
-    (_: string, single?: string, double?: string, escaped?: string) =>
-      single ?? double?.replace(/\\(.)/g, '$1') ?? escaped ?? '',
-  );
 
-/** Vrai si le mot brut `raw` contient `$` ou un accent grave hors d'un groupe '…' de ce mot.
- * Entre guillemets doubles, `$` et l'accent grave restent refusés, même échappés. */
-export function expands(raw: string): boolean {
-  const pieces = raw.match(PIECE) ?? [];
-  if (pieces.join('') !== raw) return true;
-  return pieces.some((piece) => !piece.startsWith("'") && EXPANSION.test(piece));
-}
 const EXPANSION_REASON = 'substitution ou variable shell';
 
 const redirect = (current: Segment, text: string): string | null => {
@@ -64,6 +51,7 @@ const redirect = (current: Segment, text: string): string | null => {
 
 const pushWord = (current: Segment, raw: string): string | null => {
   if (expands(raw)) return EXPANSION_REASON;
+  if (globs(raw)) return 'joker, classe ou accolade hors guillemets';
   current.words.push(unquote(raw));
   return null;
 };

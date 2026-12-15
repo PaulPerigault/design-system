@@ -38,3 +38,28 @@ const pathsSafe = (args: string[], option: RegExp | null): boolean =>
 
 export const rmSafe: ArgsRule = (args) => pathsSafe(args, null);
 export const copySafe: ArgsRule = (args) => pathsSafe(args, TARGET_OPTION);
+export const mkdirSafe: ArgsRule = rmSafe;
+
+// npx : jamais de configuration, d'extension ni de racine choisies par l'agent (code exécuté),
+// sauf la configuration Playwright de la documentation ; en écriture (`--write`, `--fix`, `-w`),
+// au moins un chemin nommé et aucun chemin protégé (sans chemin, eslint corrige tout le dépôt).
+const NPX_CONFIG = /^(?:--config|--plugin|--root|--rulesdir|-c)/;
+const NPX_WRITE = /^(?:--write|--fix|-w)(?:=|$)/;
+const PLAYWRIGHT_CONFIG = ['-c', 'apps/docs/playwright.config.ts'];
+
+const configSafe = (tool: string, args: string[]): boolean =>
+  args.every((arg, index) => {
+    if (!NPX_CONFIG.test(arg)) return true;
+    const pair = [arg, args[index + 1]];
+    return tool === 'playwright' && pair.every((word, at) => word === PLAYWRIGHT_CONFIG[at]);
+  });
+
+const writeSafe = (args: string[]): boolean => {
+  if (!args.some((arg) => NPX_WRITE.test(arg))) return true;
+  const paths = args.filter((arg) => !arg.startsWith('-'));
+  return paths.length > 0 && pathsSafe(paths, null);
+};
+
+/** Arguments de `npx <tool>` (outil exclu) : configuration et écriture bornées. */
+export const npxSafe = (tool: string, args: string[]): boolean =>
+  configSafe(tool, args) && writeSafe(args);
