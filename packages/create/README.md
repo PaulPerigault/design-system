@@ -18,6 +18,7 @@ npx @paulperigault/create create <dossier>
 npx @paulperigault/create add <élément>
 npx @paulperigault/create eject <élément>
 npx @paulperigault/create diff <élément>
+npx @paulperigault/create doctor <dossier>
 ```
 
 `<dossier>` seul est un raccourci de `create <dossier>`. Le nom d'un élément est celui du registre
@@ -32,6 +33,7 @@ de `@paulperigault/astro` ou son titre, sans tenir compte de la casse.
 - `--force` : écrase les copies existantes et l'entrée du verrou (`eject`)
 - `--accent-hue <degrés>` : teinte d'accent du site, en degrés OKLCH de 0 à 360 (`create`)
 - `--font-stack <pile>` : pile de familles de la police de texte du site (`create`)
+- `--strict` : un avertissement vaut aussi un échec (`doctor`)
 - `--client` : site de livraison pour un client (voir ci-dessous) (`create`)
 - `-h`, `--help` : affiche l'aide
 - `-v`, `--version` : affiche la version
@@ -131,6 +133,17 @@ Compare, en lecture seule, la copie éjectée au paquet installé. L'élément d
 `(local)`, `(paquet)` ou `(local, paquet)` quand l'empreinte du verrou permet de la déterminer.
 
 Codes : `0` identique, `1` différences, `2` usage ou élément non éjecté.
+
+### `doctor <dossier>`
+
+Vérifie, en lecture seule, un site généré : fichiers obligatoires (`astro.config.mjs`,
+`src/site.ts`, `src/layouts/Base.astro`, `pp-guards.config.json`), `package.json` lisible,
+attribut `style` en ligne dans les `.astro` (la CSP stricte l'ignore), puis, en avertissements,
+`package-lock.json`, page 404, pages `robots.txt` et `sitemap.xml`, paquets `@paulperigault/*`
+restés à `0.0.0`, adresse publique fictive et fichiers contenant un marqueur « À COMPLÉTER ».
+Une ligne par constat : `ok`, `avert` ou `erreur`.
+
+Codes : `0` aucune erreur, `1` erreur (ou avertissement avec `--strict`), `2` dossier introuvable.
 
 ## `pp-ds.lock.json`
 
