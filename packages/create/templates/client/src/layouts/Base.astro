@@ -27,6 +27,7 @@ const withCurrent = (items: readonly { label: string; href: string }[]) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
     <Seo
       title={title}
       description={description}

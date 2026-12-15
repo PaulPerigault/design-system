@@ -1,3 +1,5 @@
+import { FIRST_PAGE, SECOND_PAGE } from './blog.ts';
+
 const escapeXml = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
@@ -10,4 +12,15 @@ export function sitemapXml(site: URL | undefined, paths: string[]): string {
   const head = '<?xml version="1.0" encoding="UTF-8"?>';
   const open = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
   return [head, open, ...urls, '</urlset>', ''].join('\n');
+}
+
+/** Chemins du blog : liste, pages suivantes et un chemin par article (rien sans article). */
+export function blogPaths(slugs: readonly string[], pageSize: number): string[] {
+  if (slugs.length === 0) return [];
+  const pages = Math.ceil(slugs.length / pageSize);
+  const more = Array.from(
+    { length: pages - FIRST_PAGE },
+    (_, index) => `/blog/page/${index + SECOND_PAGE}/`,
+  );
+  return ['/blog/', ...more, ...slugs.map((slug) => `/blog/${slug}/`)];
 }

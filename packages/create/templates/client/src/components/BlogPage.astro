@@ -1,0 +1,49 @@
+---
+// Une page de la liste du blog : titre, articles, navigation entre pages.
+import Pagination from '@paulperigault/astro/Pagination.astro';
+import Base from '../layouts/Base.astro';
+import PostItem from './PostItem.astro';
+import { FIRST_PAGE } from '../lib/blog.ts';
+import type { Pager, Post } from '../lib/blog.ts';
+
+interface Props {
+  pager: Pager<Post>;
+}
+
+const { pager } = Astro.props;
+const href = (page: number): string => (page === FIRST_PAGE ? '/blog/' : `/blog/page/${page}/`);
+const pages = Array.from({ length: pager.pages }, (_, index) => index + FIRST_PAGE);
+const title = pager.page === FIRST_PAGE ? 'Blog' : `Blog, page ${pager.page}`;
+---
+
+<Base
+  title={title}
+  description="Les articles du blog, du plus récent au plus ancien."
+  noindex={pager.items.length === 0}
+>
+  <h1>Blog</h1>
+  {pager.items.length === 0 && <p>Aucun article pour le moment.</p>}
+  {pager.items.map((post) => (
+    <PostItem post={post} />
+  ))}
+  {pager.pages > FIRST_PAGE && (
+    <Pagination
+      label="Pagination du blog"
+      items={pages.map((page) => ({
+        label: String(page),
+        href: href(page),
+        current: page === pager.page,
+      }))}
+      previous={
+        pager.page > FIRST_PAGE
+          ? { label: 'Précédent', href: href(pager.page - FIRST_PAGE) }
+          : undefined
+      }
+      next={
+        pager.page < pager.pages
+          ? { label: 'Suivant', href: href(pager.page + FIRST_PAGE) }
+          : undefined
+      }
+    />
+  )}
+</Base>

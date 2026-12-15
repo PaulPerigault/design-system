@@ -23,6 +23,8 @@ export const site = {
     { label: 'Accueil', href: '/' },
     { label: 'Services', href: '/services/' },
     { label: 'À propos', href: '/a-propos/' },
+    // Blog : décommenter quand le premier article est publié (src/content/blog/).
+    // { label: 'Blog', href: '/blog/' },
     { label: 'Contact', href: '/contact/' },
   ],
   legal: [

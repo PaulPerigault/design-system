@@ -1,0 +1,8 @@
+---
+import BlogPage from '../../components/BlogPage.astro';
+import { blogPage } from '../../lib/posts.ts';
+
+const pager = await blogPage(1);
+---
+
+<BlogPage pager={pager} />

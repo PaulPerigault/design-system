@@ -1,0 +1,19 @@
+---
+import BlogPage from '../../../components/BlogPage.astro';
+import { PAGE_SIZE, allPosts } from '../../../lib/posts.ts';
+import { FIRST_PAGE, SECOND_PAGE, paginate } from '../../../lib/blog.ts';
+
+// `/blog/page/2/` et suivantes ; la première page est `/blog/`.
+export async function getStaticPaths() {
+  const posts = await allPosts();
+  const { pages } = paginate(posts, FIRST_PAGE, PAGE_SIZE);
+  return Array.from({ length: pages - FIRST_PAGE }, (_, index) => ({
+    params: { page: String(index + SECOND_PAGE) },
+    props: { pager: paginate(posts, index + SECOND_PAGE, PAGE_SIZE) },
+  }));
+}
+
+const { pager } = Astro.props;
+---
+
+<BlogPage pager={pager} />
