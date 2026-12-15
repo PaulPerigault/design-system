@@ -123,7 +123,7 @@ fn picking_finds_the_active_medal_and_the_goal_by_its_id() {
 #[test]
 fn project_reports_every_stop_and_lowers_the_closeup() {
     let mut scene = state(5);
-    scene.set_compact(true);
+    scene.set_framing(true, false);
     scene.resize(390.0, 844.0).unwrap();
     scene.frame(0.0);
     let points = scene.project();

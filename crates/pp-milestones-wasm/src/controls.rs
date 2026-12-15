@@ -19,10 +19,10 @@ impl Scene {
             .map_err(|e| raise(e.into()))
     }
 
-    /// Canevas compact (étroit en pixels CSS) : cadrage de la médaille active seule, en grand.
-    #[wasm_bindgen(js_name = setCompact)]
-    pub fn set_compact(&mut self, compact: bool) {
-        self.state.set_compact(compact);
+    /// Format en pixels CSS : compact (médaille active seule, en grand), bas (sans place d'étiquette).
+    #[wasm_bindgen(js_name = setFraming)]
+    pub fn set_framing(&mut self, compact: bool, short: bool) {
+        self.state.set_framing(compact, short);
     }
 
     #[wasm_bindgen(js_name = setTheme)]

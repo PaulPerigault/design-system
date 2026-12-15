@@ -21,6 +21,8 @@ pub struct SceneState {
     pub(crate) aspect: f32,
     /// Canevas compact (étroit en pixels CSS) : cadrage de la seule médaille active.
     pub(crate) compact: bool,
+    /// Canevas compact et bas (pixels CSS) : l'active prend toute la hauteur, sans place d'étiquette.
+    pub(crate) short: bool,
     pub(crate) last: Option<f32>,
 }
 
@@ -44,6 +46,7 @@ impl SceneState {
             shown: 0.0,
             aspect: 1.0,
             compact: false,
+            short: false,
             last: None,
         })
     }
@@ -77,11 +80,14 @@ impl SceneState {
         crate::camera::Framing {
             aspect: self.aspect,
             compact: self.compact,
+            short: self.short,
         }
     }
 
-    pub const fn set_compact(&mut self, compact: bool) {
+    /// Format du canevas en pixels CSS : compact (active seule), bas (sans place d'étiquette).
+    pub const fn set_framing(&mut self, compact: bool, short: bool) {
         self.compact = compact;
+        self.short = short;
     }
 
     /// # Errors

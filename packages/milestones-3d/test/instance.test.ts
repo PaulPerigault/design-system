@@ -24,9 +24,9 @@ describe('création', () => {
     expect(custom.h.scene.calls).toContain('resize:400x200');
   });
 
-  it('déclare compact un canvas plus étroit que 480 px CSS (téléphone)', async () => {
+  it('déclare compact et bas un canvas de 400 x 200 px CSS (largeur et hauteur, #412)', async () => {
     const { h } = await start();
-    expect(h.scene.calls).toContain('compact:true');
+    expect(h.scene.calls).toContain('framing:true:true');
   });
 
   it('ne renvoie pas à la scène une taille déjà appliquée (le tampon WebGL se réalloue)', async () => {

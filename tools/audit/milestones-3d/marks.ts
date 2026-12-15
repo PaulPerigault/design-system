@@ -12,7 +12,7 @@ export interface Mark {
 
 export const MARGIN = 0.06;
 export const AHEAD = 2;
-/** Canevas compact (téléphone) : seule l'active est cadrée (ADR-0014, `setCompact`). */
+/** Canevas compact, étroit ou bas : seule l'active est cadrée (ADR-0014, `framingOf`, #412). */
 export const COMPACT_MAX_PX = 480;
 const STRIDE = 4;
 
@@ -55,7 +55,7 @@ export function worstMargin(
   marks: readonly Mark[],
   active: number,
   area: Area,
-  compact = area.width < COMPACT_MAX_PX,
+  compact = area.width < COMPACT_MAX_PX || area.height < COMPACT_MAX_PX,
 ): number | null {
   const ahead = compact ? 0 : AHEAD;
   const shown = marks.slice(active, active + ahead + 1);
