@@ -5707,6 +5707,67 @@
   {
     "a11y": {
       "guaranteed": [
+        "Sans JavaScript, le thème suit prefers-color-scheme : rien n'est cassé.",
+        "Le choix est posé en data-theme sur la racine, lu par tokens.css, et gardé en local ; un stockage bloqué n'empêche pas la bascule de la page.",
+        "L'état pressé se voit par un cadre et une graisse, pas par la couleur seule (WCAG 1.4.1)."
+      ],
+      "integrator": [
+        "Limite connue : un visiteur dont le choix diffère de son système voit le thème du système un instant avant l'exécution du script.",
+        "Le script est un module externe : aucune règle CSP à assouplir.",
+        "Traduire le libellé avec le reste du site."
+      ],
+      "keyboard": [
+        "Tab met le focus sur le bouton ; Entrée ou Espace bascule le thème.",
+        "Aucune autre touche n'est gérée."
+      ],
+      "screenReader": [
+        "Le bouton garde un libellé fixe (« Thème sombre ») et son état est annoncé par aria-pressed : « activé » quand le thème sombre est choisi.",
+        "Sans JavaScript le bouton reste masqué (attribut hidden) : il n'est ni focalisable ni annoncé."
+      ]
+    },
+    "avoid": [
+      "Pour suivre seulement la préférence du système : rien à ajouter, `prefers-color-scheme` suffit.",
+      "Pour changer de teinte d'accent : utiliser les variables d'entrée de `create`, pas cette bascule."
+    ],
+    "evidence": [
+      "[WAI-ARIA APG, bouton à bascule](https://www.w3.org/WAI/ARIA/apg/patterns/button/)",
+      "[WCAG 1.4.1 Utilisation de la couleur](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)",
+      "Tests : packages/astro/test/ThemeToggle.test.ts"
+    ],
+    "group": "navigation",
+    "props": [
+      {
+        "description": "Libellé du bouton, par exemple « Thème sombre » : l'état est porté par `aria-pressed`.",
+        "fallback": "—",
+        "name": "`label` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Importance visuelle (défaut `quiet`).",
+        "fallback": "`'quiet'`",
+        "name": "`tone`",
+        "type": "`\"primary\" | \"secondary\" | \"quiet\"`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "theme-toggle",
+    "snippet": "<ThemeToggle label=\"Thème sombre\" />",
+    "summary": "ThemeToggle bascule entre thème clair et sombre, avec repli sur la préférence du système sans JavaScript.",
+    "title": "ThemeToggle",
+    "tokens": ["--pp-color-accent", "--pp-font-weight-semibold"],
+    "use": [
+      "Laisser le visiteur choisir un thème différent de celui de son système, dans l'en-tête ou le pied de page.",
+      "Placer un seul bouton par page : le choix vaut pour tout le site."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "La liste est sémantique : `role=\"list\"` est posé, même sans puces (WCAG 1.3.1).",
         "La date et le titre portent le sens ; le repère ne le porte pas seul (WCAG 1.4.1).",
         "Le composant ne trie pas : l’ordre affiché est celui de items."

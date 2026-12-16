@@ -1,0 +1,5 @@
+/* Styles de ThemeToggle : s'ajoutent à ceux de Button ; l'état pressé a un cadre, pas la seule couleur. */
+.pp-theme-toggle[aria-pressed='true'] {
+  border-color: var(--pp-color-accent);
+  font-weight: var(--pp-font-weight-semibold);
+}

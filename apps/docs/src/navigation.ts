@@ -83,6 +83,7 @@ export const GROUPS: readonly DocGroup[] = [
       link('site-footer', 'SiteFooter'),
       link('skip-link', 'SkipLink'),
       link('booking-button', 'BookingButton'),
+      link('theme-toggle', 'ThemeToggle'),
     ],
   },
   {
