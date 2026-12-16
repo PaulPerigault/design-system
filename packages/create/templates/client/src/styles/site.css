@@ -6,3 +6,13 @@ h3 {
   overflow-wrap: break-word;
   hyphens: auto;
 }
+
+/* Rythme vertical : de l'air entre les blocs du contenu (texte, témoignages, invitation) et avant
+   le pied de page. Valeurs en jetons d'espacement. */
+#contenu {
+  padding-block-end: var(--pp-space-xl);
+}
+
+#contenu > * + * {
+  margin-block-start: var(--pp-space-l);
+}
