@@ -62,13 +62,6 @@ Marie Roche est relieuse depuis 2014. Elle a appris le métier à l'école Estie
     `# Tarifs
 
 Les prix sont hors taxes et indicatifs : le devis écrit fixe le prix final avant tout travail.
-
-| Offre | Prix HT | Ce qui est inclus |
-| --- | --- | --- |
-| Reliure simple | à partir de 45 euros | Couture, couverture toilée, titre |
-| Restauration | sur devis | Constat photo, intervention, rapport |
-| Boîte de conservation | à partir de 30 euros | Carton sans acide, sur mesure |
-
 Un acompte de 30 % est demandé à l'accord du devis ; le solde est dû à la remise du livre.`,
   ),
 };
@@ -95,4 +88,25 @@ date: 2026-03-12
 
 Un livre ancien craint surtout l'humidité. Au-dessus de 65 % d'humidité relative, la moisissure
 s'installe en quelques semaines. Rangez-le loin d'un mur extérieur et d'une salle d'eau.
+`;
+
+export const PRICING = `export const pricing = {
+  caption: 'Offres',
+  plans: [
+    {
+      name: 'Reliure simple',
+      price: 'à partir de 45 €',
+      period: 'HT',
+      features: ['Couture et couverture toilée', 'Deux semaines'],
+      cta: { label: 'Demander un devis', href: '/contact/' },
+    },
+    {
+      name: 'Restauration',
+      price: 'sur devis',
+      features: ['Constat photo avant travaux', 'Quatre semaines en moyenne'],
+      cta: { label: 'Demander un devis', href: '/contact/' },
+      highlighted: true,
+    },
+  ],
+};
 `;

@@ -1,0 +1,18 @@
+---
+import { getEntry, render } from 'astro:content';
+import PricingTable from '@paulperigault/astro/PricingTable.astro';
+import Prose from '@paulperigault/astro/Prose.astro';
+import Base from '../layouts/Base.astro';
+import { pricing } from '../pricing.ts';
+
+const entry = await getEntry('pages', 'tarifs');
+if (!entry) throw new Error('src/content/pages/tarifs.md manque');
+const { Content } = await render(entry);
+---
+
+<Base title={entry.data.title} description={entry.data.description}>
+  <Prose>
+    <Content />
+  </Prose>
+  <PricingTable caption={pricing.caption} plans={pricing.plans} headingLevel="h2" />
+</Base>

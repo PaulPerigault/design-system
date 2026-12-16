@@ -3778,7 +3778,7 @@
       ],
       "integrator": [
         "Écrire les prix déjà formatés : le composant ne formate rien.",
-        "Placer la liste sous un titre h2 pour que les h3 restent ordonnés.",
+        "Sous un h2, garder h3 (défaut) ; directement sous le h1 de la page, passer headingLevel à h2.",
         "Traduire le libellé avec highlightLabel sur un site anglais."
       ],
       "keyboard": [
@@ -3818,6 +3818,12 @@
         "fallback": "`DEFAULT_LABEL`",
         "name": "`highlightLabel`",
         "type": "`string`"
+      },
+      {
+        "description": "Niveau des titres d'offre : `h3` (défaut, sous un h2) ou `h2` (sous le h1 de la page).",
+        "fallback": "`'h3'`",
+        "name": "`headingLevel`",
+        "type": "`\"h2\" | \"h3\"`"
       },
       {
         "description": "Réservé au placement du composant dans son parent.",

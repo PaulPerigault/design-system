@@ -28,6 +28,12 @@ describe('PricingTable (rendu)', () => {
     expect(document.querySelector('ul')?.getAttribute('role')).toBe('list');
   });
 
+  it('passe les titres en h2 sur demande', async () => {
+    const document = await render({ headingLevel: 'h2' });
+    expect(document.querySelectorAll('h2')).toHaveLength(2);
+    expect(document.querySelectorAll('h3')).toHaveLength(0);
+  });
+
   it('signale l’offre recommandée par le texte et par data-highlighted', async () => {
     const document = await render();
     const marked = document.querySelectorAll('[data-highlighted="true"]');

@@ -1,8 +1,14 @@
 ---
 import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
+import Button from '@paulperigault/astro/Button.astro';
+import CallToAction from '@paulperigault/astro/CallToAction.astro';
 import Prose from '@paulperigault/astro/Prose.astro';
 import Base from '../layouts/Base.astro';
+import { site } from '../site.ts';
+
+// Pages qui se terminent par l'invitation à écrire ; les pages légales n'en ont pas.
+const WITH_CTA = new Set(['accueil', 'services', 'a-propos']);
 
 interface Props {
   entry: CollectionEntry<'pages'>;
@@ -16,4 +22,12 @@ const { Content } = await render(entry);
   <Prose>
     <Content />
   </Prose>
+  {WITH_CTA.has(entry.id) && (
+    <CallToAction title={site.cta.title}>
+      <p>{site.cta.text}</p>
+      <Button slot="action" href="/contact/">
+        {site.cta.label}
+      </Button>
+    </CallToAction>
+  )}
 </Base>
