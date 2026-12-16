@@ -34,6 +34,7 @@ export const GROUPS: readonly DocGroup[] = [
       link('choice', 'Choice'),
       link('switch', 'Switch'),
       link('combobox', 'Combobox'),
+      link('newsletter-form', 'NewsletterForm'),
     ],
   },
   {

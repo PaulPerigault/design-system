@@ -12,6 +12,7 @@ l'envoie par courriel avec Resend. Il répond par une redirection 303 vers `/con
 - Tout refus redirige vers `/contact/erreur/` (le site reste sans JavaScript).
 - Débit : binding `CONTACT_LIMITER` de `wrangler.toml` (5 envois par minute et par IP, wrangler 4.36 ou plus), en plus de la règle WAF de `infra/main.tf` (3 envois par 10 s et par IP). Sans le binding, repli sur un compteur par instance.
 - Turnstile : facultatif, activé par le secret `TURNSTILE_SECRET` (voir `wrangler.toml`).
+- Lettre d'information : `/api/newsletter` réutilise la même chaîne (débit, piège, jeton, courriel au propriétaire) ; la liste d'envoi reste à tenir par l'éditeur.
 - Courriel : l'interface `Mailer` (`src/pipeline.rs`) sépare le fournisseur du reste ; `ResendMailer` (`src/runtime.rs`) est le seul code propre à Resend.
 - Tests : `cargo test` ; compilation du runtime : `cargo check --target wasm32-unknown-unknown`.
 - Un champ `website` caché sert de piège : s'il est rempli, rien n'est envoyé.

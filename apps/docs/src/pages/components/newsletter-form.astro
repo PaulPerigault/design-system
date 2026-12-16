@@ -1,0 +1,61 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import NewsletterFormExamples from '../../components/examples/newsletter-form.astro';
+
+const snippet = `<NewsletterForm
+  action="/api/newsletter"
+  label="Votre courriel"
+  submitLabel="S'inscrire"
+  requiredLabel="obligatoire"
+  trapLabel="Ne pas remplir"
+  hint="Un message par mois, désinscription à tout moment."
+/>`;
+---
+
+<ComponentPage
+  slug="newsletter-form"
+  title="NewsletterForm"
+  summary="NewsletterForm inscrit un visiteur à une lettre d'information par courriel, sans JavaScript."
+  use={[
+    "Proposer une inscription à une lettre d'information en pied de page ou en fin d'article.",
+    'Envoyer vers un Worker ou un service qui reçoit un POST.',
+  ]}
+  avoid={[
+    'Pour un message libre : utiliser le formulaire de contact (Field, Input, Textarea).',
+    "Sans dire à quoi sert l'adresse : la page doit renvoyer à la politique de confidentialité.",
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Tab parcourt le champ puis le bouton ; Entrée dans le champ envoie le formulaire.',
+      'Le champ piège est hors de la tabulation (tabindex -1).',
+    ],
+    screenReader: [
+      "Le champ a un libellé relié (label for) suivi de « obligatoire » ; l'indication est reliée par aria-describedby.",
+      "Le champ piège est masqué aux technologies d'assistance (aria-hidden).",
+    ],
+    guaranteed: [
+      "Type email et autocomplete email (WCAG 1.3.5) ; le navigateur contrôle le format avant l'envoi.",
+      'Un champ piège website retient les robots sans captcha ; une personne ne le voit pas.',
+      'Aucun texte en dur, aucun style en ligne, zéro JavaScript.',
+    ],
+    integrator: [
+      "Le serveur doit valider l'adresse : le contrôle du navigateur ne suffit pas.",
+      'Annoncer le résultat sur une page dédiée (merci, erreur) avec un titre clair.',
+      "Dire dans la politique de confidentialité ce que devient l'adresse et comment se désinscrire.",
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.5 But de la saisie',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html',
+    },
+    {
+      label: 'WCAG 3.3.2 Étiquettes ou instructions',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html',
+    },
+    { label: 'Tests : packages/astro/test/NewsletterForm.test.ts' },
+  ]}
+>
+  <NewsletterFormExamples />
+</ComponentPage>

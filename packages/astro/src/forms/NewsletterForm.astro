@@ -1,0 +1,66 @@
+---
+import './newsletter-form.css';
+import Button from './Button.astro';
+import Field from './Field.astro';
+import Input from './Input.astro';
+
+/**
+ * NewsletterForm : inscription à une lettre d'information par courriel. Un `<form method="post">`
+ * qui s'envoie sans JavaScript vers `action` (par exemple le Worker `/api/newsletter`). Un champ
+ * piège `website`, masqué, retient les robots. Aucun texte en dur : libellés fournis. Le champ
+ * est obligatoire, son type est `email`, l'autocomplétion est `email` (WCAG 1.3.5). La page qui
+ * l'emploie doit dire ce que devient l'adresse (politique de confidentialité).
+ */
+interface Props {
+  /** Adresse qui reçoit l'envoi (POST, `application/x-www-form-urlencoded`). */
+  action: string;
+  /** Libellé du champ, par exemple « Votre courriel ». */
+  label: string;
+  /** Libellé du bouton, par exemple « S'inscrire ». */
+  submitLabel: string;
+  /** Mot accolé au libellé d'un champ obligatoire, par exemple « obligatoire ». */
+  requiredLabel: string;
+  /** Libellé du champ piège, jamais rempli par une personne, par exemple « Ne pas remplir ». */
+  trapLabel: string;
+  /** Indication sous le libellé, par exemple « Un message par mois, désinscription à tout moment. » */
+  hint?: string;
+  /** Identifiant du champ (unique par page) ; défaut `newsletter-email`. */
+  id?: string;
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const {
+  action,
+  label,
+  submitLabel,
+  requiredLabel,
+  trapLabel,
+  hint,
+  id = 'newsletter-email',
+  class: cls,
+} = Astro.props;
+if (!action.startsWith('/') && !action.startsWith('https://')) {
+  throw new Error('NewsletterForm : « action » doit être un chemin ou une adresse https.');
+}
+---
+
+<form class:list={['pp-newsletter', cls]} method="post" action={action}>
+  <Field id={id} label={label} required requiredLabel={requiredLabel} hint={hint}>
+    <Input
+      id={id}
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+      describedBy={hint ? `${id}-hint` : undefined}
+    />
+  </Field>
+  <div class="pp-newsletter__trap" aria-hidden="true">
+    <label>
+      {trapLabel}
+      <input name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+  <Button type="submit">{submitLabel}</Button>
+</form>

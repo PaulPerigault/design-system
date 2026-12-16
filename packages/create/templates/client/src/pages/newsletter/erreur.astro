@@ -1,0 +1,19 @@
+---
+import Alert from '@paulperigault/astro/Alert.astro';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site.ts';
+---
+
+<Base
+  title="Inscription non enregistrée"
+  description="L'inscription n'a pas pu être enregistrée."
+  noindex
+>
+  <h1>Inscription non enregistrée</h1>
+  <Alert tone="failed" toneLabel="Échec" live="assertive">
+    L'adresse a été refusée ou le service est indisponible. Votre inscription n'est pas partie.
+  </Alert>
+  <p>
+    <a href="/blog/">Revenir au blog</a> ou écrire à {site.email}.
+  </p>
+</Base>
