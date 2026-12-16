@@ -27,3 +27,16 @@ h3 {
 #contenu {
   padding-block-start: var(--pp-space-s);
 }
+
+/* Impression : le papier n'a que faire du lien d'évitement, de la bascule de thème, de la navigation
+   et des formulaires ; le contenu garde toute la largeur. */
+@media print {
+  /* `html` devant : les styles des composants, chargés après, ont la même spécificité. */
+  html .pp-skip-link,
+  html .pp-theme-toggle,
+  html .pp-site-header nav,
+  html .pp-newsletter,
+  html .pp-cta__action {
+    display: none;
+  }
+}
