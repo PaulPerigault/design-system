@@ -13,7 +13,7 @@ export interface SiteSnapshot {
   files: ReadonlySet<string>;
   /** Contenu des fichiers texte examinés, par chemin relatif. */
   texts: Readonly<Record<string, string>>;
-  /** Fichiers clés de `dist/` s'il existe (`index.html`, `sitemap.xml`, `rss.xml`), par nom. */
+  /** Fichiers clés de `dist/` s'il existe (`index.html`, `sitemap.xml`, `rss.xml`, `robots.txt`). */
   built?: Readonly<Record<string, string>>;
   /** `package.json` analysé, ou `null` s'il manque ou n'est pas du JSON. */
   manifest: Record<string, unknown> | null;

@@ -1,5 +1,6 @@
 // Poids transféré (gzip) de chaque page du site de démonstration : HTML, CSS et JS liés.
 // Mesure affichée, jamais bloquante (D-106). usage : node tools/demo/weight-demo.mjs <site>
+import { isMain } from './is-main.mjs';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -31,7 +32,7 @@ export function table(dist) {
   return [head, ...lines].join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [site] = process.argv.slice(2);
   if (!site) throw new Error('usage : node tools/demo/weight-demo.mjs <site>');
   const text = table(resolve(site, 'dist'));

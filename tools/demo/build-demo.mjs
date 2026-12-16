@@ -1,6 +1,7 @@
 // Génère, remplit et compile le site de démonstration du gabarit client à partir des paquets du
 // dépôt (tarballs `npm pack`, jamais ceux de npmjs). usage : node tools/demo/build-demo.mjs <dossier>
 // Échoue (code 1) si l'une des étapes échoue : installation, build, pp-guards, launch, doctor.
+import { isMain } from './is-main.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -78,7 +79,7 @@ function main(target) {
   console.log(`site de démonstration prêt : ${out}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [target] = process.argv.slice(2);
   if (!target) throw new Error('usage : node tools/demo/build-demo.mjs <dossier>');
   main(target);

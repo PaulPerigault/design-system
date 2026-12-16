@@ -27,6 +27,8 @@
 }
 
 .pp-features__title a {
+  display: inline-block;
+  min-block-size: var(--pp-size-target-min);
   color: inherit;
   text-underline-offset: var(--pp-size-focus-offset);
 }

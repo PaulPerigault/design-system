@@ -1,5 +1,6 @@
 // Audit axe (WCAG 2.2 AA) de chaque page du site de démonstration compilé, en clair et en sombre.
 // usage : node tools/demo/axe-demo.mjs <dossier du site>. Échoue (code 1) à la première violation.
+import { isMain } from './is-main.mjs';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -39,9 +40,9 @@ export function pagesOf(dist, dir = '') {
 function serve(dist) {
   const headers = siteHeaders(dist);
   return createServer((req, res) => {
-    const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
-    const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
     try {
+      const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
+      const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
       if (!resolve(file).startsWith(`${dist}/`)) throw new Error('hors du dossier servi');
       res.writeHead(200, {
         ...headers,
@@ -97,7 +98,7 @@ async function main(site) {
   if (problems.length > 0) process.exit(1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [site] = process.argv.slice(2);
   if (!site) throw new Error('usage : node tools/demo/axe-demo.mjs <site>');
   await main(site);

@@ -11,8 +11,8 @@ if (!entry) throw new Error('src/content/pages/accueil.md manque');
 
 <PageView entry={entry}>
   {testimonials.length > 0 && (
-    <section aria-labelledby="avis">
-      <h2 id="avis">Ils nous ont fait confiance</h2>
+    <section aria-labelledby="temoignages-clients">
+      <h2 id="temoignages-clients">Ils nous ont fait confiance</h2>
       <Stack gap="m">
         {testimonials.map((opinion) => (
           <Testimonial {...opinion} />

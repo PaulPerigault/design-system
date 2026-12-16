@@ -31,6 +31,13 @@ describe('LogoCloud (rendu)', () => {
     expect((await render()).querySelectorAll('li a')).toHaveLength(1);
   });
 
+  it('refuse des dimensions nulles ou un href dangereux', async () => {
+    await expect(render({ logos: [{ ...logos[1], width: 0 }] })).rejects.toThrow('dimensions');
+    await expect(render({ logos: [{ ...logos[1], href: 'javascript:alert(1)' }] })).rejects.toThrow(
+      'href',
+    );
+  });
+
   it('refuse un alt vide, une liste vide et un nom de liste vide', async () => {
     await expect(render({ logos: [{ ...logos[1], alt: ' ' }] })).rejects.toThrow('alt');
     await expect(render({ logos: [] })).rejects.toThrow('LogoCloud');

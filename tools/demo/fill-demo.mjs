@@ -1,5 +1,6 @@
 // Remplit un site client généré avec une entreprise fictive (Atelier Roche, reliure, Angers).
 // usage : node tools/demo/fill-demo.mjs <site>. Toute valeur est inventée : aucune donnée réelle.
+import { isMain } from './is-main.mjs';
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PAGES } from './content.mjs';
@@ -53,7 +54,7 @@ export function fill(root) {
   ]);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [root] = process.argv.slice(2);
   if (!root) throw new Error('usage : node tools/demo/fill-demo.mjs <site>');
   fill(root);

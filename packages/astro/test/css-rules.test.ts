@@ -26,4 +26,10 @@ describe('règles CSS des composants de la nuit', () => {
     expect(text).not.toMatch(/border-radius:\s*\d/);
     expect(text).toMatch(/content:\s*counter\(pp-step\);/);
   });
+
+  it('FeatureList : le lien d’un titre a la cible minimale', () => {
+    expect(css('content/feature-list.css')).toMatch(
+      /__title a \{[^}]*min-block-size:\s*var\(--pp-size-target-min\)/,
+    );
+  });
 });

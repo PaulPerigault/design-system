@@ -1047,6 +1047,7 @@
           "--pp-size-focus-offset",
           "--pp-size-measure",
           "--pp-size-rule",
+          "--pp-size-target-min",
           "--pp-space-3xs",
           "--pp-space-m",
           "--pp-space-xs"

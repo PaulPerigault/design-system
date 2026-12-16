@@ -31,7 +31,7 @@ const { class: className } = Astro.props;
 const Heading = headingLevel;
 // Numéro composable : « (0) » retiré ; premier numéro seulement, le texte avant (« Tél. ») et après (« poste 12 »,
 // un second numéro) est ignoré.
-const NUMBER = /\+?\d[\d\s().-]*\d/;
+const NUMBER = /\+?\d[\d().-]*(?:\s[\d().-]*\d)*/;
 const dial = (value: string): string =>
   (value.replace(/\(0\)/g, '').match(NUMBER)?.[0] ?? '').replace(/[^\d+]/g, '');
 const missing = (['phone', 'email', 'hours'] as const).filter((key) => {

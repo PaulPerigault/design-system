@@ -11,6 +11,8 @@ h3 {
    le pied de page. Valeurs en jetons d'espacement. */
 #contenu {
   padding-block-end: var(--pp-space-xl);
+  /* Une adresse longue dans un texte ne doit pas faire défiler la page à 320 px (WCAG 1.4.10). */
+  overflow-wrap: break-word;
 }
 
 #contenu > * + * {

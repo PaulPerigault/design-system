@@ -17,7 +17,7 @@ const SKIPPED = new Set([
 const TEXT_ROOTS = ['src', 'infra', 'worker'];
 const TEXT_FILES = ['astro.config.mjs'];
 const TEXT_EXTENSIONS = /\.(astro|ts|mjs|md|mdx|tf|toml|rs|json|css)$/;
-const BUILT_FILES = ['index.html', 'sitemap.xml', 'rss.xml'];
+const BUILT_FILES = ['index.html', 'sitemap.xml', 'rss.xml', 'robots.txt'];
 const LABELS = { ok: 'ok    ', avert: 'avert ', erreur: 'erreur' } as const;
 
 export interface DoctorArgs {
