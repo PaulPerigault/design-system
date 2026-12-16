@@ -25,5 +25,6 @@ namespace_id = "1001"
   period = 60
 
 # Turnstile (facultatif) : `wrangler secret put TURNSTILE_SECRET` active la vérification du jeton
-# `cf-turnstile-response`. Il faut alors ajouter le widget à la page de contact (il demande du
-# JavaScript : le site n'est plus entièrement sans JavaScript). Sans le secret : aucune vérification.
+# `cf-turnstile-response` du formulaire de contact (pas de la lettre d'information). Il faut alors
+# ajouter le widget à la page de contact (il demande du JavaScript : le site n'est plus entièrement
+# sans JavaScript). Sans le secret : aucune vérification.

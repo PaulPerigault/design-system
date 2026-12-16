@@ -21,9 +21,9 @@ describe('règles CSS des composants de la nuit', () => {
     expect(text).toMatch(/\.pp-skip-link:focus\s*\{\s*transform:\s*none/);
   });
 
-  it('Steps : aucun rayon brut, compteur à texte alternatif vide', () => {
+  it('Steps : aucun rayon brut, numéro en compteur CSS', () => {
     const text = css('content/steps.css');
     expect(text).not.toMatch(/border-radius:\s*\d/);
-    expect(text).toMatch(/content:\s*counter\(pp-step\)\s*\/\s*''/);
+    expect(text).toMatch(/content:\s*counter\(pp-step\);/);
   });
 });

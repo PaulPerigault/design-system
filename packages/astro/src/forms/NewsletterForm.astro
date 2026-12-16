@@ -30,6 +30,8 @@ interface Props {
   class?: string;
 }
 
+// Un chemin (jamais `//hôte` ni `/\hôte`, qui sortent du site) ou une adresse https.
+const ACTION = /^(?:\/(?![/\\])|https:\/\/[^\s/])/;
 const {
   action,
   label,
@@ -40,7 +42,7 @@ const {
   id = 'newsletter-email',
   class: cls,
 } = Astro.props;
-if (!action.startsWith('/') && !action.startsWith('https://')) {
+if (!ACTION.test(action)) {
   throw new Error('NewsletterForm : « action » doit être un chemin ou une adresse https.');
 }
 ---

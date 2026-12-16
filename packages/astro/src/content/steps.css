@@ -17,7 +17,7 @@
 }
 
 .pp-steps__item::before {
-  content: counter(pp-step) / '';
+  content: counter(pp-step);
   position: absolute;
   inset-inline-start: 0;
   display: inline-grid;

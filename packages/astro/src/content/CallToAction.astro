@@ -20,6 +20,8 @@ interface Props {
 const { title, headingLevel = 'h2', id: given, class: className } = Astro.props;
 if (title.trim() === '') throw new Error('CallToAction : « title » est obligatoire.');
 const Heading = headingLevel;
+if (given !== undefined && given.trim() === '')
+  throw new Error('CallToAction : « id » ne peut pas être vide.');
 const RADIX = 36;
 const HASH_MUL = 31;
 const stamp = [...title]

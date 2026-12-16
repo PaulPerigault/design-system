@@ -5,7 +5,7 @@ import {
   readingMinutes,
   rssXml,
 } from '../templates/client/src/lib/blog.ts';
-import { blogPaths } from '../templates/client/src/lib/sitemap.ts';
+import { blogPaths, pagePaths, routeOf } from '../templates/client/src/lib/sitemap.ts';
 
 const post = (slug, date, extra = {}) => ({
   slug,
@@ -64,6 +64,23 @@ describe('gabarit client : blog', () => {
       '/blog/a/',
       '/blog/b/',
       '/blog/c/',
+    ]);
+  });
+
+  it('plan du site : les routes .astro absentes ne sont pas listées, tarifs seulement avec sa page', () => {
+    expect(routeOf('../pages/faq.astro')).toBe('/faq/');
+    expect(routeOf('../pages/contact/index.astro')).toBe('/contact/');
+    const ids = ['accueil', 'services', 'tarifs'];
+    expect(pagePaths(ids, ['../pages/contact/index.astro'])).toEqual([
+      '/',
+      '/services/',
+      '/contact/',
+    ]);
+    expect(pagePaths(ids, ['../pages/tarifs.astro', '../pages/faq.astro'])).toEqual([
+      '/',
+      '/services/',
+      '/tarifs/',
+      '/faq/',
     ]);
   });
 });

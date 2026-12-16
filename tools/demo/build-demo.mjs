@@ -7,8 +7,8 @@ import { join, resolve } from 'node:path';
 import { fill } from './fill-demo.mjs';
 
 const REPO = resolve(import.meta.dirname, '../..');
-const PACKAGES = ['tokens', 'css', 'astro', 'guards', 'mcp'];
-const BUILT = ['tokens', 'guards', 'mcp'];
+const PACKAGES = ['tokens', 'dataviz', 'css', 'astro', 'guards', 'mcp'];
+const BUILT = ['tokens', 'dataviz', 'guards', 'mcp'];
 
 const run = (command, args, cwd = REPO) => {
   console.log(`$ ${[command, ...args].join(' ')}`);
@@ -58,7 +58,7 @@ function main(target) {
   const manifestPath = join(out, 'package.json');
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   writeFileSync(manifestPath, `${JSON.stringify(pinToTarballs(manifest, tarballs), null, 2)}\n`);
-  run('npm', ['install', '--no-audit', '--no-fund'], out);
+  run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], out);
   run('npx', ['astro', 'build'], out);
   run('npm', ['run', 'guard'], out);
   run('npm', ['run', 'launch'], out);

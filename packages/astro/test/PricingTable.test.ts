@@ -34,6 +34,10 @@ describe('PricingTable (rendu)', () => {
     expect(document.querySelectorAll('h3')).toHaveLength(0);
   });
 
+  it('refuse un niveau de titre hors h2 et h3', async () => {
+    await expect(render({ headingLevel: 'h4' })).rejects.toThrow('headingLevel');
+  });
+
   it('signale l’offre recommandée par le texte et par data-highlighted', async () => {
     const document = await render();
     const marked = document.querySelectorAll('[data-highlighted="true"]');

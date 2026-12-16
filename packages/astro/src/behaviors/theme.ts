@@ -63,6 +63,18 @@ export function toggle(
   return next;
 }
 
+/** Resynchronise `aria-pressed` quand le système change de thème et qu'aucun choix n'est posé. */
+export function refresh(
+  scope: ParentNode,
+  root: HTMLElement,
+  storage: StorageLike | null,
+  prefersDark: boolean,
+): void {
+  if (storedTheme(storage) === null && root.dataset['theme'] === undefined) {
+    syncPressed(currentTheme(root, prefersDark), scope);
+  }
+}
+
 /** Révèle chaque `[data-theme-toggle]`, restaure le choix gardé et le relie ; renvoie leur nombre. */
 export function install(
   scope: ParentNode,

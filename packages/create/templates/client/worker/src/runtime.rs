@@ -171,15 +171,20 @@ async fn contact(mut req: Request, env: &Env, kind: Kind) -> Result<Response> {
         Kind::Newsletter => as_contact_body(&raw),
     };
     let (limiter, mailer) = (CfLimiter(env), ResendMailer(env));
-    let verdict = match env.secret("TURNSTILE_SECRET") {
-        Ok(secret) => {
+    // Turnstile ne protège que le contact : le formulaire de lettre n'a pas de place pour le widget.
+    let secret = match kind {
+        Kind::Contact => env.secret("TURNSTILE_SECRET").ok(),
+        Kind::Newsletter => None,
+    };
+    let verdict = match secret {
+        Some(secret) => {
             let verifier = SiteVerify {
                 secret: secret.to_string(),
                 ip: key.clone(),
             };
             process(&body, &key, (&limiter, &verifier, &mailer)).await
         }
-        Err(_) => process(&body, &key, (&limiter, &NoCheck, &mailer)).await,
+        None => process(&body, &key, (&limiter, &NoCheck, &mailer)).await,
     };
     match verdict {
         Verdict::Thanks => to_page(env, &format!("{base}/merci/")),
