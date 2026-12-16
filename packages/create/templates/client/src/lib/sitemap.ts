@@ -24,3 +24,26 @@ export function blogPaths(slugs: readonly string[], pageSize: number): string[] 
   );
   return ['/blog/', ...more, ...slugs.map((slug) => `/blog/${slug}/`)];
 }
+
+const PAGES_DIR = '../pages/';
+
+/** `../pages/faq.astro` → `/faq/` ; `../pages/contact/index.astro` → `/contact/`. */
+export const routeOf = (globKey: string): string => {
+  const name = globKey
+    .replace(PAGES_DIR, '')
+    .replace(/\.astro$/, '')
+    .replace(/\/?index$/, '');
+  return name === '' ? '/' : `/${name}/`;
+};
+
+/**
+ * Chemins des pages hors blog : une page Markdown par identifiant (l'accueil est `/`) ; les
+ * routes écrites en `.astro` (`routes`, clés de `import.meta.glob`) ne comptent que si le
+ * fichier existe encore, et `tarifs` n'est servi que par `tarifs.astro`.
+ */
+export function pagePaths(ids: readonly string[], routes: readonly string[]): string[] {
+  const markdown = ids
+    .filter((id) => id !== 'tarifs')
+    .map((id) => (id === 'accueil' ? '/' : `/${id}/`));
+  return [...markdown, ...routes.map(routeOf)];
+}

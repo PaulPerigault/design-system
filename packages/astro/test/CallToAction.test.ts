@@ -28,6 +28,10 @@ describe('CallToAction (rendu)', () => {
     expect(new Set(ids).size).toBe(4);
   });
 
+  it('refuse un identifiant vide', async () => {
+    await expect(render({ id: ' ' })).rejects.toThrow('CallToAction');
+  });
+
   it('accepte un identifiant donné', async () => {
     expect((await render({ id: 'cta-pied' })).querySelector('h2')?.id).toBe('cta-pied');
   });

@@ -38,6 +38,9 @@ const {
   headingLevel = 'h3',
   class: className,
 } = Astro.props;
+if (headingLevel !== 'h2' && headingLevel !== 'h3') {
+  throw new Error('PricingTable : « headingLevel » doit valoir h2 ou h3.');
+}
 const Heading = headingLevel;
 if (caption.trim() === '') throw new Error('PricingTable : « caption » est obligatoire.');
 if (plans.length === 0) throw new Error('PricingTable : « plans » ne peut pas être vide.');

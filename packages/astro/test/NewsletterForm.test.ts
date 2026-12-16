@@ -52,10 +52,13 @@ describe('NewsletterForm (rendu)', () => {
     expect(document.querySelector('input#pied')).not.toBeNull();
   });
 
-  it.each(['http://a.fr/x', 'javascript:alert(1)', 'newsletter'])(
-    'refuse l’action %s',
-    async (action) => {
-      await expect(render({ action })).rejects.toThrow('NewsletterForm');
-    },
-  );
+  it.each([
+    'http://a.fr/x',
+    'javascript:alert(1)',
+    'newsletter',
+    '//collecte.example/x',
+    '/\\collecte.example',
+  ])('refuse l’action %s', async (action) => {
+    await expect(render({ action })).rejects.toThrow('NewsletterForm');
+  });
 });

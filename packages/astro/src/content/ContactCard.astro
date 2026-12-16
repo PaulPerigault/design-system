@@ -29,9 +29,11 @@ interface Props {
 const { name, headingLevel = 'h2', address = [], phone, email, hours = [], labels } = Astro.props;
 const { class: className } = Astro.props;
 const Heading = headingLevel;
-// Numéro composable : « (0) » retiré, texte après le numéro (« poste 12 ») ignoré.
+// Numéro composable : « (0) » retiré ; premier numéro seulement, le texte avant (« Tél. ») et après (« poste 12 »,
+// un second numéro) est ignoré.
+const NUMBER = /\+?\d[\d\s().-]*\d/;
 const dial = (value: string): string =>
-  (value.replace(/\(0\)/g, '').split(/[^\d\s+().\-/]/)[0] ?? '').replace(/[^\d+]/g, '');
+  (value.replace(/\(0\)/g, '').match(NUMBER)?.[0] ?? '').replace(/[^\d+]/g, '');
 const missing = (['phone', 'email', 'hours'] as const).filter((key) => {
   const present = key === 'hours' ? hours.length > 0 : Astro.props[key] !== undefined;
   return present && !labels[key];

@@ -1,12 +1,13 @@
 // Audit axe (WCAG 2.2 AA) de chaque page du site de démonstration compilé, en clair et en sombre.
 // usage : node tools/demo/axe-demo.mjs <dossier du site>. Échoue (code 1) à la première violation.
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 
-const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -32,6 +33,7 @@ function serve(dist) {
     const path = decodeURIComponent((req.url ?? '/').split('?')[0]);
     const file = join(dist, path.endsWith('/') ? `${path}index.html` : path);
     try {
+      if (!resolve(file).startsWith(`${dist}/`)) throw new Error('hors du dossier servi');
       res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
       res.end(readFileSync(file));
     } catch {
@@ -40,9 +42,22 @@ function serve(dist) {
   });
 }
 
+async function auditPage(context, base, path, scheme) {
+  const page = await context.newPage();
+  const response = await page.goto(`${base}${path}`);
+  const found = [];
+  if (!response?.ok()) found.push(`${scheme} ${path} : statut ${response?.status()}`);
+  const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+  for (const v of violations)
+    found.push(`${scheme} ${path} : ${v.id} (${v.nodes.length}) ${v.help}`);
+  await page.close();
+  return found;
+}
+
 async function main(site) {
   const dist = resolve(site, 'dist');
-  const server = serve(dist).listen(0);
+  const server = serve(dist).listen(0, '127.0.0.1');
+  await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch();
   const problems = [];
@@ -51,14 +66,8 @@ async function main(site) {
       colorScheme: scheme,
       viewport: { width: 375, height: 800 },
     });
-    for (const path of pagesOf(dist)) {
-      const page = await context.newPage();
-      await page.goto(`${base}${path}`);
-      const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
-      for (const v of violations)
-        problems.push(`${scheme} ${path} : ${v.id} (${v.nodes.length}) ${v.help}`);
-      await page.close();
-    }
+    for (const path of pagesOf(dist))
+      problems.push(...(await auditPage(context, base, path, scheme)));
     await context.close();
   }
   await browser.close();

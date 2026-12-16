@@ -35,7 +35,7 @@ if (label.trim() === '') throw new Error('ThemeToggle : « label » est obligato
 </button>
 
 <script>
-  import { install } from '../behaviors/theme';
+  import { install, refresh } from '../behaviors/theme';
 
   const media = window.matchMedia('(prefers-color-scheme: dark)');
   const storageOf = (): Storage | null => {
@@ -46,4 +46,7 @@ if (label.trim() === '') throw new Error('ThemeToggle : « label » est obligato
     }
   };
   install(document, document.documentElement, storageOf(), () => media.matches);
+  media.addEventListener('change', () =>
+    refresh(document, document.documentElement, storageOf(), media.matches),
+  );
 </script>
