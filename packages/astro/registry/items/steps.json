@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps",
+  "type": "registry:ui",
+  "title": "Steps",
+  "description": "Étapes d'un processus dans une liste ordonnée numérotée par le navigateur.",
+  "files": [
+    {
+      "path": "packages/astro/src/content/Steps.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/content/steps.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": [
+      "--pp-color-accent",
+      "--pp-color-muted",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-0",
+      "--pp-font-weight-semibold",
+      "--pp-size-rule",
+      "--pp-size-target-min",
+      "--pp-space-3xs",
+      "--pp-space-l",
+      "--pp-space-s"
+    ],
+    "version": "0.0.0"
+  }
+}

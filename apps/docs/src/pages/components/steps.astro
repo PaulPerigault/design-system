@@ -1,0 +1,54 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import StepsExamples from '../../components/examples/steps.astro';
+
+const snippet = `<Steps
+  items={[
+    { title: 'Premier contact', text: 'Vous décrivez votre projet.' },
+    { title: 'Devis', text: 'Un devis écrit sous deux jours.' },
+  ]}
+/>`;
+---
+
+<ComponentPage
+  slug="steps"
+  title="Steps"
+  summary="Steps présente les étapes d'un processus dans une liste ordonnée, numérotée par le navigateur."
+  use={[
+    'Expliquer comment on travaille ensemble, de la prise de contact à la livraison.',
+    "Décrire une procédure courte où l'ordre compte.",
+  ]}
+  avoid={[
+    'Pour des événements datés : utiliser Timeline.',
+    'Pour des avantages ou des services sans ordre : utiliser une liste ou Card.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Le composant est statique : il ne reçoit pas le focus.',
+      "Aucune touche n'est gérée.",
+    ],
+    screenReader: [
+      "La liste est une ol : le lecteur d'écran annonce le nombre d'étapes et la position.",
+      "Le numéro affiché est un compteur CSS ; l'ordre est porté par la structure.",
+    ],
+    guaranteed: [
+      'Aucun numéro écrit en texte : pas de doublon avec ce que la liste annonce.',
+      'Le numéro a un cadre et une graisse, pas seulement une couleur.',
+      'Une liste vide fait échouer le rendu.',
+    ],
+    integrator: [
+      'Placer la liste sous un titre h2 ; choisir headingLevel selon la hiérarchie.',
+      "Écrire un titre court (verbe ou nom) et un texte d'une phrase.",
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    { label: 'Tests : packages/astro/test/Steps.test.ts' },
+  ]}
+>
+  <StepsExamples />
+</ComponentPage>

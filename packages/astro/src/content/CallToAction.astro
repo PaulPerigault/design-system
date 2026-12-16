@@ -1,0 +1,41 @@
+---
+import './call-to-action.css';
+
+/**
+ * CallToAction : bandeau d'invitation à agir : un titre, un texte d'appui en slot et une action
+ * (slot `action`, un `Button` ou un `BookingButton`). Zéro JavaScript, aucun `style`, aucun
+ * texte en dur. Une `<section>` nommée par son titre ; une seule action principale par vue.
+ */
+interface Props {
+  /** Titre du bandeau. */
+  title: string;
+  /** Niveau du titre : `h2` (défaut) ou `h3`. */
+  headingLevel?: 'h2' | 'h3';
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { title, headingLevel = 'h2', class: className } = Astro.props;
+if (title.trim() === '') throw new Error('CallToAction : « title » est obligatoire.');
+const Heading = headingLevel;
+const id = `pp-cta-${title
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')}`;
+---
+
+<section class:list={['pp-cta', className]} aria-labelledby={id}>
+  <Heading id={id} class="pp-cta__title">
+    {title}
+  </Heading>
+  <div class="pp-cta__text">
+    <slot />
+  </div>
+  {Astro.slots.has('action') && (
+    <div class="pp-cta__action">
+      <slot name="action" />
+    </div>
+  )}
+</section>

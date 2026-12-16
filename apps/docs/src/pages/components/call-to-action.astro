@@ -1,0 +1,56 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import CallToActionExamples from '../../components/examples/call-to-action.astro';
+
+const snippet = `<CallToAction title="Un devis sous deux jours">
+  <p>Décrivez votre projet, je réponds avec un prix fixe.</p>
+  <Button slot="action" href="/contact/">Demander un devis</Button>
+</CallToAction>`;
+---
+
+<ComponentPage
+  slug="call-to-action"
+  title="CallToAction"
+  summary="CallToAction invite à agir : un titre, un texte d'appui et une action, dans un cadre."
+  use={[
+    "Terminer une page par l'action attendue : demander un devis, prendre rendez-vous.",
+    'Placer une seule action principale par vue.',
+  ]}
+  avoid={[
+    'Pour ouvrir une page : utiliser Hero.',
+    'Pour plusieurs actions de même poids : utiliser un Cluster de Button.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      "Seule l'action du slot reçoit le focus.",
+      "Aucune touche n'est gérée par le composant.",
+    ],
+    screenReader: [
+      'La section est nommée par son titre (aria-labelledby).',
+      "Le texte et l'action sont lus dans l'ordre du document.",
+    ],
+    guaranteed: [
+      'Le cadre et le fond distinguent le bandeau sans dépendre de la couleur seule.',
+      'Aucun texte en dur, aucun style en ligne.',
+      'Un titre vide fait échouer le rendu.',
+    ],
+    integrator: [
+      'Le niveau du titre suit la hiérarchie de la page (h2 par défaut).',
+      "Écrire le texte de l'action avec un verbe : « Demander un devis ».",
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    {
+      label: 'WCAG 2.4.6 En-têtes et étiquettes',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html',
+    },
+    { label: 'Tests : packages/astro/test/CallToAction.test.ts' },
+  ]}
+>
+  <CallToActionExamples />
+</ComponentPage>

@@ -61,6 +61,8 @@ export const GROUPS: readonly DocGroup[] = [
       link('empty-state', 'EmptyState'),
       link('stat', 'Stat'),
       link('pricing-table', 'PricingTable'),
+      link('call-to-action', 'CallToAction'),
+      link('steps', 'Steps'),
       link('testimonial', 'Testimonial'),
       link('contact-card', 'ContactCard'),
       link('hero', 'Hero'),
