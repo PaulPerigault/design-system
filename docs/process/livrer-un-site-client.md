@@ -41,17 +41,26 @@ npm run verify
 cargo test --manifest-path worker/Cargo.toml --locked
 ```
 
-`doctor` signale : fichiers obligatoires, attribut `style` en ligne, page 404, `robots.txt`,
-`sitemap.xml`, paquets restés à `0.0.0`, adresse publique écrite en dur dans la configuration.
-Preuve : trois commandes vertes.
+`doctor` signale : fichiers obligatoires, attribut `style` en ligne (`.astro`, `.md`, `.mdx`), page
+404, `robots.txt`, `sitemap.xml`, paquets restés à `0.0.0`, adresse publique écrite en dur dans
+la configuration. Si `dist/` existe, il avertit quand `index.html`, `sitemap.xml` ou `rss.xml`
+portent `exemple.invalid` : construire alors avec `SITE_URL=https://<domaine> npm run build`
+avant de lancer `doctor --strict`. Preuve : trois commandes vertes.
 
 ## Heure 6 : formulaire et infrastructure (1 h 30)
 
 1. Compléter `worker/wrangler.toml` (origine, adresse du site, destinataire, expéditeur).
-2. `wrangler secret put RESEND_API_KEY` (jamais dans un fichier). Turnstile est facultatif :
-   `TURNSTILE_SECRET` l'active, avec son widget, qui demande du JavaScript.
-3. Lire `infra/README.md`, puis `tofu plan` ; relire le plan avant tout `tofu apply`.
-4. Ordre : `wrangler deploy` du Worker, `tofu apply`, `SITE_URL=https://<domaine> npm run build`,
+2. Vérifier `public/_headers` : la CSP livrée est stricte (scripts, styles et formulaires du même
+   domaine seulement, aucun style en ligne). Un agenda en iframe, un widget Turnstile ou une
+   police tierce demandent d'ajouter leur domaine à la directive concernée ; écrire la décision
+   dans le dépôt du site.
+3. Lettre d'information (page du blog) : `/api/newsletter` envoie chaque inscription par courriel
+   au propriétaire ; la liste d'envoi et la désinscription restent à tenir à la main. Retirer le
+   formulaire de `BlogPage.astro` si le site n'envoie pas de lettre.
+4. `wrangler secret put RESEND_API_KEY` (jamais dans un fichier). Turnstile est facultatif :
+   `TURNSTILE_SECRET` l'active pour le formulaire de contact seulement, avec son widget, qui demande du JavaScript et d'élargir la CSP.
+5. Lire `infra/README.md`, puis `tofu plan` ; relire le plan avant tout `tofu apply`.
+6. Ordre : `wrangler deploy` du Worker, `tofu apply`, `SITE_URL=https://<domaine> npm run build`,
    `wrangler pages deploy dist`.
 
 ## Heure 7 : recette (1 h)
