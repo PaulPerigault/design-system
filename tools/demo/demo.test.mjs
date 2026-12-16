@@ -54,3 +54,21 @@ describe('démonstration : remplacement de texte', () => {
     expect(() => edit(dir, 'src/b.ts', [['À COMPLÉTER', 'x']])).toThrow('motif absent');
   });
 });
+
+describe('démonstration : pages à auditer', () => {
+  it('liste chaque index.html et la page 404, sans fichier annexe', async () => {
+    const { pagesOf } = await import('./axe-demo.mjs');
+    const dist = mkdtempSync(join(tmpdir(), 'dist-'));
+    mkdirSync(join(dist, 'blog/page/2'), { recursive: true });
+    for (const file of [
+      'index.html',
+      '404.html',
+      'blog/index.html',
+      'blog/page/2/index.html',
+      'rss.xml',
+    ]) {
+      writeFileSync(join(dist, file), 'x');
+    }
+    expect(pagesOf(dist).sort()).toEqual(['/', '/404.html', '/blog/', '/blog/page/2/']);
+  });
+});
