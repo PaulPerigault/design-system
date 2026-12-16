@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.7.0](https://github.com/PaulPerigault/design-system/compare/mcp-v0.6.0...mcp-v0.7.0) (2026-12-16)
+
+
+### Features
+
+* **astro:** composant de tarifs pricing-table ([#434](https://github.com/PaulPerigault/design-system/issues/434)) ([f983da3](https://github.com/PaulPerigault/design-system/commit/f983da3c9252b95fcc8bdc64a579f78ae27cc848)), closes [#433](https://github.com/PaulPerigault/design-system/issues/433)
+* **astro:** composant theme-toggle, bascule clair et sombre ([#457](https://github.com/PaulPerigault/design-system/issues/457)) ([16b4d56](https://github.com/PaulPerigault/design-system/commit/16b4d5645d98bce52d997d3c76d010759297dc3c)), closes [#456](https://github.com/PaulPerigault/design-system/issues/456)
+* **astro:** composants booking-button et contact-card ([#455](https://github.com/PaulPerigault/design-system/issues/455)) ([eeae2e7](https://github.com/PaulPerigault/design-system/commit/eeae2e76d873aed2d253527245eca1bfa5cfb7fa)), closes [#454](https://github.com/PaulPerigault/design-system/issues/454)
+* **astro:** composants feature-list et logo-cloud ([#507](https://github.com/PaulPerigault/design-system/issues/507)) ([4e526df](https://github.com/PaulPerigault/design-system/commit/4e526df85eca146bc89d71bf4e516986cfe96731)), closes [#506](https://github.com/PaulPerigault/design-system/issues/506)
+* **astro:** composants hero, testimonial et skip-link ([#438](https://github.com/PaulPerigault/design-system/issues/438)) ([9e90a52](https://github.com/PaulPerigault/design-system/commit/9e90a528a717b73986d68bc8fd464b8d45ef83dd)), closes [#437](https://github.com/PaulPerigault/design-system/issues/437)
+* **astro:** composants steps et call-to-action ([#467](https://github.com/PaulPerigault/design-system/issues/467)) ([ac61264](https://github.com/PaulPerigault/design-system/commit/ac612649235b17f7cc337ba790dbf727fc0ccbde)), closes [#466](https://github.com/PaulPerigault/design-system/issues/466)
+* **create:** inscription à la lettre d'information ([#475](https://github.com/PaulPerigault/design-system/issues/475)) ([1d2fd9c](https://github.com/PaulPerigault/design-system/commit/1d2fd9c7a9006c5d8b7e6e33369dd06aaa0dcb6c)), closes [#474](https://github.com/PaulPerigault/design-system/issues/474)
+* **create:** le gabarit client emploie les nouveaux composants ([#473](https://github.com/PaulPerigault/design-system/issues/473)) ([3aac8f4](https://github.com/PaulPerigault/design-system/commit/3aac8f45dfa4f618d2f6869661cf6292ae247872)), closes [#472](https://github.com/PaulPerigault/design-system/issues/472)
+* **docs:** console homelab de démonstration ([#450](https://github.com/PaulPerigault/design-system/issues/450)) ([7cf691c](https://github.com/PaulPerigault/design-system/commit/7cf691c66f5c59eb4a6201e35b49a4567f3ff811)), closes [#449](https://github.com/PaulPerigault/design-system/issues/449)
+
+
+### Bug Fixes
+
+* **astro:** valeur par défaut lisible du niveau de titre de hero ([#523](https://github.com/PaulPerigault/design-system/issues/523)) ([a218594](https://github.com/PaulPerigault/design-system/commit/a2185948f9a07c779efb50a45a711656e89e7e5a)), closes [#522](https://github.com/PaulPerigault/design-system/issues/522)
+* corrections de la revue de nuit (claude-b) ([#477](https://github.com/PaulPerigault/design-system/issues/477)) ([878146f](https://github.com/PaulPerigault/design-system/commit/878146f340c9b09625a9c867446e8712b4e50397)), closes [#476](https://github.com/PaulPerigault/design-system/issues/476)
+* corrections de la troisième revue de nuit ([#543](https://github.com/PaulPerigault/design-system/issues/543)) ([b4d8d70](https://github.com/PaulPerigault/design-system/commit/b4d8d7022bf0dc22593b2657efd439ad67447720)), closes [#542](https://github.com/PaulPerigault/design-system/issues/542)
+* **milestones:** cadrage selon la hauteur de la scène ([#423](https://github.com/PaulPerigault/design-system/issues/423)) ([6a2edbb](https://github.com/PaulPerigault/design-system/commit/6a2edbbbb5a5971aa8dac1b91b0908a95826bc39))
+
 ## [0.6.0](https://github.com/PaulPerigault/design-system/compare/mcp-v0.5.0...mcp-v0.6.0) (2026-11-24)
 
 

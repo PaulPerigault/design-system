@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/PaulPerigault/design-system/compare/milestones-3d-v0.3.0...milestones-3d-v0.3.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **milestones:** cadrage selon la hauteur de la scène ([#423](https://github.com/PaulPerigault/design-system/issues/423)) ([6a2edbb](https://github.com/PaulPerigault/design-system/commit/6a2edbbbb5a5971aa8dac1b91b0908a95826bc39))
+
 ## [0.3.0](https://github.com/PaulPerigault/design-system/compare/milestones-3d-v0.2.0...milestones-3d-v0.3.0) (2026-11-24)
 
 
