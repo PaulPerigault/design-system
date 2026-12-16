@@ -1,7 +1,7 @@
 {
   "name": "@paulperigault/create",
   "version": "0.2.0",
-  "description": "CLI : create, add, eject, diff des éléments du design system.",
+  "description": "CLI : create, add, eject, diff des éléments du design system, doctor pour un site généré.",
   "type": "module",
   "license": "MIT",
   "author": "Paul Perigault",

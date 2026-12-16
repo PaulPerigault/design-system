@@ -16,7 +16,7 @@ Design system de paulperigault.fr, monorepo npm workspaces, Node 24, npm 11, lic
 | `@paulperigault/milestones-3d` | `.wasm` issu de `crates/pp-milestones` et `pp-milestones-wasm` : scène 3D de jalons en WebGL2, enveloppe TypeScript stricte, amélioration progressive | rien à l'exécution |
 | `@paulperigault/astro`         | composants `.astro` publiés en source, behaviors, `variants()`                                                                                        | `css`, `tokens`    |
 | `@paulperigault/guards`        | contrôles (taille, couleurs, couches, tokens, images), config ESLint                                                                                  | rien à l'exécution |
-| `@paulperigault/create`        | CLI `create`, `add`, `eject`, `diff` (`node:util` parseArgs, FS injecté)                                                                              | rien à l'exécution |
+| `@paulperigault/create`        | CLI `create`, `add`, `eject`, `diff`, `doctor` (`node:util` parseArgs, FS injecté)                                                                    | rien à l'exécution |
 | `@paulperigault/mcp`           | serveur MCP stdio en lecture seule (7 outils), données embarquées, aucun accès réseau                                                                 | `tokens`, `guards` |
 | `apps/docs`                    | documentation vivante, design.paulperigault.dev                                                                                                       | tous               |
 
