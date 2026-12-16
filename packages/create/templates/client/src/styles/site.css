@@ -1,0 +1,8 @@
+/* Réglages propres au site. Un titre long (« confidentialité ») ne doit jamais faire défiler la
+   page à 320 px de large (WCAG 1.4.10) : coupure par trait d'union selon la langue de la page. */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
