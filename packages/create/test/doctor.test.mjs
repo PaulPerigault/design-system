@@ -54,6 +54,11 @@ describe('doctor', () => {
     expect(out.join('\n')).toContain('src/pages/x.astro');
   });
 
+  it('attribut style en ligne dans une page Markdown : erreur', () => {
+    const files = { ...GOOD, '/s/src/content/pages/a.md': '<span style="color:red">x</span>' };
+    expect(run(files, '/s').code).toBe(1);
+  });
+
   it('page 404 absente, lockfile absent, adresse fictive, version 0.0.0 : avertissements', () => {
     const files = {
       ...GOOD,

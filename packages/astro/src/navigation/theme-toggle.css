@@ -3,3 +3,8 @@
   border-color: var(--pp-color-accent);
   font-weight: var(--pp-font-weight-semibold);
 }
+
+/* Masqué tant que le script ne l'a pas révélé : `.pp-button` impose `display: inline-flex`. */
+.pp-theme-toggle[hidden] {
+  display: none;
+}

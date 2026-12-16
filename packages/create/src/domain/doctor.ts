@@ -77,7 +77,7 @@ function content({ texts }: SiteSnapshot): Finding[] {
     );
   }
   for (const [path, text] of Object.entries(texts)) {
-    if (path.endsWith('.astro') && INLINE_STYLE.test(text)) {
+    if (/\.(astro|md)$/.test(path) && INLINE_STYLE.test(text)) {
       out.push(found('erreur', `attribut style en ligne (CSP stricte) : ${path}`));
     }
   }

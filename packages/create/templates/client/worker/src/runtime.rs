@@ -57,7 +57,11 @@ impl Limiter for CfLimiter<'_> {
             }
         }
         let now = Date::now().as_millis() / MILLIS;
-        FALLBACK.with(|window| window.borrow_mut().hit(key, now))
+        FALLBACK.with(|window| {
+            let mut window = window.borrow_mut();
+            window.sweep(now);
+            window.hit(key, now)
+        })
     }
 }
 

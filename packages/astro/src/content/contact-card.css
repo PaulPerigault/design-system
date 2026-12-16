@@ -48,3 +48,8 @@
 .pp-contact-card a {
   color: inherit;
 }
+
+.pp-contact-card__hours-label {
+  margin-block: 0;
+  font-weight: var(--pp-font-weight-semibold);
+}

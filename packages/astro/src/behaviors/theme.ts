@@ -33,12 +33,17 @@ export function currentTheme(root: HTMLElement, prefersDark: boolean): Theme {
   return prefersDark ? 'dark' : 'light';
 }
 
-/** Pose le thème sur la racine et met à jour l'état pressé de chaque bouton. */
-export function apply(theme: Theme, scope: ParentNode, root: HTMLElement): void {
-  root.dataset['theme'] = theme;
+/** Met à jour l'état pressé de chaque bouton. */
+function syncPressed(theme: Theme, scope: ParentNode): void {
   for (const button of scope.querySelectorAll<HTMLElement>('[data-theme-toggle]')) {
     button.setAttribute('aria-pressed', String(theme === 'dark'));
   }
+}
+
+/** Pose le thème sur la racine et met à jour l'état pressé de chaque bouton. */
+export function apply(theme: Theme, scope: ParentNode, root: HTMLElement): void {
+  root.dataset['theme'] = theme;
+  syncPressed(theme, scope);
 }
 
 /** Bascule vers l'autre thème et le garde ; renvoie le nouveau thème. */
@@ -67,7 +72,10 @@ export function install(
 ): number {
   const buttons = Array.from(scope.querySelectorAll<HTMLElement>('[data-theme-toggle]'));
   if (buttons.length === 0) return 0;
-  apply(storedTheme(storage) ?? currentTheme(root, prefersDark()), scope, root);
+  const stored = storedTheme(storage);
+  // Sans choix gardé, `data-theme` reste absent : le thème suit le système, même s'il change.
+  if (stored) apply(stored, scope, root);
+  else syncPressed(currentTheme(root, prefersDark()), scope);
   for (const button of buttons) {
     button.hidden = false;
     button.addEventListener('click', () => toggle(scope, root, storage, prefersDark()));

@@ -896,6 +896,12 @@
         "type": "`string`"
       },
       {
+        "description": "Identifiant du titre ; défaut : dérivé du titre, avec une empreinte pour rester unique.",
+        "fallback": "—",
+        "name": "`id`",
+        "type": "`string`"
+      },
+      {
         "description": "Niveau du titre : `h2` (défaut) ou `h3`.",
         "fallback": "`'h2'`",
         "name": "`headingLevel`",
@@ -1625,6 +1631,7 @@
       "--pp-color-muted",
       "--pp-font-line-height-heading",
       "--pp-font-size-1",
+      "--pp-font-weight-semibold",
       "--pp-size-measure",
       "--pp-space-3xs",
       "--pp-space-xs"
@@ -4873,7 +4880,8 @@
       "--pp-size-rule",
       "--pp-size-target-min",
       "--pp-space-3xs",
-      "--pp-space-s"
+      "--pp-space-s",
+      "--pp-z-overlay"
     ],
     "use": [
       "Placer en premier enfant du body, avant l’en-tête, sur chaque page.",
@@ -5288,6 +5296,7 @@
       "--pp-font-line-height-heading",
       "--pp-font-size-0",
       "--pp-font-weight-semibold",
+      "--pp-radius-control",
       "--pp-size-rule",
       "--pp-size-target-min",
       "--pp-space-3xs",

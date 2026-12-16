@@ -25,6 +25,15 @@ describe('ContactCard (rendu)', () => {
     expect(document.querySelector('dt')?.textContent).toBe('Téléphone');
   });
 
+  it.each([
+    ['+33 (0)2 41 00 00 00', 'tel:+33241000000'],
+    ['02 41 00 00 00 poste 12', 'tel:0241000000'],
+    ['02.41.00.00.00', 'tel:0241000000'],
+  ])('compose le numéro %s', async (phone, href) => {
+    const link = (await render({ phone })).querySelector('a[href^="tel:"]');
+    expect(link?.getAttribute('href')).toBe(href);
+  });
+
   it('rend le courriel en lien mailto:', async () => {
     const document = await render({ email: 'contact@atelier.example' });
     expect(document.querySelector('a[href^="mailto:"]')?.textContent).toBe(
@@ -35,7 +44,8 @@ describe('ContactCard (rendu)', () => {
   it('rend les horaires nommés, et rien sans horaires', async () => {
     const hours = [{ days: 'Mardi au vendredi', time: '9 h à 18 h' }];
     const document = await render({ hours });
-    expect(document.querySelector('dl[aria-label="Horaires"] dd')?.textContent).toBe('9 h à 18 h');
+    expect(document.querySelector('dl.pp-contact-card__hours dd')?.textContent).toBe('9 h à 18 h');
+    expect(document.querySelector('.pp-contact-card__hours-label')?.textContent).toBe('Horaires');
     expect((await render()).querySelector('.pp-contact-card__hours')).toBeNull();
   });
 

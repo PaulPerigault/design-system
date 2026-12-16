@@ -11,6 +11,7 @@ export const GET: APIRoute = async ({ site }) => {
   const all = [
     ...paths,
     '/contact/',
+    '/faq/',
     ...blogPaths(
       posts.map((post) => post.slug),
       PAGE_SIZE,

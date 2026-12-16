@@ -97,6 +97,13 @@ describe('thème : installation', () => {
     expect(storage.data[STORAGE_KEY]).toBe('light');
   });
 
+  it('sans choix gardé, ne pose pas data-theme mais règle aria-pressed sur le système', () => {
+    const doc = page();
+    install(doc, doc.documentElement, memory(), () => true);
+    expect(doc.documentElement.dataset['theme']).toBeUndefined();
+    expect(doc.querySelector('button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('ne fait rien sans bouton', () => {
     const doc = parseHTML('<html><body></body></html>').document;
     expect(install(doc, doc.documentElement, memory(), () => true)).toBe(0);

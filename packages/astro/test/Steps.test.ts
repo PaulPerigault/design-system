@@ -22,6 +22,10 @@ describe('Steps (rendu)', () => {
     expect(text).not.toMatch(/(^|\s)[12]\s/);
   });
 
+  it('garde role=list malgré list-style: none (VoiceOver)', async () => {
+    expect((await render()).querySelector('ol')?.getAttribute('role')).toBe('list');
+  });
+
   it('passe en h4 sur demande', async () => {
     expect((await render({ headingLevel: 'h4' })).querySelectorAll('h4')).toHaveLength(2);
   });

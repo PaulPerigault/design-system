@@ -19,7 +19,7 @@ const { Content } = await render(entry);
   <article>
     <h1>{entry.data.title}</h1>
     <p>
-      <time datetime={isoDay(entry.data.date)}>{longDate(entry.data.date)}</time>·{' '}
+      <time datetime={isoDay(entry.data.date)}>{longDate(entry.data.date)}</time> ·{' '}
       {readingMinutes(entry.body ?? '')} min de lecture
     </p>
     <Prose>

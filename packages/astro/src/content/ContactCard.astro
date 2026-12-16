@@ -29,7 +29,9 @@ interface Props {
 const { name, headingLevel = 'h2', address = [], phone, email, hours = [], labels } = Astro.props;
 const { class: className } = Astro.props;
 const Heading = headingLevel;
-const dial = (value: string): string => value.replace(/[^\d+]/g, '');
+// Numéro composable : « (0) » retiré, texte après le numéro (« poste 12 ») ignoré.
+const dial = (value: string): string =>
+  (value.replace(/\(0\)/g, '').split(/[^\d\s+().\-/]/)[0] ?? '').replace(/[^\d+]/g, '');
 const missing = (['phone', 'email', 'hours'] as const).filter((key) => {
   const present = key === 'hours' ? hours.length > 0 : Astro.props[key] !== undefined;
   return present && !labels[key];
@@ -69,13 +71,16 @@ if (missing.length > 0)
     </dl>
   </address>
   {hours.length > 0 && (
-    <dl class="pp-contact-card__hours" aria-label={labels.hours}>
-      {hours.map((slot) => (
-        <div>
-          <dt>{slot.days}</dt>
-          <dd>{slot.time}</dd>
-        </div>
-      ))}
-    </dl>
+    <section class="pp-contact-card__hours-block">
+      <p class="pp-contact-card__hours-label">{labels.hours}</p>
+      <dl class="pp-contact-card__hours">
+        {hours.map((slot) => (
+          <div>
+            <dt>{slot.days}</dt>
+            <dd>{slot.time}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )}
 </section>

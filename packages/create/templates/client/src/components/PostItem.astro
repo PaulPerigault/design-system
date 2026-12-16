@@ -16,8 +16,8 @@ const Heading = headingLevel;
     <a href={`/blog/${post.slug}/`}>{post.title}</a>
   </Heading>
   <p>
-    <time datetime={isoDay(post.date)}>{longDate(post.date)}</time>· {readingMinutes(post.body)} min
-    de lecture
+    <time datetime={isoDay(post.date)}>{longDate(post.date)}</time> · {readingMinutes(post.body)}{' '}
+    min de lecture
   </p>
   <p>{post.description}</p>
 </article>

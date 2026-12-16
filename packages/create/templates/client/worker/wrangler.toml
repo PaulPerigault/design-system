@@ -5,7 +5,7 @@ compatibility_date = "2026-11-01"
 workers_dev = false
 
 [build]
-command = "cargo install -q --locked worker-build && worker-build --release"
+command = "cargo install -q --locked worker-build@0.9.0 && worker-build --release"
 
 # Le secret RESEND_API_KEY ne s’écrit jamais ici : `wrangler secret put RESEND_API_KEY`.
 [vars]

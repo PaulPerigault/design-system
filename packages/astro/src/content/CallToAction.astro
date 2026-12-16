@@ -9,21 +9,29 @@ import './call-to-action.css';
 interface Props {
   /** Titre du bandeau. */
   title: string;
+  /** Identifiant du titre ; défaut : dérivé du titre, avec une empreinte pour rester unique. */
+  id?: string;
   /** Niveau du titre : `h2` (défaut) ou `h3`. */
   headingLevel?: 'h2' | 'h3';
   /** Réservé au placement du composant dans son parent. */
   class?: string;
 }
 
-const { title, headingLevel = 'h2', class: className } = Astro.props;
+const { title, headingLevel = 'h2', id: given, class: className } = Astro.props;
 if (title.trim() === '') throw new Error('CallToAction : « title » est obligatoire.');
 const Heading = headingLevel;
-const id = `pp-cta-${title
+const RADIX = 36;
+const HASH_MUL = 31;
+const stamp = [...title]
+  .reduce((h, ch) => (h * HASH_MUL + ch.charCodeAt(0)) >>> 0, 0)
+  .toString(RADIX);
+const slug = title
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .replace(/[^a-z0-9]+/g, '-')
-  .replace(/^-|-$/g, '')}`;
+  .replace(/^-|-$/g, '');
+const id = given ?? `pp-cta-${slug ? `${slug}-` : ''}${stamp}`;
 ---
 
 <section class:list={['pp-cta', className]} aria-labelledby={id}>
