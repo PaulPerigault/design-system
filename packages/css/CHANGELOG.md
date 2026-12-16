@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/PaulPerigault/design-system/compare/css-v0.5.0...css-v0.5.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **milestones:** cadrage selon la hauteur de la scène ([#423](https://github.com/PaulPerigault/design-system/issues/423)) ([6a2edbb](https://github.com/PaulPerigault/design-system/commit/6a2edbbbb5a5971aa8dac1b91b0908a95826bc39))
+
 ## [0.5.0](https://github.com/PaulPerigault/design-system/compare/css-v0.4.0...css-v0.5.0) (2026-11-24)
 
 
