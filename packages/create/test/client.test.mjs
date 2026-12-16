@@ -36,7 +36,9 @@ describe('create --client', () => {
     ]) {
       expect(paths).toContain(wanted);
     }
-    expect(paths.every((path) => !path.includes('/_'))).toBe(true);
+    // Aucun fichier au préfixe `_` non décodé, sauf `_headers`, nom exigé par Cloudflare Pages.
+    expect(paths.filter((path) => path.includes('/_') && path !== 'public/_headers')).toEqual([]);
+    expect(paths.some((path) => path === 'public/_headers')).toBe(true);
   });
 
   it('remplace les fichiers du site de base et n’en change pas le reste', () => {
