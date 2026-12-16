@@ -9,13 +9,31 @@ use crate::validate::{field_value, parse, Contact, Rejected};
 /// Champ du jeton Turnstile dans le formulaire (nom fixé par le widget Cloudflare).
 pub const TURNSTILE_FIELD: &str = "cf-turnstile-response";
 
+/// Étape qui a refusé : sert au journal (un mot, jamais une donnée du visiteur).
+#[derive(Debug, PartialEq, Clone, Copy)]
+pub enum Reason {
+    Fields,
+    Token,
+    Send,
+}
+
+impl Reason {
+    pub fn code(self) -> &'static str {
+        match self {
+            Reason::Fields => "champs",
+            Reason::Token => "jeton",
+            Reason::Send => "envoi",
+        }
+    }
+}
+
 /// Issue d'un envoi, traduite par le runtime en page de destination.
 #[derive(Debug, PartialEq)]
 pub enum Verdict {
     /// Envoyé, ou piège rempli (le robot ne doit rien apprendre).
     Thanks,
     /// Refusé : champs invalides, vérification échouée ou envoi impossible.
-    Failure,
+    Failure(Reason),
     /// Trop de demandes pour cette clé dans la fenêtre.
     TooMany,
 }
@@ -56,18 +74,18 @@ pub async fn process<L: Limiter, V: Verifier, M: Mailer>(
     let contact = match parse(body) {
         Ok(contact) => contact,
         Err(Rejected::Honeypot) => return Verdict::Thanks,
-        Err(Rejected::Fields(_)) => return Verdict::Failure,
+        Err(Rejected::Fields(_)) => return Verdict::Failure(Reason::Fields),
     };
     if !verifier
         .verify(field_value(body, TURNSTILE_FIELD).as_deref())
         .await
     {
-        return Verdict::Failure;
+        return Verdict::Failure(Reason::Token);
     }
     if mailer.send(&contact).await {
         Verdict::Thanks
     } else {
-        Verdict::Failure
+        Verdict::Failure(Reason::Send)
     }
 }
 
