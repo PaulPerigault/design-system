@@ -98,3 +98,21 @@ export async function spacingProblems(page, label) {
     (item) => `${label} : texte coupé ou débordant avec l'espacement 1.4.12 : ${item}`,
   );
 }
+
+/** Seuil « bon » du Cumulative Layout Shift (web.dev/articles/cls, Google, 2020 et suivants). */
+const CLS_GOOD = 0.1;
+
+/** CLS de la page chargée (entrées `layout-shift` sans interaction récente), sous 0,1. */
+export async function shiftProblems(page, label) {
+  const cls = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let total = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) if (!entry.hadRecentInput) total += entry.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        setTimeout(() => resolve(total), 500);
+      }),
+  );
+  return cls > CLS_GOOD ? [`${label} : CLS ${cls.toFixed(3)} au-dessus de ${CLS_GOOD}`] : [];
+}

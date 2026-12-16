@@ -11,6 +11,7 @@ import {
   focusProblems,
   layoutProblems,
   printProblems,
+  shiftProblems,
   spacingProblems,
 } from './page-checks-demo.mjs';
 
@@ -62,6 +63,7 @@ async function auditPage(context, base, path, scheme) {
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   for (const v of violations)
     found.push(`${scheme} ${path} : ${v.id} (${v.nodes.length}) ${v.help}`);
+  found.push(...(await shiftProblems(page, `${scheme} ${path}`)));
   found.push(...(await layoutProblems(page, `${scheme} ${path}`)));
   const violations2 = await page.evaluate(() => window.__csp ?? []);
   found.push(...violations2.map((v) => `${scheme} ${path} : violation de CSP ${v}`));
