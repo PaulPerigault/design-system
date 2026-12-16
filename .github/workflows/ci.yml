@@ -107,6 +107,7 @@ jobs:
       shards: ${{ steps.diff.outputs.shards }}
       wasm: ${{ steps.diff.outputs.wasm }}
       audit: ${{ steps.diff.outputs.audit }}
+      demo: ${{ steps.diff.outputs.demo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -123,8 +124,9 @@ jobs:
           rust=false
           wasm=false
           audit=false
+          demo=false
           if [ "$EVENT" = workflow_dispatch ] || [ "$EVENT" = schedule ]; then
-            render=true; full=true; rust=true; wasm=true; audit=true
+            render=true; full=true; rust=true; wasm=true; audit=true; demo=true
           elif [ "$EVENT" = pull_request ]; then
             if [[ "$HEAD_REF" == release-please--* ]]; then
               render=true; full=true
@@ -140,6 +142,12 @@ jobs:
             rust_paths='^(crates/|packages/create/templates/client/worker/|packages/(tokens|dataviz)/src/|tools/(color|data)/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|deny\.toml$|\.github/workflows/ci\.yml$)'
             if git diff --name-only "$BASE_SHA" HEAD | grep -Eq "$rust_paths"; then
               rust=true
+            fi
+            # Site de démonstration du gabarit client : le gabarit, les paquets qu'il consomme, ses
+            # outils et ce workflow.
+            demo_paths='^(packages/(create|astro|css|tokens|guards|mcp)/|tools/demo/|\.github/workflows/ci\.yml$)'
+            if git diff --name-only "$BASE_SHA" HEAD | grep -Eq "$demo_paths"; then
+              demo=true
             fi
             # Paquets WebAssembly : les crates, les références de la parité, les paquets, leurs vecteurs, le
             # SBOM et ce workflow ou la publication (qui construit aussi le .wasm).
@@ -167,6 +175,7 @@ jobs:
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "wasm=$wasm" >> "$GITHUB_OUTPUT"
           echo "audit=$audit" >> "$GITHUB_OUTPUT"
+          echo "demo=$demo" >> "$GITHUB_OUTPUT"
 
   e2e:
     # Documentation construite puis testée dans Chromium : axe (WCAG 2.2 AA), 1.4.12, 2.5.8,
@@ -197,6 +206,21 @@ jobs:
           else
             npm run e2e -- --project=chromium --project=matrice-375x667 --project=matrice-bureau-1280x800 --shard="$SHARD"
           fi
+
+  demo:
+    # Site de démonstration : le gabarit client est généré, rempli d'une entreprise fictive, puis
+    # compilé avec les paquets du dépôt (tarballs `npm pack`), gardes, `launch` et `doctor
+    # --strict`. Prouve qu'un site généré compile avec les composants non encore publiés.
+    needs: changes
+    if: needs.changes.outputs.demo == 'true' && github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: node tools/demo/build-demo.mjs "$RUNNER_TEMP/demo-client"
 
   rust:
     # Crates Rust (ADR-0006, décision 4) : format, clippy pedantic en refus, tests, puis RustSec et
@@ -375,6 +399,7 @@ jobs:
         verify,
         docs,
         e2e,
+        demo,
         rust,
         wasm,
         milestones-3d-audit,
