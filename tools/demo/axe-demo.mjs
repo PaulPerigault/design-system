@@ -7,6 +7,7 @@ import { extname, join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import { CSP_COLLECTOR, siteHeaders } from './headers-demo.mjs';
+import { layoutProblems, printProblems } from './page-checks-demo.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const TYPES = {
@@ -47,21 +48,6 @@ function serve(dist) {
   });
 }
 
-/** Défilement horizontal à 320 px (WCAG 1.4.10) et premier arrêt de Tab (WCAG 2.4.1). */
-async function layoutProblems(page, label) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-  );
-  await page.keyboard.press('Tab');
-  const first = await page.evaluate(() => document.activeElement?.className ?? '');
-  return [
-    ...(overflow ? [`${label} : défilement horizontal à 320 px`] : []),
-    ...(String(first).includes('pp-skip-link')
-      ? []
-      : [`${label} : le premier arrêt de Tab n'est pas le lien d'évitement`]),
-  ];
-}
-
 async function auditPage(context, base, path, scheme) {
   const page = await context.newPage();
   await page.addInitScript(CSP_COLLECTOR);
@@ -74,6 +60,7 @@ async function auditPage(context, base, path, scheme) {
   found.push(...(await layoutProblems(page, `${scheme} ${path}`)));
   const violations2 = await page.evaluate(() => window.__csp ?? []);
   found.push(...violations2.map((v) => `${scheme} ${path} : violation de CSP ${v}`));
+  found.push(...(await printProblems(page, `${scheme} ${path}`)));
   await page.close();
   return found;
 }
