@@ -27,6 +27,14 @@ if (items.length === 0) throw new Error('FeatureList : « items » ne peut pas �
 if (headingLevel !== 'h2' && headingLevel !== 'h3') {
   throw new Error('FeatureList : « headingLevel » doit valoir h2 ou h3.');
 }
+const SAFE_HREF = /^(?:\/(?![/\\\t\n\r])|#|https:\/\/[^\s/])/;
+const bad = items.find(
+  (item) =>
+    item.title.trim() === '' ||
+    item.text.trim() === '' ||
+    (item.href !== undefined && !SAFE_HREF.test(item.href)),
+);
+if (bad) throw new Error(`FeatureList : titre, texte ou href invalide (${bad.title}).`);
 const Heading = headingLevel;
 ---
 

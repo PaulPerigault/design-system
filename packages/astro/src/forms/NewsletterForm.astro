@@ -42,7 +42,7 @@ const {
   id = 'newsletter-email',
   class: cls,
 } = Astro.props;
-if (!ACTION.test(action)) {
+if (!ACTION.test(action) || /[\t\n\r]/.test(action)) {
   throw new Error('NewsletterForm : « action » doit être un chemin ou une adresse https.');
 }
 ---

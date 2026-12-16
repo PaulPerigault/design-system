@@ -1,5 +1,6 @@
 // Contrôles de cohérence du site de démonstration compilé : plan du site, titres, description,
 // canonique, données structurées, flux RSS et liens internes. usage : node tools/demo/smoke-demo.mjs <site>
+import { isMain } from './is-main.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pagesOf } from './axe-demo.mjs';
@@ -74,7 +75,7 @@ function feedsProblems(dist) {
 
 export const problemsOf = (dist) => [...pagesAndLinks(dist), ...feedsProblems(dist)];
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const [site] = process.argv.slice(2);
   if (!site) throw new Error('usage : node tools/demo/smoke-demo.mjs <site>');
   const problems = problemsOf(resolve(site, 'dist'));

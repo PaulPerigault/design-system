@@ -28,11 +28,13 @@ describe('doctor : dist, en-têtes et style en ligne', () => {
       '/s/dist/index.html': '<link rel="canonical" href="https://exemple.invalid/">',
       '/s/dist/sitemap.xml': '<loc>https://exemple.invalid/a/</loc>',
       '/s/dist/rss.xml': '<link>https://client.fr/blog/</link>',
+      '/s/dist/robots.txt': 'Sitemap: https://exemple.invalid/sitemap.xml',
     };
     const text = run(files, '/s').out.join('\n');
     expect(text).toContain('dist/index.html');
     expect(text).toContain('dist/sitemap.xml');
     expect(text).not.toContain('dist/rss.xml');
+    expect(text).toContain('dist/robots.txt');
     expect(run(files, '/s', '--strict').code).toBe(1);
   });
 

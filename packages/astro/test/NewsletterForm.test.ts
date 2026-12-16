@@ -57,6 +57,7 @@ describe('NewsletterForm (rendu)', () => {
     'javascript:alert(1)',
     'newsletter',
     '//collecte.example/x',
+    '/\t/collecte.example',
     '/\\collecte.example',
   ])('refuse l’action %s', async (action) => {
     await expect(render({ action })).rejects.toThrow('NewsletterForm');

@@ -80,6 +80,9 @@ describe('démonstration : contenu en ligne refusé par une CSP stricte', () => 
       <script type="module">x()</script><style>a{}</style><p style="color:red">x</p>`;
     expect(inlineFindings(html)).toHaveLength(3);
     expect(inlineFindings('<script type="application/ld+json">{}</script>')).toEqual([]);
+    expect(
+      inlineFindings('<a href="#" onclick="x()">a</a><a href="javascript:x()">b</a>'),
+    ).toHaveLength(2);
   });
 });
 

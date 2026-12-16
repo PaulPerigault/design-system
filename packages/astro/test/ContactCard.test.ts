@@ -30,6 +30,8 @@ describe('ContactCard (rendu)', () => {
     ['02 41 00 00 00 poste 12', 'tel:0241000000'],
     ['02.41.00.00.00', 'tel:0241000000'],
     ['Tél. 02 41 00 00 00', 'tel:0241000000'],
+    ['02 41 00 00 00 - 06 12 34 56 78', 'tel:0241000000'],
+    ['02 41 00 00 00 – 06 12 34 56 78', 'tel:0241000000'],
     ['02 41 00 00 00 / 06 12 34 56 78', 'tel:0241000000'],
   ])('compose le numéro %s', async (phone, href) => {
     const link = (await render({ phone })).querySelector('a[href^="tel:"]');

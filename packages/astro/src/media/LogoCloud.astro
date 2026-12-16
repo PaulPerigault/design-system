@@ -28,6 +28,12 @@ const { label, logos, class: className } = Astro.props;
 if (label.trim() === '') throw new Error('LogoCloud : « label » est obligatoire.');
 if (logos.length === 0) throw new Error('LogoCloud : « logos » ne peut pas être vide.');
 const missing = logos.find((logo) => logo.alt.trim() === '');
+const SAFE_HREF = /^(?:\/(?![/\\\t\n\r])|https:\/\/[^\s/])/;
+const odd = logos.find(
+  (logo) =>
+    !(logo.width > 0 && logo.height > 0) || (logo.href !== undefined && !SAFE_HREF.test(logo.href)),
+);
+if (odd) throw new Error(`LogoCloud : dimensions ou href invalides (${odd.src}).`);
 if (missing) throw new Error(`LogoCloud : « alt » est obligatoire (${missing.src}).`);
 ---
 

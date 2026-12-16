@@ -28,6 +28,15 @@ describe('FeatureList (rendu)', () => {
     await expect(render({ headingLevel: 'h4' })).rejects.toThrow('headingLevel');
   });
 
+  it.each([
+    { title: ' ', text: 'x' },
+    { title: 'x', text: ' ' },
+    { title: 'x', text: 'y', href: 'javascript:alert(1)' },
+    { title: 'x', text: 'y', href: '//autre.example' },
+  ])('refuse un élément invalide %j', async (item) => {
+    await expect(render({ items: [item] })).rejects.toThrow('FeatureList');
+  });
+
   it('refuse une liste vide', async () => {
     await expect(render({ items: [] })).rejects.toThrow('FeatureList');
   });
