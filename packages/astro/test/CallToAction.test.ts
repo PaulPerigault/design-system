@@ -16,7 +16,20 @@ describe('CallToAction (rendu)', () => {
     const heading = document.querySelector('h2');
     expect(heading?.textContent).toBe('Un devis sous deux jours');
     expect(section?.getAttribute('aria-labelledby')).toBe(heading?.getAttribute('id'));
-    expect(heading?.id).toBe('pp-cta-un-devis-sous-deux-jours');
+    expect(heading?.id).toMatch(/^pp-cta-un-devis-sous-deux-jours-[0-9a-z]+$/);
+  });
+
+  it('donne des identifiants distincts à deux titres proches ou sans lettre latine', async () => {
+    const ids = await Promise.all(
+      ['Un devis ?', 'Un devis !', '料金', '?'].map(
+        async (title) => (await render({ title })).querySelector('h2')?.id,
+      ),
+    );
+    expect(new Set(ids).size).toBe(4);
+  });
+
+  it('accepte un identifiant donné', async () => {
+    expect((await render({ id: 'cta-pied' })).querySelector('h2')?.id).toBe('cta-pied');
   });
 
   it('rend l’action seulement quand elle est fournie', async () => {

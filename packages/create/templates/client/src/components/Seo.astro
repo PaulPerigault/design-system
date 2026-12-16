@@ -1,8 +1,8 @@
 ---
 /**
  * Seo : balises de `<head>` d'une page : titre, description, adresse canonique, Open Graph,
- * données structurées JSON-LD. Un script `application/ld+json` n'est pas exécuté : aucun JS
- * envoyé au navigateur, aucun pisteur, rien à autoriser dans la CSP.
+ * données structurées JSON-LD. Un script `application/ld+json` n'est pas exécuté : rien à
+ * autoriser dans la CSP, aucun pisteur.
  */
 import type { Crumb, FaqEntry } from '../lib/jsonld.ts';
 import { breadcrumbJsonLd, faqJsonLd, localBusinessJsonLd } from '../lib/jsonld.ts';

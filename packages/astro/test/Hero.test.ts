@@ -37,6 +37,10 @@ describe('Hero (rendu)', () => {
     expect(document.querySelector('.pp-hero__media img')).not.toBeNull();
   });
 
+  it('refuse un niveau de titre hors 1 et 2', async () => {
+    await expect(render({ headingLevel: 3 })).rejects.toThrow('headingLevel');
+  });
+
   it('refuse un titre vide et n’écrit aucun style en ligne', async () => {
     await expect(render({ title: ' ' })).rejects.toThrow('Hero');
     expect((await render()).querySelectorAll('[style]')).toHaveLength(0);

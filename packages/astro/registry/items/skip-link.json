@@ -22,7 +22,8 @@
       "--pp-size-rule",
       "--pp-size-target-min",
       "--pp-space-3xs",
-      "--pp-space-s"
+      "--pp-space-s",
+      "--pp-z-overlay"
     ],
     "version": "0.0.0"
   }

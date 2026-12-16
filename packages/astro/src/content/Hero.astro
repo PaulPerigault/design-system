@@ -25,6 +25,9 @@ interface Props {
 
 const { title, headingLevel = LEVEL_1, variant = 'simple', class: className } = Astro.props;
 if (title.trim() === '') throw new Error('Hero : « title » est obligatoire.');
+if (headingLevel !== LEVEL_1 && headingLevel !== LEVEL_2) {
+  throw new Error('Hero : « headingLevel » doit valoir 1 ou 2.');
+}
 const Heading = headingLevel === LEVEL_2 ? 'h2' : 'h1';
 const layout = VARIANTS.includes(variant) ? variant : 'simple';
 ---

@@ -17,7 +17,7 @@
 }
 
 .pp-steps__item::before {
-  content: counter(pp-step);
+  content: counter(pp-step) / '';
   position: absolute;
   inset-inline-start: 0;
   display: inline-grid;
@@ -25,7 +25,7 @@
   inline-size: var(--pp-size-target-min);
   block-size: var(--pp-size-target-min);
   border: var(--pp-size-rule) solid var(--pp-color-accent);
-  border-radius: 50%;
+  border-radius: var(--pp-radius-control);
   font-weight: var(--pp-font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }

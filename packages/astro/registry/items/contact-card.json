@@ -20,6 +20,7 @@
       "--pp-color-muted",
       "--pp-font-line-height-heading",
       "--pp-font-size-1",
+      "--pp-font-weight-semibold",
       "--pp-size-measure",
       "--pp-space-3xs",
       "--pp-space-xs"
