@@ -1,6 +1,7 @@
 ---
 import '@paulperigault/css';
 import '../styles/site.css';
+import Breadcrumb from '@paulperigault/astro/Breadcrumb.astro';
 import Container from '@paulperigault/astro/Container.astro';
 import SiteFooter from '@paulperigault/astro/SiteFooter.astro';
 import SiteHeader from '@paulperigault/astro/SiteHeader.astro';
@@ -8,7 +9,9 @@ import SiteNav from '@paulperigault/astro/SiteNav.astro';
 import SkipLink from '@paulperigault/astro/SkipLink.astro';
 import ThemeToggle from '@paulperigault/astro/ThemeToggle.astro';
 import Seo from '../components/Seo.astro';
+import { crumbsOf } from '../lib/crumbs.ts';
 import type { Crumb, FaqEntry } from '../lib/jsonld.ts';
+import { canonical } from '../lib/seo.ts';
 import { site } from '../site.ts';
 
 interface Props {
@@ -21,6 +24,13 @@ interface Props {
 
 const { title, description, noindex = false, breadcrumb, faq } = Astro.props;
 const path = Astro.url.pathname;
+const steps = noindex ? [] : crumbsOf(path, title);
+const trail =
+  breadcrumb ??
+  steps.map(({ label, href }) => ({
+    name: label,
+    url: canonical(Astro.site, href ?? path),
+  }));
 const withCurrent = (items: readonly { label: string; href: string }[]) =>
   items.map((item) => ({ ...item, current: item.href === path }));
 ---
@@ -32,13 +42,7 @@ const withCurrent = (items: readonly { label: string; href: string }[]) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
-    <Seo
-      title={title}
-      description={description}
-      noindex={noindex}
-      breadcrumb={breadcrumb}
-      faq={faq}
-    />
+    <Seo title={title} description={description} noindex={noindex} breadcrumb={trail} faq={faq} />
   </head>
   <body>
     <SkipLink href="#contenu">Aller au contenu</SkipLink>
@@ -50,6 +54,7 @@ const withCurrent = (items: readonly { label: string; href: string }[]) =>
     </SiteHeader>
     <Container as="main" width="measure" gutter="m">
       <div id="contenu" tabindex="-1">
+        {steps.length > 1 && <Breadcrumb label="Fil d'Ariane" items={steps} />}
         <slot />
       </div>
     </Container>
