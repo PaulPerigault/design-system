@@ -3479,6 +3479,97 @@
   {
     "a11y": {
       "guaranteed": [
+        "Type email et autocomplete email (WCAG 1.3.5) ; le navigateur contrôle le format avant l'envoi.",
+        "Un champ piège website retient les robots sans captcha ; une personne ne le voit pas.",
+        "Aucun texte en dur, aucun style en ligne, zéro JavaScript."
+      ],
+      "integrator": [
+        "Le serveur doit valider l'adresse : le contrôle du navigateur ne suffit pas.",
+        "Annoncer le résultat sur une page dédiée (merci, erreur) avec un titre clair.",
+        "Dire dans la politique de confidentialité ce que devient l'adresse et comment se désinscrire."
+      ],
+      "keyboard": [
+        "Tab parcourt le champ puis le bouton ; Entrée dans le champ envoie le formulaire.",
+        "Le champ piège est hors de la tabulation (tabindex -1)."
+      ],
+      "screenReader": [
+        "Le champ a un libellé relié (label for) suivi de « obligatoire » ; l'indication est reliée par aria-describedby.",
+        "Le champ piège est masqué aux technologies d'assistance (aria-hidden)."
+      ]
+    },
+    "avoid": [
+      "Pour un message libre : utiliser le formulaire de contact (Field, Input, Textarea).",
+      "Sans dire à quoi sert l'adresse : la page doit renvoyer à la politique de confidentialité."
+    ],
+    "evidence": [
+      "[WCAG 1.3.5 But de la saisie](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html)",
+      "[WCAG 3.3.2 Étiquettes ou instructions](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html)",
+      "Tests : packages/astro/test/NewsletterForm.test.ts"
+    ],
+    "group": "forms",
+    "props": [
+      {
+        "description": "Adresse qui reçoit l'envoi (POST, `application/x-www-form-urlencoded`).",
+        "fallback": "—",
+        "name": "`action` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Libellé du champ, par exemple « Votre courriel ».",
+        "fallback": "—",
+        "name": "`label` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Libellé du bouton, par exemple « S'inscrire ».",
+        "fallback": "—",
+        "name": "`submitLabel` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Mot accolé au libellé d'un champ obligatoire, par exemple « obligatoire ».",
+        "fallback": "—",
+        "name": "`requiredLabel` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Libellé du champ piège, jamais rempli par une personne, par exemple « Ne pas remplir ».",
+        "fallback": "—",
+        "name": "`trapLabel` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Indication sous le libellé, par exemple « Un message par mois, désinscription à tout moment. »",
+        "fallback": "—",
+        "name": "`hint`",
+        "type": "`string`"
+      },
+      {
+        "description": "Identifiant du champ (unique par page) ; défaut `newsletter-email`.",
+        "fallback": "`'newsletter-email'`",
+        "name": "`id`",
+        "type": "`string`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "newsletter-form",
+    "snippet": "<NewsletterForm\n  action=\"/api/newsletter\"\n  label=\"Votre courriel\"\n  submitLabel=\"S'inscrire\"\n  requiredLabel=\"obligatoire\"\n  trapLabel=\"Ne pas remplir\"\n  hint=\"Un message par mois, désinscription à tout moment.\"\n/>",
+    "summary": "NewsletterForm inscrit un visiteur à une lettre d'information par courriel, sans JavaScript.",
+    "title": "NewsletterForm",
+    "tokens": ["--pp-size-measure", "--pp-space-s"],
+    "use": [
+      "Proposer une inscription à une lettre d'information en pied de page ou en fin d'article.",
+      "Envoyer vers un Worker ou un service qui reçoit un POST."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "La page courante se distingue par un cadre et une graisse, pas par la couleur seule (critère 1.4.1).",
         "Liens et page courante font au moins --pp-size-target-min de côté (critère 2.5.8).",
         "Les liens restent soulignés pour se distinguer du texte (critère 1.4.1)."

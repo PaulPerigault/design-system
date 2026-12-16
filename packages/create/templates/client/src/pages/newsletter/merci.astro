@@ -1,0 +1,18 @@
+---
+import Alert from '@paulperigault/astro/Alert.astro';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base
+  title="Inscription enregistrée"
+  description="Votre inscription à la lettre d'information est prise en compte."
+  noindex
+>
+  <h1>Inscription enregistrée</h1>
+  <Alert tone="passed" toneLabel="Réussi">
+    Votre demande d'inscription est bien arrivée. Vous recevrez la prochaine lettre.
+  </Alert>
+  <p>
+    <a href="/">Retour à l'accueil</a>
+  </p>
+</Base>

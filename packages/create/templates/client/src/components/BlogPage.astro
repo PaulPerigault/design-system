@@ -1,5 +1,6 @@
 ---
 // Une page de la liste du blog : titre, articles, navigation entre pages.
+import NewsletterForm from '@paulperigault/astro/NewsletterForm.astro';
 import Pagination from '@paulperigault/astro/Pagination.astro';
 import Base from '../layouts/Base.astro';
 import PostItem from './PostItem.astro';
@@ -46,4 +47,16 @@ const title = pager.page === FIRST_PAGE ? 'Blog' : `Blog, page ${pager.page}`;
       }
     />
   )}
+  <h2>Lettre d'information</h2>
+  <p>
+    Un message à chaque nouvel article. Voir la{' '}
+    <a href="/confidentialite/">politique de confidentialité</a>.
+  </p>
+  <NewsletterForm
+    action="/api/newsletter"
+    label="Votre courriel"
+    submitLabel="S'inscrire"
+    requiredLabel="obligatoire"
+    trapLabel="Ne pas remplir"
+  />
 </Base>

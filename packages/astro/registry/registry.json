@@ -1905,6 +1905,26 @@
       }
     },
     {
+      "name": "newsletter-form",
+      "type": "registry:ui",
+      "title": "NewsletterForm",
+      "description": "Inscription à une lettre d'information par courriel, sans JavaScript, avec champ piège.",
+      "files": [
+        {
+          "path": "packages/astro/src/forms/NewsletterForm.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/forms/newsletter-form.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": ["--pp-size-measure", "--pp-space-s"],
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "pagination",
       "type": "registry:ui",
       "title": "Pagination",

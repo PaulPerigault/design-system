@@ -1,0 +1,12 @@
+/* Styles de NewsletterForm : fichier global, classes `.pp-newsletter*`. */
+.pp-newsletter {
+  display: grid;
+  gap: var(--pp-space-s);
+  justify-items: start;
+  max-inline-size: var(--pp-size-measure);
+}
+
+.pp-newsletter__trap {
+  position: absolute;
+  inset-inline-start: -100vw;
+}

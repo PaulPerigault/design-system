@@ -14,13 +14,20 @@ Modèle à compléter et à faire relire par un juriste avant la mise en ligne. 
 
 ## Données collectées
 
-Le site n'utilise ni cookie, ni outil de mesure d'audience, ni pisteur. La seule collecte
-est le formulaire de contact : nom, adresse de courriel et message.
+Le site n'utilise ni cookie, ni outil de mesure d'audience, ni pisteur. Les seules collectes
+sont le formulaire de contact (nom, adresse de courriel et message) et, sur la page du blog,
+l'inscription à la lettre d'information (adresse de courriel seule).
 
 ## Pourquoi, sur quelle base
 
 Répondre à votre demande. Base légale : votre demande de contact (mesures précontractuelles,
 RGPD art. 6, 1, b) ou l'intérêt légitime de répondre (art. 6, 1, f). À COMPLÉTER : confirmer.
+
+## Lettre d'information
+
+Base légale : votre consentement (RGPD art. 6, 1, a), donné en envoyant le formulaire. Votre
+adresse est transmise à l'éditeur par courriel ; il la garde jusqu'à votre désinscription, que
+vous demandez par simple message. Retirer le formulaire du blog si le site n'envoie pas de lettre.
 
 ## Durée de conservation
 

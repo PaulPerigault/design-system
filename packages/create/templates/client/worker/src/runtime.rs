@@ -5,6 +5,7 @@ use worker::*;
 
 use crate::cors::request_allowed;
 use crate::mail::resend_payload;
+use crate::newsletter::as_contact_body;
 use crate::pipeline::{process, Limiter, Mailer, NoCheck, Verdict, Verifier};
 use crate::turnstile;
 use crate::validate::Contact;
@@ -135,15 +136,36 @@ fn acceptable(req: &Request, env: &Env) -> bool {
     origin_ok && typed && small
 }
 
-async fn contact(mut req: Request, env: &Env) -> Result<Response> {
+/// Formulaire traité : le contact ou l'inscription à la lettre (mêmes contrôles, autres pages).
+#[derive(Clone, Copy)]
+enum Kind {
+    Contact,
+    Newsletter,
+}
+
+impl Kind {
+    fn base(self) -> &'static str {
+        match self {
+            Kind::Contact => "/contact",
+            Kind::Newsletter => "/newsletter",
+        }
+    }
+}
+
+async fn contact(mut req: Request, env: &Env, kind: Kind) -> Result<Response> {
+    let base = kind.base();
     if !acceptable(&req, env) {
-        return to_page(env, "/contact/erreur/");
+        return to_page(env, &format!("{base}/erreur/"));
     }
     let key = header(&req, "CF-Connecting-IP").unwrap_or_default();
-    let body = req.text().await?;
-    if body.len() > BODY_MAX {
-        return to_page(env, "/contact/erreur/");
+    let raw = req.text().await?;
+    if raw.len() > BODY_MAX {
+        return to_page(env, &format!("{base}/erreur/"));
     }
+    let body = match kind {
+        Kind::Contact => raw,
+        Kind::Newsletter => as_contact_body(&raw),
+    };
     let (limiter, mailer) = (CfLimiter(env), ResendMailer(env));
     let verdict = match env.secret("TURNSTILE_SECRET") {
         Ok(secret) => {
@@ -156,16 +178,17 @@ async fn contact(mut req: Request, env: &Env) -> Result<Response> {
         Err(_) => process(&body, &key, (&limiter, &NoCheck, &mailer)).await,
     };
     match verdict {
-        Verdict::Thanks => to_page(env, "/contact/merci/"),
-        Verdict::Failure | Verdict::TooMany => to_page(env, "/contact/erreur/"),
+        Verdict::Thanks => to_page(env, &format!("{base}/merci/")),
+        Verdict::Failure | Verdict::TooMany => to_page(env, &format!("{base}/erreur/")),
     }
 }
 
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     match (req.method(), req.path().as_str()) {
-        (Method::Post, "/api/contact") => contact(req, &env).await,
-        (_, "/api/contact") => Response::error("méthode non permise", 405),
+        (Method::Post, "/api/contact") => contact(req, &env, Kind::Contact).await,
+        (Method::Post, "/api/newsletter") => contact(req, &env, Kind::Newsletter).await,
+        (_, "/api/contact" | "/api/newsletter") => Response::error("méthode non permise", 405),
         _ => Response::error("introuvable", 404),
     }
 }

@@ -1,0 +1,13 @@
+---
+/** Exemple vivant de la page NewsletterForm : le formulaire envoie vers une adresse fictive. */
+import NewsletterForm from '@paulperigault/astro/NewsletterForm.astro';
+---
+
+<NewsletterForm
+  action="/api/newsletter"
+  label="Votre courriel"
+  submitLabel="S’inscrire"
+  requiredLabel="obligatoire"
+  trapLabel="Ne pas remplir"
+  hint="Un message par mois, désinscription à tout moment."
+/>
