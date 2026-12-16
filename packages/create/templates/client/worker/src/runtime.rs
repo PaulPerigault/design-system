@@ -185,7 +185,15 @@ async fn contact(mut req: Request, env: &Env, kind: Kind) -> Result<Response> {
     };
     match verdict {
         Verdict::Thanks => to_page(env, &format!("{base}/merci/")),
-        Verdict::Failure | Verdict::TooMany => to_page(env, &format!("{base}/erreur/")),
+        Verdict::Failure(reason) => {
+            // Un mot, jamais une donnée du visiteur.
+            console_log!("refus ({base}) : {}", reason.code());
+            to_page(env, &format!("{base}/erreur/"))
+        }
+        Verdict::TooMany => {
+            console_log!("refus ({base}) : débit");
+            to_page(env, &format!("{base}/erreur/"))
+        }
     }
 }
 
