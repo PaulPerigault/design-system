@@ -1559,7 +1559,7 @@
       ],
       "screenReader": [
         "Les coordonnées sont dans un élément address, balisage prévu pour les coordonnées de contact.",
-        "Les horaires forment une liste de description nommée par le libellé fourni."
+        "Les horaires forment une liste de description précédée d’un libellé visible (« Horaires »)."
       ]
     },
     "avoid": [
