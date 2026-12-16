@@ -27,7 +27,14 @@ function shellQuote(dir: string): string {
   return SAFE_PATH.test(dir) ? dir : `'${dir.replaceAll("'", "'\\''")}'`;
 }
 
-function nextSteps(io: CreateIo, dir: string): void {
+const CLIENT_STEPS = [
+  'Compléter les champs « À COMPLÉTER » (src/site.ts, src/content, src/faq.ts, src/pricing.ts, worker/)',
+  'npm run launch',
+  'npx @paulperigault/create doctor . --strict',
+  'Suivre LIVRAISON.md avant la mise en ligne',
+];
+
+function nextSteps(io: CreateIo, dir: string, client: boolean): void {
   io.out('');
   io.out('Prochaines étapes :');
   for (const step of [
@@ -40,6 +47,10 @@ function nextSteps(io: CreateIo, dir: string): void {
     io.out(`  ${step}`);
   }
   io.out('Commitez package-lock.json avant la première CI (npm ci l’exige).');
+  if (!client) return;
+  io.out('');
+  io.out('Avant la mise en ligne (site client) :');
+  for (const step of CLIENT_STEPS) io.out(`  ${step}`);
 }
 
 export interface CreateArgs extends ThemeRequest {
@@ -94,6 +105,6 @@ export function run(
     }),
     { dryRun },
   );
-  if (code === CODE_OK) nextSteps(io, dir);
+  if (code === CODE_OK) nextSteps(io, dir, Boolean(client));
   return code;
 }
