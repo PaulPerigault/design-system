@@ -1,0 +1,25 @@
+/* Styles de CallToAction : fichier global, classes `.pp-cta*`. Cadre et fond, jamais la couleur seule. */
+.pp-cta {
+  display: grid;
+  gap: var(--pp-space-xs);
+  justify-items: start;
+  padding: var(--pp-space-m);
+  border: var(--pp-size-rule) solid var(--pp-color-accent);
+  border-radius: var(--pp-radius-surface);
+  background-color: var(--pp-color-surface);
+  color: var(--pp-color-fg);
+}
+
+.pp-cta__title {
+  margin-block: 0;
+  font-size: var(--pp-font-size-1);
+  line-height: var(--pp-font-line-height-heading);
+}
+
+.pp-cta__text {
+  max-inline-size: var(--pp-size-measure);
+}
+
+.pp-cta__text > * {
+  margin-block: 0;
+}
