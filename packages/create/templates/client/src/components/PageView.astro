@@ -22,6 +22,7 @@ const { Content } = await render(entry);
   <Prose>
     <Content />
   </Prose>
+  <slot />
   {WITH_CTA.has(entry.id) && (
     <CallToAction title={site.cta.title}>
       <p>{site.cta.text}</p>

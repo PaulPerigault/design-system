@@ -9,6 +9,7 @@ system @paulperigault.
   `accueil.md` est la page d'accueil. Chaque page porte un `title` (70 signes au plus) et une
   `description` (160 au plus), repris par le SEO.
 - Nom, courriel, navigation, invitation à écrire (`cta`) : `src/site.ts`.
+- Témoignages de l'accueil : `src/testimonials.ts` (vide : aucune section) ;
 - Offres de la page Tarifs : `src/pricing.ts` ; questions fréquentes : `src/faq.ts`.
 - Formulaire : `src/pages/contact/`, reçu par le Worker Rust de `worker/` (README du dossier).
 - Pages légales : `mentions-legales.md` et `confidentialite.md` : modèles à compléter, à faire relire.
