@@ -1,0 +1,106 @@
+---
+import Prose from '@paulperigault/astro/Prose.astro';
+import Stack from '@paulperigault/astro/Stack.astro';
+import Table from '@paulperigault/astro/Table.astro';
+import DocsLayout from '../layouts/DocsLayout.astro';
+
+const PAGES = [
+  {
+    page: 'Accueil, services, à propos',
+    contenu: 'Markdown de src/content/pages',
+    composants: 'Prose, CallToAction',
+  },
+  { page: 'Tarifs', contenu: 'src/pricing.ts et Markdown', composants: 'PricingTable' },
+  { page: 'FAQ', contenu: 'src/faq.ts, données structurées FAQPage', composants: 'Accordion' },
+  {
+    page: 'Blog et flux RSS',
+    contenu: 'Markdown de src/content/blog',
+    composants: 'Pagination, NewsletterForm',
+  },
+  { page: 'Contact', contenu: 'src/site.ts, Worker Rust', composants: 'Field, Input, ContactCard' },
+  {
+    page: 'Mentions légales, confidentialité',
+    contenu: 'Markdown à compléter',
+    composants: 'Prose',
+  },
+  { page: '404, merci, erreur', contenu: 'noindex', composants: 'Alert' },
+];
+const COLUMNS = [
+  { key: 'page', label: 'Page' },
+  { key: 'contenu', label: 'Contenu' },
+  { key: 'composants', label: 'Composants' },
+];
+const CHECKS = [
+  { controle: 'npm run launch', ce_que_ca_dit: 'échoue tant qu’un « À COMPLÉTER » reste' },
+  {
+    controle: 'create doctor . --strict',
+    ce_que_ca_dit: 'structure, style en ligne, 404, adresse dans dist/',
+  },
+  { controle: 'pp-guards all', ce_que_ca_dit: 'jetons, couleurs, taille, images' },
+  {
+    controle: 'axe, 320 px, clair et sombre',
+    ce_que_ca_dit: '15 pages, 0 violation (job demo de la CI)',
+  },
+  { controle: 'csp-demo', ce_que_ca_dit: 'aucun script, balise style ou attribut style en ligne' },
+  {
+    controle: 'cargo test du Worker',
+    ce_que_ca_dit: 'validation, débit, jeton, contrôle des en-têtes',
+  },
+];
+const CHECK_COLUMNS = [
+  { key: 'controle', label: 'Contrôle' },
+  { key: 'ce_que_ca_dit', label: 'Ce qu’il vérifie' },
+];
+---
+
+<DocsLayout
+  title="Site de prestataire · Design system · Paul Perigault"
+  description="Le gabarit client de @paulperigault/create : pages livrées, composants employés, contrôles qui le gardent propre et poids mesuré d'un site de démonstration."
+>
+  <Stack space="l">
+    <Prose>
+      <h1>Site de prestataire</h1>
+      <p>
+        <code>create --client</code> génère un site statique Astro pour un prestataire : pages en
+        Markdown, blog, formulaire de contact, pages légales à compléter et référencement. Le guide
+        de livraison est dans le dépôt : <code>docs/process/livrer-un-site-client.md</code>.
+      </p>
+      <h2>Pages livrées</h2>
+    </Prose>
+    <Table caption="Pages du gabarit" columns={COLUMNS} rows={PAGES} rowHeader="page" />
+    <Prose>
+      <h2>Ce qui le garde propre</h2>
+      <p>
+        Une CI génère le gabarit, le remplit d’une entreprise fictive, le compile avec les paquets
+        du dépôt, puis lance les contrôles ci-dessous.
+      </p>
+    </Prose>
+    <Table
+      caption="Contrôles du site de démonstration"
+      columns={CHECK_COLUMNS}
+      rows={CHECKS}
+      rowHeader="controle"
+    />
+    <Prose>
+      <h2>Poids mesuré</h2>
+      <p>
+        Sur le site de démonstration, une page pèse de 5,4 à 6,7 ko compressés (HTML, un fichier CSS
+        d’environ 4 ko, un script de 515 octets pour la bascule de thème). Mesure du 2026-12-16 par{' '}
+        <code>tools/demo/weight-demo.mjs</code>, octets gzip ; elle ne bloque pas la CI.
+      </p>
+      <h2>Limites</h2>
+      <ul>
+        <li>
+          Contenu en français seulement ; une version anglaise demande de traduire les libellés.
+        </li>
+        <li>
+          Le Worker envoie le courriel par Resend ; l’interface <code>Mailer</code> permet d’en
+          changer. Il n’est pas déployé par ce dépôt.
+        </li>
+        <li>
+          Le module OpenTofu n’a pas été validé par <code>tofu validate</code> dans ce dépôt.
+        </li>
+      </ul>
+    </Prose>
+  </Stack>
+</DocsLayout>
