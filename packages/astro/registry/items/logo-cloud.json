@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "logo-cloud",
+  "type": "registry:ui",
+  "title": "LogoCloud",
+  "description": "Références ou partenaires : un logo nommé par élément.",
+  "files": [
+    {
+      "path": "packages/astro/src/media/LogoCloud.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/media/logo-cloud.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": ["--pp-size-target-min", "--pp-space-l", "--pp-space-m"],
+    "version": "0.0.0"
+  }
+}

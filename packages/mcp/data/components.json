@@ -2172,6 +2172,76 @@
   {
     "a11y": {
       "guaranteed": [
+        "Grille sans media query, une colonne à 320 px.",
+        "Un filet d'accent en haut de chaque élément : la distinction ne repose pas sur la couleur seule.",
+        "Liste vide ou niveau de titre invalide : le rendu échoue."
+      ],
+      "integrator": [
+        "Sous un h2, garder h3 (défaut) ; sous le h1 de la page, passer headingLevel à h2.",
+        "Écrire une phrase par élément, avec un fait (prix, délai, lieu)."
+      ],
+      "keyboard": [
+        "Seuls les titres liés reçoivent le focus, dans l'ordre du document.",
+        "Aucune touche n'est gérée par le composant."
+      ],
+      "screenReader": [
+        "La liste porte role=list : le nombre d'éléments est annoncé malgré list-style: none.",
+        "Chaque élément a un titre ; le niveau suit la hiérarchie choisie par headingLevel."
+      ]
+    },
+    "avoid": [
+      "Pour des offres chiffrées : utiliser PricingTable.",
+      "Pour des étapes ordonnées : utiliser Steps."
+    ],
+    "evidence": [
+      "[WCAG 1.3.1 Information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)",
+      "Tests : packages/astro/test/FeatureList.test.ts"
+    ],
+    "group": "content",
+    "props": [
+      {
+        "description": "Éléments, dans l'ordre. Au moins un.",
+        "fallback": "—",
+        "name": "`items` (obligatoire)",
+        "type": "`Item[]`"
+      },
+      {
+        "description": "Niveau des titres : `h3` (défaut, sous un h2) ou `h2` (sous le h1).",
+        "fallback": "`'h3'`",
+        "name": "`headingLevel`",
+        "type": "`\"h2\" | \"h3\"`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "feature-list",
+    "snippet": "<FeatureList\n  items={[\n    { title: 'Reliure', text: 'Cousue à la main.', href: '/services/#reliure' },\n    { title: 'Restauration', text: 'Dos, coiffes, mors.' },\n  ]}\n/>",
+    "summary": "FeatureList présente des atouts ou des services : un titre et une phrase chacun, en grille.",
+    "title": "FeatureList",
+    "tokens": [
+      "--pp-color-accent",
+      "--pp-color-muted",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-0",
+      "--pp-size-focus-offset",
+      "--pp-size-measure",
+      "--pp-size-rule",
+      "--pp-space-3xs",
+      "--pp-space-m",
+      "--pp-space-xs"
+    ],
+    "use": [
+      "Résumer trois à six services ou atouts sur la page d'accueil.",
+      "Renvoyer chaque élément vers sa page par le titre."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
         "Libellé relié par for et id ; identifiants <id>-hint et <id>-error (Field.test.ts).",
         "Icône d’erreur décorative : `aria-hidden=\"true\"` et `focusable=\"false\"` (Field.test.ts).",
         "Erreur signalée par le texte et l’icône, jamais par la seule couleur (Field.astro)."
@@ -3216,6 +3286,66 @@
       "Montrer une évolution dans le temps ou sur une abscisse ordonnée : visites, durées, volumes.",
       "Comparer jusqu’à six séries de même unité sur les mêmes abscisses.",
       "Afficher des relevés incomplets : la courbe est rompue aux valeurs manquantes."
+    ]
+  },
+  {
+    "a11y": {
+      "guaranteed": [
+        "width et height réservent la place : pas de décalage de mise en page (CLS).",
+        "Chargement différé (loading lazy) et décodage asynchrone.",
+        "Cible d'au moins 24 px de haut pour un logo lié."
+      ],
+      "integrator": [
+        "Fournir des logos en SVG ou en WebP légers ; le composant ne les redimensionne pas.",
+        "Vérifier le contraste du logo sur le fond clair et sombre."
+      ],
+      "keyboard": [
+        "Seuls les logos liés reçoivent le focus.",
+        "Aucune touche n'est gérée par le composant."
+      ],
+      "screenReader": [
+        "La liste est nommée (aria-label) ; chaque logo est lu par son alt, le nom de l'organisation.",
+        "Un logo sans alt fait échouer le rendu : on n'affiche pas de référence muette."
+      ]
+    },
+    "avoid": [
+      "Sans l'accord des organisations citées : n'afficher que des références réelles.",
+      "Pour des témoignages écrits : utiliser Testimonial."
+    ],
+    "evidence": [
+      "[WCAG 1.3.1 Information et relations](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)",
+      "[WCAG 1.1.1 Contenu non textuel](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html)",
+      "Tests : packages/astro/test/LogoCloud.test.ts"
+    ],
+    "group": "media",
+    "props": [
+      {
+        "description": "Nom accessible de la liste (`aria-label`), par exemple « Ils nous font confiance ».",
+        "fallback": "—",
+        "name": "`label` (obligatoire)",
+        "type": "`string`"
+      },
+      {
+        "description": "Logos, dans l'ordre. Au moins un ; chacun a un `alt` non vide.",
+        "fallback": "—",
+        "name": "`logos` (obligatoire)",
+        "type": "`Logo[]`"
+      },
+      {
+        "description": "Réservé au placement du composant dans son parent.",
+        "fallback": "—",
+        "name": "`class`",
+        "type": "`string`"
+      }
+    ],
+    "slug": "logo-cloud",
+    "snippet": "<LogoCloud\n  label=\"Ils nous font confiance\"\n  logos={[\n    { src: '/logos/mediatheque.svg', alt: 'Médiathèque d’Angers', width: 120, height: 40 },\n  ]}\n/>",
+    "summary": "LogoCloud affiche les références ou partenaires d'une entreprise, un logo nommé par élément.",
+    "title": "LogoCloud",
+    "tokens": ["--pp-size-target-min", "--pp-space-l", "--pp-space-m"],
+    "use": [
+      "Montrer les organisations qui font confiance à l'entreprise, sur l'accueil ou la page À propos.",
+      "Lier un logo vers le site de l'organisation quand elle l'accepte."
     ]
   },
   {

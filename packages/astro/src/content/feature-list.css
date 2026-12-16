@@ -1,0 +1,36 @@
+/* Styles de FeatureList : fichier global, classes `.pp-features*`. */
+.pp-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--pp-size-measure) / 3), 100%), 1fr));
+  gap: var(--pp-space-m);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.pp-features__item {
+  display: grid;
+  align-content: start;
+  gap: var(--pp-space-3xs);
+  padding-block-start: var(--pp-space-xs);
+  border-block-start: var(--pp-size-rule) solid var(--pp-color-accent);
+}
+
+.pp-features__title,
+.pp-features__text {
+  margin-block: 0;
+}
+
+.pp-features__title {
+  font-size: var(--pp-font-size-0);
+  line-height: var(--pp-font-line-height-heading);
+}
+
+.pp-features__title a {
+  color: inherit;
+  text-underline-offset: var(--pp-size-focus-offset);
+}
+
+.pp-features__text {
+  color: var(--pp-color-muted);
+}

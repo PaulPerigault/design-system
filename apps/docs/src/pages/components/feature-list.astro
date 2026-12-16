@@ -1,0 +1,54 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import FeatureListExamples from '../../components/examples/feature-list.astro';
+
+const snippet = `<FeatureList
+  items={[
+    { title: 'Reliure', text: 'Cousue à la main.', href: '/services/#reliure' },
+    { title: 'Restauration', text: 'Dos, coiffes, mors.' },
+  ]}
+/>`;
+---
+
+<ComponentPage
+  slug="feature-list"
+  title="FeatureList"
+  summary="FeatureList présente des atouts ou des services : un titre et une phrase chacun, en grille."
+  use={[
+    "Résumer trois à six services ou atouts sur la page d'accueil.",
+    'Renvoyer chaque élément vers sa page par le titre.',
+  ]}
+  avoid={[
+    'Pour des offres chiffrées : utiliser PricingTable.',
+    'Pour des étapes ordonnées : utiliser Steps.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      "Seuls les titres liés reçoivent le focus, dans l'ordre du document.",
+      "Aucune touche n'est gérée par le composant.",
+    ],
+    screenReader: [
+      "La liste porte role=list : le nombre d'éléments est annoncé malgré list-style: none.",
+      'Chaque élément a un titre ; le niveau suit la hiérarchie choisie par headingLevel.',
+    ],
+    guaranteed: [
+      'Grille sans media query, une colonne à 320 px.',
+      "Un filet d'accent en haut de chaque élément : la distinction ne repose pas sur la couleur seule.",
+      'Liste vide ou niveau de titre invalide : le rendu échoue.',
+    ],
+    integrator: [
+      'Sous un h2, garder h3 (défaut) ; sous le h1 de la page, passer headingLevel à h2.',
+      'Écrire une phrase par élément, avec un fait (prix, délai, lieu).',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    { label: 'Tests : packages/astro/test/FeatureList.test.ts' },
+  ]}
+>
+  <FeatureListExamples />
+</ComponentPage>

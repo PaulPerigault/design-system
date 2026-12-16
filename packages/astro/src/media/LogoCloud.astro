@@ -1,0 +1,60 @@
+---
+import './logo-cloud.css';
+
+/**
+ * LogoCloud : références ou partenaires, un logo par élément d'une liste. Zéro JavaScript,
+ * aucun `style`, aucun texte en dur. `alt` est obligatoire et non vide (le nom de
+ * l'organisation) : un logo sans nom n'est pas une référence. `width` et `height` réservent la
+ * place (pas de décalage de mise en page). Un lien (`href`) est facultatif.
+ */
+interface Logo {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  href?: string;
+}
+
+interface Props {
+  /** Nom accessible de la liste (`aria-label`), par exemple « Ils nous font confiance ». */
+  label: string;
+  /** Logos, dans l'ordre. Au moins un ; chacun a un `alt` non vide. */
+  logos: Logo[];
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { label, logos, class: className } = Astro.props;
+if (label.trim() === '') throw new Error('LogoCloud : « label » est obligatoire.');
+if (logos.length === 0) throw new Error('LogoCloud : « logos » ne peut pas être vide.');
+const missing = logos.find((logo) => logo.alt.trim() === '');
+if (missing) throw new Error(`LogoCloud : « alt » est obligatoire (${missing.src}).`);
+---
+
+<ul role="list" aria-label={label} class:list={['pp-logos', className]}>
+  {logos.map((logo) => (
+    <li class="pp-logos__item">
+      {logo.href ? (
+        <a href={logo.href}>
+          <img
+            src={logo.src}
+            alt={logo.alt}
+            width={logo.width}
+            height={logo.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+      ) : (
+        <img
+          src={logo.src}
+          alt={logo.alt}
+          width={logo.width}
+          height={logo.height}
+          loading="lazy"
+          decoding="async"
+        />
+      )}
+    </li>
+  ))}
+</ul>
