@@ -209,8 +209,8 @@ jobs:
 
   demo:
     # Site de démonstration : le gabarit client est généré, rempli d'une entreprise fictive, puis
-    # compilé avec les paquets du dépôt (tarballs `npm pack`), gardes, `launch` et `doctor
-    # --strict`. Prouve qu'un site généré compile avec les composants non encore publiés.
+    # compilé avec les paquets du dépôt (tarballs `npm pack`), gardes, `launch`, `doctor
+    # --strict`, puis axe (WCAG 2.2 AA, clair et sombre, 375 px) sur chaque page. Prouve qu'un site généré compile avec les composants non encore publiés.
     needs: changes
     if: needs.changes.outputs.demo == 'true' && github.event.action != 'edited'
     runs-on: ubuntu-latest
@@ -220,7 +220,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - uses: ./.github/actions/playwright
       - run: node tools/demo/build-demo.mjs "$RUNNER_TEMP/demo-client"
+      - run: node tools/demo/axe-demo.mjs "$RUNNER_TEMP/demo-client"
 
   rust:
     # Crates Rust (ADR-0006, décision 4) : format, clippy pedantic en refus, tests, puis RustSec et
