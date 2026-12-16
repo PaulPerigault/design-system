@@ -31,3 +31,28 @@ export async function printProblems(page, label) {
   await page.emulateMedia({ media: 'screen' });
   return shown.map((s) => `${label} : ${s} visible à l'impression`);
 }
+
+const MAX_TABS = 60;
+const MIN_OUTLINE = 2;
+
+/** Chaque arrêt de Tab porte un contour visible d'au moins 2 px (WCAG 2.4.7 et 2.4.13). */
+export async function focusProblems(page, label) {
+  await page.evaluate(() => document.activeElement?.blur());
+  const lost = [];
+  for (let i = 0; i < MAX_TABS; i += 1) {
+    await page.keyboard.press('Tab');
+    const info = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      const css = getComputedStyle(el);
+      return {
+        name: `${el.tagName.toLowerCase()}${el.className ? `.${String(el.className).split(' ')[0]}` : ''}`,
+        style: css.outlineStyle,
+        width: Number.parseFloat(css.outlineWidth),
+      };
+    });
+    if (info === null) break;
+    if (info.style === 'none' || info.width < MIN_OUTLINE) lost.push(info.name);
+  }
+  return [...new Set(lost)].map((name) => `${label} : ${name} sans contour de focus visible`);
+}
