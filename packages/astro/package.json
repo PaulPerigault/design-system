@@ -81,6 +81,8 @@
     "./EmptyState.astro": "./src/content/EmptyState.astro",
     "./Skeleton.astro": "./src/feedback/Skeleton.astro",
     "./Stat.astro": "./src/content/Stat.astro",
+    "./CallToAction.astro": "./src/content/CallToAction.astro",
+    "./Steps.astro": "./src/content/Steps.astro",
     "./ContactCard.astro": "./src/content/ContactCard.astro",
     "./BookingButton.astro": "./src/navigation/BookingButton.astro",
     "./ThemeToggle.astro": "./src/navigation/ThemeToggle.astro",

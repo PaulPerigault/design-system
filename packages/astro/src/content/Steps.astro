@@ -1,0 +1,31 @@
+---
+import './steps.css';
+
+/**
+ * Steps : étapes d'un processus dans une liste ordonnée (`<ol>`), numérotées par le navigateur.
+ * Zéro JavaScript, aucun `style`, aucun texte en dur. Le numéro est un compteur CSS : il n'est
+ * pas du texte ajouté, l'ordre est porté par `<ol>` (WCAG 1.3.1). Chaque étape a un titre
+ * (niveau choisi par `headingLevel`) et un texte.
+ */
+interface Props {
+  /** Étapes, dans l'ordre : `{ title, text }`. Au moins une. */
+  items: { title: string; text: string }[];
+  /** Niveau des titres d'étape : `h3` (défaut) ou `h4`. */
+  headingLevel?: 'h3' | 'h4';
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { items, headingLevel = 'h3', class: className } = Astro.props;
+if (items.length === 0) throw new Error('Steps : « items » ne peut pas être vide.');
+const Heading = headingLevel;
+---
+
+<ol class:list={['pp-steps', className]}>
+  {items.map((item) => (
+    <li class="pp-steps__item">
+      <Heading class="pp-steps__title">{item.title}</Heading>
+      <p class="pp-steps__text">{item.text}</p>
+    </li>
+  ))}
+</ol>

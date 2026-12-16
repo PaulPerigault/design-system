@@ -1,0 +1,45 @@
+/* Styles de Steps : fichier global, classes `.pp-steps*`. Le numéro est un compteur CSS. */
+.pp-steps {
+  display: grid;
+  gap: var(--pp-space-s);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+  counter-reset: pp-step;
+}
+
+.pp-steps__item {
+  display: grid;
+  gap: var(--pp-space-3xs);
+  padding-inline-start: var(--pp-space-l);
+  position: relative;
+  counter-increment: pp-step;
+}
+
+.pp-steps__item::before {
+  content: counter(pp-step);
+  position: absolute;
+  inset-inline-start: 0;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--pp-size-target-min);
+  block-size: var(--pp-size-target-min);
+  border: var(--pp-size-rule) solid var(--pp-color-accent);
+  border-radius: 50%;
+  font-weight: var(--pp-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pp-steps__title,
+.pp-steps__text {
+  margin-block: 0;
+}
+
+.pp-steps__title {
+  font-size: var(--pp-font-size-0);
+  line-height: var(--pp-font-line-height-heading);
+}
+
+.pp-steps__text {
+  color: var(--pp-color-muted);
+}

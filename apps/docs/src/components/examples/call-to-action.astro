@@ -1,0 +1,12 @@
+---
+/** Exemple vivant de la page CallToAction : un bandeau avec une action. */
+import Button from '@paulperigault/astro/Button.astro';
+import CallToAction from '@paulperigault/astro/CallToAction.astro';
+---
+
+<CallToAction title="Un devis sous deux jours" headingLevel="h3">
+  <p>Décrivez votre projet, je réponds avec un prix fixe.</p>
+  <Button slot="action" href="/utiliser/">
+    Demander un devis
+  </Button>
+</CallToAction>

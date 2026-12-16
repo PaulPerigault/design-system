@@ -1,0 +1,19 @@
+---
+/** Exemple vivant de la page Steps : quatre étapes de collaboration. */
+import Steps from '@paulperigault/astro/Steps.astro';
+
+const items = [
+  {
+    title: 'Premier contact',
+    text: 'Vous décrivez votre projet par le formulaire ou par téléphone.',
+  },
+  { title: 'Devis', text: 'Un devis écrit arrive sous deux jours ouvrés, avec le délai.' },
+  {
+    title: 'Réalisation',
+    text: 'Le travail commence après votre accord ; des photos vous sont envoyées à mi-parcours.',
+  },
+  { title: 'Livraison', text: 'Remise en main propre ou envoi assuré, puis facture.' },
+];
+---
+
+<Steps items={items} />
