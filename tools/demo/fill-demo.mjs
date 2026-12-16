@@ -2,7 +2,8 @@
 // usage : node tools/demo/fill-demo.mjs <site>. Toute valeur est inventée : aucune donnée réelle.
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FAQ, PAGES, POST, PRICING } from './content.mjs';
+import { PAGES } from './content.mjs';
+import { FAQ, POST, PRICING, TESTIMONIALS } from './content-data.mjs';
 import { LEGAL, MAIL } from './legal.mjs';
 
 const ORIGIN = 'https://atelier-roche.example';
@@ -41,6 +42,7 @@ export function fill(root) {
   for (const [name, pairs] of Object.entries(LEGAL)) edit(root, `src/content/pages/${name}`, pairs);
   writeFileSync(join(root, 'src/faq.ts'), FAQ);
   writeFileSync(join(root, 'src/pricing.ts'), PRICING);
+  writeFileSync(join(root, 'src/testimonials.ts'), TESTIMONIALS);
   rmSync(join(root, 'src/content/blog/premier-article.md'));
   writeFileSync(join(root, 'src/content/blog/entretenir-un-livre-ancien.md'), POST);
   edit(root, 'worker/wrangler.toml', [
