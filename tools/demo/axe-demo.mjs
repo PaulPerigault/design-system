@@ -7,7 +7,12 @@ import { extname, join, resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { chromium } from '@playwright/test';
 import { CSP_COLLECTOR, siteHeaders } from './headers-demo.mjs';
-import { focusProblems, layoutProblems, printProblems } from './page-checks-demo.mjs';
+import {
+  focusProblems,
+  layoutProblems,
+  printProblems,
+  spacingProblems,
+} from './page-checks-demo.mjs';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const TYPES = {
@@ -62,6 +67,7 @@ async function auditPage(context, base, path, scheme) {
   found.push(...violations2.map((v) => `${scheme} ${path} : violation de CSP ${v}`));
   found.push(...(await printProblems(page, `${scheme} ${path}`)));
   found.push(...(await focusProblems(page, `${scheme} ${path}`)));
+  found.push(...(await spacingProblems(page, `${scheme} ${path}`)));
   await page.close();
   return found;
 }
