@@ -5,6 +5,9 @@ pub const EMAIL_MAX: usize = 254;
 pub const MESSAGE_MIN: usize = 10;
 pub const MESSAGE_MAX: usize = 5000;
 
+/// Caractères refusés dans une adresse : ils servent à écrire un nom + adresse (`Nom <a@b>, c@d`).
+const FORBIDDEN_IN_EMAIL: &str = "<>,;:\"()[]\\";
+
 #[derive(Debug, PartialEq)]
 pub struct Contact {
     pub name: String,
@@ -36,7 +39,10 @@ fn email_ok(email: &str) -> bool {
         return false;
     };
     let dotted = domain.contains('.') && !domain.starts_with('.') && !domain.ends_with('.');
-    !local.is_empty() && dotted && !email.contains(' ') && email.chars().count() <= EMAIL_MAX
+    let plain = !email
+        .chars()
+        .any(|c| c.is_whitespace() || FORBIDDEN_IN_EMAIL.contains(c));
+    !local.is_empty() && dotted && plain && email.chars().count() <= EMAIL_MAX
 }
 
 fn check(c: &Contact) -> Vec<(&'static str, &'static str)> {
@@ -122,6 +128,27 @@ mod tests {
         assert_eq!(
             fields("name=Ada&email=ada%40exemple.fr&message=court"),
             ["message"]
+        );
+    }
+
+    #[test]
+    fn rejects_characters_that_build_address_lists() {
+        for bad in [
+            "a%3Cb%40exemple.fr",
+            "a%40exemple.fr%2Cb%40exemple.fr",
+            "%22a%22%40exemple.fr",
+            "a%40exemple.fr%3B",
+        ] {
+            assert_eq!(
+                fields(&format!(
+                    "name=Ada&email={bad}&message=Bonjour+tout+le+monde"
+                )),
+                ["email"],
+                "{bad}"
+            );
+        }
+        assert!(
+            parse("name=Ada&email=ada.b%2Bnote%40exemple.fr&message=Bonjour+tout+le+monde").is_ok()
         );
     }
 
