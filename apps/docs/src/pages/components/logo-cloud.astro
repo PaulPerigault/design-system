@@ -1,0 +1,58 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import LogoCloudExamples from '../../components/examples/logo-cloud.astro';
+
+const snippet = `<LogoCloud
+  label="Ils nous font confiance"
+  logos={[
+    { src: '/logos/mediatheque.svg', alt: 'Médiathèque d’Angers', width: 120, height: 40 },
+  ]}
+/>`;
+---
+
+<ComponentPage
+  slug="logo-cloud"
+  title="LogoCloud"
+  summary="LogoCloud affiche les références ou partenaires d'une entreprise, un logo nommé par élément."
+  use={[
+    "Montrer les organisations qui font confiance à l'entreprise, sur l'accueil ou la page À propos.",
+    "Lier un logo vers le site de l'organisation quand elle l'accepte.",
+  ]}
+  avoid={[
+    "Sans l'accord des organisations citées : n'afficher que des références réelles.",
+    'Pour des témoignages écrits : utiliser Testimonial.',
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Seuls les logos liés reçoivent le focus.',
+      "Aucune touche n'est gérée par le composant.",
+    ],
+    screenReader: [
+      "La liste est nommée (aria-label) ; chaque logo est lu par son alt, le nom de l'organisation.",
+      "Un logo sans alt fait échouer le rendu : on n'affiche pas de référence muette.",
+    ],
+    guaranteed: [
+      'width et height réservent la place : pas de décalage de mise en page (CLS).',
+      'Chargement différé (loading lazy) et décodage asynchrone.',
+      "Cible d'au moins 24 px de haut pour un logo lié.",
+    ],
+    integrator: [
+      'Fournir des logos en SVG ou en WebP légers ; le composant ne les redimensionne pas.',
+      'Vérifier le contraste du logo sur le fond clair et sombre.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    {
+      label: 'WCAG 1.1.1 Contenu non textuel',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html',
+    },
+    { label: 'Tests : packages/astro/test/LogoCloud.test.ts' },
+  ]}
+>
+  <LogoCloudExamples />
+</ComponentPage>

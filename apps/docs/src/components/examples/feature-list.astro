@@ -1,0 +1,12 @@
+---
+/** Exemple vivant de la page FeatureList : trois services dont un lié. */
+import FeatureList from '@paulperigault/astro/FeatureList.astro';
+
+const items = [
+  { title: 'Reliure', text: 'Mémoires, albums et carnets, cousus à la main.', href: '/utiliser/' },
+  { title: 'Restauration', text: 'Dos, coiffes, mors et feuillets déchirés.' },
+  { title: 'Conservation', text: 'Boîtes sur mesure en carton sans acide.' },
+];
+---
+
+<FeatureList items={items} />

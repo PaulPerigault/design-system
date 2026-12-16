@@ -1,0 +1,21 @@
+/* Styles de LogoCloud : fichier global, classes `.pp-logos*`. */
+.pp-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pp-space-m) var(--pp-space-l);
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.pp-logos__item img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.pp-logos__item a {
+  display: inline-block;
+  min-block-size: var(--pp-size-target-min);
+}

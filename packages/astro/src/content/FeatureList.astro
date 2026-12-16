@@ -1,0 +1,42 @@
+---
+import './feature-list.css';
+
+/**
+ * FeatureList : liste d'atouts ou de services, un titre et une phrase chacun, en grille sans
+ * media query. Zéro JavaScript, aucun `style`, aucun texte en dur. Un élément peut mener à une
+ * page (`href`) : le titre devient le lien, avec une cible d'au moins 24 px. `role="list"`
+ * explicite (VoiceOver retire sinon la sémantique malgré `list-style: none`).
+ */
+interface Item {
+  title: string;
+  text: string;
+  href?: string;
+}
+
+interface Props {
+  /** Éléments, dans l'ordre. Au moins un. */
+  items: Item[];
+  /** Niveau des titres : `h3` (défaut, sous un h2) ou `h2` (sous le h1). */
+  headingLevel?: 'h2' | 'h3';
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { items, headingLevel = 'h3', class: className } = Astro.props;
+if (items.length === 0) throw new Error('FeatureList : « items » ne peut pas être vide.');
+if (headingLevel !== 'h2' && headingLevel !== 'h3') {
+  throw new Error('FeatureList : « headingLevel » doit valoir h2 ou h3.');
+}
+const Heading = headingLevel;
+---
+
+<ul role="list" class:list={['pp-features', className]}>
+  {items.map((item) => (
+    <li class="pp-features__item">
+      <Heading class="pp-features__title">
+        {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+      </Heading>
+      <p class="pp-features__text">{item.text}</p>
+    </li>
+  ))}
+</ul>

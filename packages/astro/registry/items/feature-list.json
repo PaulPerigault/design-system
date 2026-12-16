@@ -1,0 +1,32 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "feature-list",
+  "type": "registry:ui",
+  "title": "FeatureList",
+  "description": "Atouts ou services : un titre et une phrase chacun, en grille.",
+  "files": [
+    {
+      "path": "packages/astro/src/content/FeatureList.astro",
+      "type": "registry:ui"
+    },
+    {
+      "path": "packages/astro/src/content/feature-list.css",
+      "type": "registry:ui"
+    }
+  ],
+  "meta": {
+    "tokens": [
+      "--pp-color-accent",
+      "--pp-color-muted",
+      "--pp-font-line-height-heading",
+      "--pp-font-size-0",
+      "--pp-size-focus-offset",
+      "--pp-size-measure",
+      "--pp-size-rule",
+      "--pp-space-3xs",
+      "--pp-space-m",
+      "--pp-space-xs"
+    ],
+    "version": "0.0.0"
+  }
+}

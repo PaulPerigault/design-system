@@ -1,0 +1,23 @@
+---
+/** Exemple vivant de la page LogoCloud : deux références avec des logos d'essai en SVG. */
+import LogoCloud from '@paulperigault/astro/LogoCloud.astro';
+
+const shape = (body: string) =>
+  `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40">${body}</svg>`)}`;
+const logos = [
+  {
+    src: shape('<rect width="120" height="40"/>'),
+    alt: 'Médiathèque d’Angers (logo d’essai)',
+    width: 120,
+    height: 40,
+  },
+  {
+    src: shape('<circle cx="20" cy="20" r="20"/>'),
+    alt: 'Atelier B (logo d’essai)',
+    width: 120,
+    height: 40,
+  },
+];
+---
+
+<LogoCloud label="Ils nous font confiance" logos={logos} />
