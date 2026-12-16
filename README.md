@@ -18,7 +18,7 @@ avec une attestation de provenance. Les règles du dépôt sont écrites une foi
 | [`@paulperigault/milestones-3d`](packages/milestones-3d) | scène 3D de jalons en WebGL2 (Rust et WebAssembly), amélioration progressive d'une liste   |
 | [`@paulperigault/astro`](packages/astro)                 | composants `.astro` publiés en source                                                      |
 | [`@paulperigault/guards`](packages/guards)               | contrôles de conception et config ESLint                                                   |
-| [`@paulperigault/create`](packages/create)               | CLI `create`, `add`, `eject`, `diff`                                                       |
+| [`@paulperigault/create`](packages/create)               | CLI `create`, `add`, `eject`, `diff`, `doctor`                                             |
 | [`@paulperigault/mcp`](packages/mcp)                     | serveur MCP (stdio, lecture seule) du design system                                        |
 
 Documentation vivante : [design.paulperigault.dev](https://design.paulperigault.dev) (source dans

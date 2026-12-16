@@ -17,7 +17,7 @@ export const PACKAGES: [string, string, string][] = [
   ['@paulperigault/data', 'quantiles, agrégation et LTTB en WebAssembly', 'dataviz'],
   ['@paulperigault/astro', 'composants .astro, behaviors, variants()', 'css, tokens'],
   ['@paulperigault/guards', 'contrôles de taille, couleurs, couches, images', 'rien à l’exécution'],
-  ['@paulperigault/create', 'CLI create, add, eject, diff', 'rien à l’exécution'],
+  ['@paulperigault/create', 'CLI create, add, eject, diff, doctor', 'rien à l’exécution'],
   ['@paulperigault/mcp', 'serveur MCP stdio en lecture seule', 'tokens, guards'],
   ['apps/docs', 'documentation vivante du design system', 'tous les paquets'],
 ];
