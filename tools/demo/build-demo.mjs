@@ -10,12 +10,13 @@ const REPO = resolve(import.meta.dirname, '../..');
 const PACKAGES = ['tokens', 'dataviz', 'css', 'astro', 'guards', 'mcp'];
 const BUILT = ['tokens', 'dataviz', 'guards', 'mcp'];
 
-const run = (command, args, cwd = REPO) => {
+const run = (command, args, cwd = REPO, env = {}) => {
   console.log(`$ ${[command, ...args].join(' ')}`);
   return execFileSync(command, args, {
     cwd,
     stdio: ['ignore', 'pipe', 'inherit'],
     encoding: 'utf8',
+    env: { ...process.env, ...env },
   });
 };
 
@@ -59,7 +60,8 @@ function main(target) {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
   writeFileSync(manifestPath, `${JSON.stringify(pinToTarballs(manifest, tarballs), null, 2)}\n`);
   run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], out);
-  run('npx', ['astro', 'build'], out);
+  // Adresse publique fictive du client : sans elle, `doctor` signale `exemple.invalid` dans `dist/`.
+  run('npx', ['astro', 'build'], out, { SITE_URL: 'https://atelier-roche.example' });
   run('npm', ['run', 'guard'], out);
   run('npm', ['run', 'launch'], out);
   console.log(
