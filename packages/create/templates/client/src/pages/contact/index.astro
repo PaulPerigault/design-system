@@ -6,6 +6,7 @@ import Input from '@paulperigault/astro/Input.astro';
 import Stack from '@paulperigault/astro/Stack.astro';
 import Textarea from '@paulperigault/astro/Textarea.astro';
 import Base from '../../layouts/Base.astro';
+import { slotsOf } from '../../lib/hours.ts';
 import { site } from '../../site.ts';
 ---
 
@@ -42,6 +43,7 @@ import { site } from '../../site.ts';
     headingLevel="h2"
     email={site.email}
     phone={site.telephone}
+    hours={slotsOf(site.openingHours)}
     address={
       site.address
         ? [site.address.streetAddress, `${site.address.postalCode} ${site.address.addressLocality}`]
