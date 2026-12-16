@@ -56,3 +56,45 @@ export async function focusProblems(page, label) {
   }
   return [...new Set(lost)].map((name) => `${label} : ${name} sans contour de focus visible`);
 }
+
+// Valeurs imposées par WCAG 2.2, critère 1.4.12 (espacement du texte).
+const SPACING_CSS = `
+  * { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+  p { margin-block-end: 2em !important; }
+`;
+
+/** Exécuté dans la page : éléments de texte qui débordent ou dont le texte est masqué. */
+function clippedText() {
+  const hasText = (el) =>
+    [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+  const isBox = (el) =>
+    !(el instanceof SVGElement) &&
+    !['inline', 'none'].includes(getComputedStyle(el).display) &&
+    getComputedStyle(el).clipPath === 'none';
+  const clipping = (el) => {
+    const { overflowX, overflowY } = getComputedStyle(el);
+    return ['hidden', 'clip'].some((v) => v === overflowX || v === overflowY);
+  };
+  return [...document.body.querySelectorAll('*')]
+    .filter((el) => hasText(el) && isBox(el))
+    .filter(
+      (el) =>
+        el.scrollWidth > el.clientWidth + 1 ||
+        (clipping(el) && el.scrollHeight > el.clientHeight + 1),
+    )
+    .map((el) => `${el.tagName.toLowerCase()} « ${(el.textContent ?? '').trim().slice(0, 40)} »`);
+}
+
+/** Texte non masqué ni débordant avec l'espacement de WCAG 1.4.12. À lancer en dernier. */
+export async function spacingProblems(page, label) {
+  // `addStyleTag` serait bloqué par la CSP de la page ; une feuille construite ne l'est pas.
+  await page.evaluate((css) => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  }, SPACING_CSS);
+  const found = await page.evaluate(clippedText);
+  return found.map(
+    (item) => `${label} : texte coupé ou débordant avec l'espacement 1.4.12 : ${item}`,
+  );
+}
