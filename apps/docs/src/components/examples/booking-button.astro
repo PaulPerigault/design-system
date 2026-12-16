@@ -1,0 +1,14 @@
+---
+/** Exemples vivants de la page BookingButton : action principale et secondaire. */
+import BookingButton from '@paulperigault/astro/BookingButton.astro';
+import Cluster from '@paulperigault/astro/Cluster.astro';
+---
+
+<Cluster space="s">
+  <BookingButton href="https://agenda.exemple.fr/atelier" note="agenda externe">
+    Prendre rendez-vous
+  </BookingButton>
+  <BookingButton href="https://agenda.exemple.fr/atelier" note="agenda externe" tone="secondary">
+    Voir les créneaux
+  </BookingButton>
+</Cluster>

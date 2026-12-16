@@ -1,0 +1,11 @@
+/* Styles de BookingButton : s'ajoutent à ceux de Button (`.pp-button*`). */
+.pp-booking {
+  flex-wrap: wrap;
+  gap: var(--pp-space-3xs) var(--pp-space-xs);
+}
+
+.pp-booking__note {
+  font-size: var(--pp-font-size-0);
+  font-weight: var(--pp-font-weight-regular);
+  opacity: 1;
+}

@@ -474,6 +474,31 @@
       }
     },
     {
+      "name": "booking-button",
+      "type": "registry:ui",
+      "title": "BookingButton",
+      "description": "Lien vers un agenda externe, stylé en bouton, avec la sortie du site écrite en clair.",
+      "files": [
+        {
+          "path": "packages/astro/src/navigation/BookingButton.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/navigation/booking-button.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": [
+          "--pp-font-size-0",
+          "--pp-font-weight-regular",
+          "--pp-space-3xs",
+          "--pp-space-xs"
+        ],
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "breadcrumb",
       "type": "registry:ui",
       "title": "Breadcrumb",
@@ -738,6 +763,34 @@
           "--pp-space-3xs",
           "--pp-space-xs",
           "--pp-z-overlay"
+        ],
+        "version": "0.0.0"
+      }
+    },
+    {
+      "name": "contact-card",
+      "type": "registry:ui",
+      "title": "ContactCard",
+      "description": "Coordonnées d'une entreprise : adresse, téléphone, courriel et horaires.",
+      "files": [
+        {
+          "path": "packages/astro/src/content/ContactCard.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/content/contact-card.css",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": [
+          "--pp-color-fg",
+          "--pp-color-muted",
+          "--pp-font-line-height-heading",
+          "--pp-font-size-1",
+          "--pp-size-measure",
+          "--pp-space-3xs",
+          "--pp-space-xs"
         ],
         "version": "0.0.0"
       }

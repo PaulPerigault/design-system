@@ -81,6 +81,8 @@
     "./EmptyState.astro": "./src/content/EmptyState.astro",
     "./Skeleton.astro": "./src/feedback/Skeleton.astro",
     "./Stat.astro": "./src/content/Stat.astro",
+    "./ContactCard.astro": "./src/content/ContactCard.astro",
+    "./BookingButton.astro": "./src/navigation/BookingButton.astro",
     "./SkipLink.astro": "./src/navigation/SkipLink.astro",
     "./Testimonial.astro": "./src/content/Testimonial.astro",
     "./Hero.astro": "./src/content/Hero.astro",

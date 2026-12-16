@@ -1,0 +1,50 @@
+/* Styles de ContactCard : fichier global, classes `.pp-contact-card*`. */
+.pp-contact-card {
+  display: grid;
+  gap: var(--pp-space-xs);
+  max-inline-size: var(--pp-size-measure);
+  color: var(--pp-color-fg);
+}
+
+.pp-contact-card__name {
+  margin-block: 0;
+  font-size: var(--pp-font-size-1);
+  line-height: var(--pp-font-line-height-heading);
+}
+
+.pp-contact-card__address {
+  display: grid;
+  gap: var(--pp-space-xs);
+  font-style: normal;
+}
+
+.pp-contact-card__lines {
+  display: grid;
+  margin-block: 0;
+}
+
+.pp-contact-card__details,
+.pp-contact-card__hours {
+  display: grid;
+  gap: var(--pp-space-3xs);
+  margin-block: 0;
+}
+
+.pp-contact-card__details > div,
+.pp-contact-card__hours > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pp-space-3xs) var(--pp-space-xs);
+}
+
+.pp-contact-card dt {
+  color: var(--pp-color-muted);
+}
+
+.pp-contact-card dd {
+  margin-inline: 0;
+}
+
+.pp-contact-card a {
+  color: inherit;
+}

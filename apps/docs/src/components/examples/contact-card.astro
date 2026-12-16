@@ -1,0 +1,28 @@
+---
+/** Exemples vivants de la page ContactCard : carte complète et carte réduite. */
+import ContactCard from '@paulperigault/astro/ContactCard.astro';
+import Stack from '@paulperigault/astro/Stack.astro';
+
+const labels = { phone: 'Téléphone', email: 'Courriel', hours: 'Horaires' };
+---
+
+<Stack space="l">
+  <ContactCard
+    name="Atelier Roche"
+    headingLevel="h3"
+    address={['12 rue des Tanneurs', '49100 Angers']}
+    phone="+33 2 00 00 00 00"
+    email="contact@atelier-roche.example"
+    hours={[
+      { days: 'Mardi au vendredi', time: '9 h à 18 h' },
+      { days: 'Samedi', time: '10 h à 16 h' },
+    ]}
+    labels={labels}
+  />
+  <ContactCard
+    name="Contact seul"
+    headingLevel="h3"
+    email="contact@atelier-roche.example"
+    labels={labels}
+  />
+</Stack>

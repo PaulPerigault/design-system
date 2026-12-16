@@ -1,0 +1,60 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import ContactCardExamples from '../../components/examples/contact-card.astro';
+
+const snippet = `<ContactCard
+  name="Atelier Roche"
+  address={['12 rue des Tanneurs', '49100 Angers']}
+  phone="+33 2 00 00 00 00"
+  email="contact@atelier-roche.example"
+  hours={[{ days: 'Mardi au vendredi', time: '9 h à 18 h' }]}
+  labels={{ phone: 'Téléphone', email: 'Courriel', hours: 'Horaires' }}
+/>`;
+---
+
+<ComponentPage
+  slug="contact-card"
+  title="ContactCard"
+  summary="ContactCard présente les coordonnées d'une entreprise : adresse, téléphone, courriel et horaires."
+  use={[
+    'Donner les coordonnées sur la page de contact ou dans un pied de page.',
+    "Faire de l'adresse postale, du téléphone et du courriel des liens utilisables sur mobile.",
+  ]}
+  avoid={[
+    'Pour un formulaire : utiliser Field, Input et Textarea.',
+    "Pour le contenu d'un pied de page entier : utiliser SiteFooter.",
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      "Les liens tel: et mailto: reçoivent le focus dans l'ordre du document.",
+      "Aucune touche n'est gérée par le composant.",
+    ],
+    screenReader: [
+      'Les coordonnées sont dans un élément address, balisage prévu pour les coordonnées de contact.',
+      'Les horaires forment une liste de description nommée par le libellé fourni.',
+    ],
+    guaranteed: [
+      'Le numéro de téléphone est écrit comme donné ; le lien tel: ne garde que les chiffres et le +.',
+      'Un champ absent ne laisse aucun libellé ni trou ; un libellé manquant fait échouer le rendu.',
+      'Aucun texte en dur : tout vient des props.',
+    ],
+    integrator: [
+      'Fournir les libellés dans la langue du site.',
+      'Garder les mêmes coordonnées que dans les données structurées du site (JSON-LD) et les mentions légales.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WCAG 1.3.1 Information et relations',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html',
+    },
+    {
+      label: 'HTML Standard, élément address',
+      href: 'https://html.spec.whatwg.org/multipage/sections.html#the-address-element',
+    },
+    { label: 'Tests : packages/astro/test/ContactCard.test.ts' },
+  ]}
+>
+  <ContactCardExamples />
+</ComponentPage>

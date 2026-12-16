@@ -1,0 +1,81 @@
+---
+import './contact-card.css';
+
+/**
+ * ContactCard : coordonnées d'une entreprise dans un `<address>` : adresse postale, téléphone
+ * et courriel en liens, horaires en liste de description. Zéro JavaScript, aucun `style`, aucun
+ * texte en dur : libellés et valeurs viennent des props. Les champs absents ne laissent aucun
+ * trou. Le lien `tel:` ne garde que les chiffres et le `+`.
+ */
+interface Props {
+  /** Nom de l'entreprise, titre de la carte. */
+  name: string;
+  /** Niveau du titre : `h2` (défaut) ou `h3`. */
+  headingLevel?: 'h2' | 'h3';
+  /** Lignes de l'adresse postale, dans l'ordre d'écriture. */
+  address?: string[];
+  /** Numéro de téléphone tel qu'on veut l'afficher. */
+  phone?: string;
+  /** Adresse de courriel. */
+  email?: string;
+  /** Horaires : un jour ou une plage de jours et l'amplitude, par exemple « Mardi au vendredi ». */
+  hours?: { days: string; time: string }[];
+  /** Libellés des rubriques : requis pour chaque rubrique présente. */
+  labels: { phone?: string; email?: string; hours?: string };
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { name, headingLevel = 'h2', address = [], phone, email, hours = [], labels } = Astro.props;
+const { class: className } = Astro.props;
+const Heading = headingLevel;
+const dial = (value: string): string => value.replace(/[^\d+]/g, '');
+const missing = (['phone', 'email', 'hours'] as const).filter((key) => {
+  const present = key === 'hours' ? hours.length > 0 : Astro.props[key] !== undefined;
+  return present && !labels[key];
+});
+if (name.trim() === '') throw new Error('ContactCard : « name » est obligatoire.');
+if (missing.length > 0)
+  throw new Error(`ContactCard : libellé manquant pour ${missing.join(', ')}.`);
+---
+
+<section class:list={['pp-contact-card', className]}>
+  <Heading class="pp-contact-card__name">{name}</Heading>
+  <address class="pp-contact-card__address">
+    {address.length > 0 && (
+      <p class="pp-contact-card__lines">
+        {address.map((line) => (
+          <span>{line}</span>
+        ))}
+      </p>
+    )}
+    <dl class="pp-contact-card__details">
+      {phone && (
+        <div>
+          <dt>{labels.phone}</dt>
+          <dd>
+            <a href={`tel:${dial(phone)}`}>{phone}</a>
+          </dd>
+        </div>
+      )}
+      {email && (
+        <div>
+          <dt>{labels.email}</dt>
+          <dd>
+            <a href={`mailto:${email}`}>{email}</a>
+          </dd>
+        </div>
+      )}
+    </dl>
+  </address>
+  {hours.length > 0 && (
+    <dl class="pp-contact-card__hours" aria-label={labels.hours}>
+      {hours.map((slot) => (
+        <div>
+          <dt>{slot.days}</dt>
+          <dd>{slot.time}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+</section>
