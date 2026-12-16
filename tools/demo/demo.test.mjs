@@ -82,3 +82,24 @@ describe('démonstration : contenu en ligne refusé par une CSP stricte', () => 
     expect(inlineFindings('<script type="application/ld+json">{}</script>')).toEqual([]);
   });
 });
+
+describe('démonstration : cohérence des pages', () => {
+  const good =
+    '<html lang="fr"><head><title>A</title><meta name="description" content="d"><link rel="canonical" href="https://a.fr/"></head><body><h1>x</h1><a href="/b/">b</a><a href="/f.css">c</a></body></html>';
+
+  it('accepte une page complète et ignore les fichiers statiques et ancres', async () => {
+    const { pageProblems, internalLinks } = await import('./smoke-demo.mjs');
+    expect(pageProblems(good, '/')).toEqual([]);
+    expect(internalLinks(good)).toEqual(['/b/']);
+  });
+
+  it('signale langue, titre, description, h1, canonique et JSON-LD défaillants', async () => {
+    const { pageProblems } = await import('./smoke-demo.mjs');
+    const bad =
+      '<html><head><title></title></head><body><h1>a</h1><h1>b</h1><script type="application/ld+json">{x</script></body></html>';
+    expect(pageProblems(bad, '/')).toHaveLength(6);
+    expect(pageProblems(bad.replace('<h1>a</h1><h1>b</h1>', ''), '/404.html')).not.toContain(
+      'il faut exactement un h1',
+    );
+  });
+});

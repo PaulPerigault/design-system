@@ -70,6 +70,7 @@ function main(target) {
       '--strict',
     ]),
   );
+  console.log(run('node', ['tools/demo/smoke-demo.mjs', out]));
   console.log(run('node', ['tools/demo/csp-demo.mjs', out]));
   console.log(run('node', ['tools/demo/weight-demo.mjs', out]));
   console.log(`site de démonstration prêt : ${out}`);
