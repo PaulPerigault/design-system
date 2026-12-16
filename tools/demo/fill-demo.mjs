@@ -2,7 +2,7 @@
 // usage : node tools/demo/fill-demo.mjs <site>. Toute valeur est inventée : aucune donnée réelle.
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FAQ, PAGES, POST } from './content.mjs';
+import { FAQ, PAGES, POST, PRICING } from './content.mjs';
 import { LEGAL, MAIL } from './legal.mjs';
 
 const ORIGIN = 'https://atelier-roche.example';
@@ -26,6 +26,11 @@ export function fill(root) {
       'Reliure et restauration de livres, à Angers.',
     ],
     ['À COMPLÉTER : adresse de contact', MAIL],
+    ['À COMPLÉTER : invitation à écrire', 'Un devis sous deux jours'],
+    [
+      'À COMPLÉTER : ce que le visiteur obtient en écrivant, et sous quel délai.',
+      'Décrivez votre livre, je réponds avec un prix fixe.',
+    ],
     ["  // telephone: '+33 1 23 45 67 89',", "  telephone: '+33 2 00 00 00 00',"],
     ["  // openingHours: ['Mo-Fr 09:00-18:00'],", "  openingHours: ['Tu-Fr 09:00-18:00'],"],
     ["    // { label: 'Blog', href: '/blog/' },", "    { label: 'Blog', href: '/blog/' },"],
@@ -35,6 +40,7 @@ export function fill(root) {
     writeFileSync(join(root, 'src/content/pages', name), text);
   for (const [name, pairs] of Object.entries(LEGAL)) edit(root, `src/content/pages/${name}`, pairs);
   writeFileSync(join(root, 'src/faq.ts'), FAQ);
+  writeFileSync(join(root, 'src/pricing.ts'), PRICING);
   rmSync(join(root, 'src/content/blog/premier-article.md'));
   writeFileSync(join(root, 'src/content/blog/entretenir-un-livre-ancien.md'), POST);
   edit(root, 'worker/wrangler.toml', [

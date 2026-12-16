@@ -1,5 +1,6 @@
 ---
 import Button from '@paulperigault/astro/Button.astro';
+import ContactCard from '@paulperigault/astro/ContactCard.astro';
 import Field from '@paulperigault/astro/Field.astro';
 import Input from '@paulperigault/astro/Input.astro';
 import Stack from '@paulperigault/astro/Stack.astro';
@@ -36,6 +37,18 @@ import { site } from '../../site.ts';
       <Button type="submit">Envoyer</Button>
     </Stack>
   </form>
+  <ContactCard
+    name={site.name}
+    headingLevel="h2"
+    email={site.email}
+    phone={site.telephone}
+    address={
+      site.address
+        ? [site.address.streetAddress, `${site.address.postalCode} ${site.address.addressLocality}`]
+        : []
+    }
+    labels={{ phone: 'Téléphone', email: 'Courriel', hours: 'Horaires' }}
+  />
   <p>
     Ce formulaire n'enregistre que ces trois champs : voir la
     <a href="/confidentialite/">politique de confidentialité</a>.

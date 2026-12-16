@@ -8,7 +8,8 @@ system @paulperigault.
 - Textes : `src/content/pages/*.md`. Un fichier = une page (`services.md` donne `/services/`) ;
   `accueil.md` est la page d'accueil. Chaque page porte un `title` (70 signes au plus) et une
   `description` (160 au plus), repris par le SEO.
-- Nom, courriel, navigation : `src/site.ts`.
+- Nom, courriel, navigation, invitation à écrire (`cta`) : `src/site.ts`.
+- Offres de la page Tarifs : `src/pricing.ts` ; questions fréquentes : `src/faq.ts`.
 - Formulaire : `src/pages/contact/`, reçu par le Worker Rust de `worker/` (README du dossier).
 - Pages légales : `mentions-legales.md` et `confidentialite.md` : modèles à compléter, à faire relire.
 - Infrastructure Cloudflare : `infra/` (OpenTofu, README du dossier).

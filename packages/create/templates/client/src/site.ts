@@ -1,6 +1,23 @@
 // Identité du site : une seule source pour l'en-tête, le pied, le SEO et la page contact.
 // Remplacer chaque valeur marquée à compléter avant la mise en ligne (`npm run launch` le vérifie).
-export const site = {
+import type { BusinessIdentity } from './lib/jsonld.ts';
+
+interface Link {
+  label: string;
+  href: string;
+}
+
+export interface Site extends BusinessIdentity {
+  locale: string;
+  lang: string;
+  contactEndpoint: string;
+  nav: readonly Link[];
+  legal: readonly Link[];
+  /** Bandeau d'invitation en bas des pages principales. */
+  cta: { title: string; text: string; label: string };
+}
+
+export const site: Site = {
   name: 'À COMPLÉTER : nom du site',
   locale: 'fr_FR',
   lang: 'fr',
@@ -19,6 +36,11 @@ export const site = {
   // sameAs: ['https://www.linkedin.com/company/exemple'],
   // Chemin du Worker de contact (`worker/`), servi par la route du domaine (infra/main.tf).
   contactEndpoint: '/api/contact',
+  cta: {
+    title: 'À COMPLÉTER : invitation à écrire',
+    text: 'À COMPLÉTER : ce que le visiteur obtient en écrivant, et sous quel délai.',
+    label: 'Nous écrire',
+  },
   nav: [
     { label: 'Accueil', href: '/' },
     { label: 'Services', href: '/services/' },
@@ -34,4 +56,4 @@ export const site = {
     { label: 'Mentions légales', href: '/mentions-legales/' },
     { label: 'Confidentialité', href: '/confidentialite/' },
   ],
-} as const;
+};

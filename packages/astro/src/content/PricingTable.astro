@@ -24,12 +24,21 @@ interface Props {
   plans: Plan[];
   /** Libellé de l'étiquette de l'offre recommandée. Défaut : « Recommandé ». */
   highlightLabel?: string;
+  /** Niveau des titres d'offre : `h3` (défaut, sous un h2) ou `h2` (sous le h1 de la page). */
+  headingLevel?: 'h2' | 'h3';
   /** Réservé au placement du composant dans son parent. */
   class?: string;
 }
 
 const DEFAULT_LABEL = 'Recommandé';
-const { caption, plans, highlightLabel = DEFAULT_LABEL, class: className } = Astro.props;
+const {
+  caption,
+  plans,
+  highlightLabel = DEFAULT_LABEL,
+  headingLevel = 'h3',
+  class: className,
+} = Astro.props;
+const Heading = headingLevel;
 if (caption.trim() === '') throw new Error('PricingTable : « caption » est obligatoire.');
 if (plans.length === 0) throw new Error('PricingTable : « plans » ne peut pas être vide.');
 ---
@@ -39,7 +48,7 @@ if (plans.length === 0) throw new Error('PricingTable : « plans » ne peut pas 
     {plans.map((plan) => (
       <li class="pp-pricing__plan" data-highlighted={plan.highlighted ? 'true' : undefined}>
         {plan.highlighted && <p class="pp-pricing__badge">{highlightLabel}</p>}
-        <h3 class="pp-pricing__name">{plan.name}</h3>
+        <Heading class="pp-pricing__name">{plan.name}</Heading>
         <p class="pp-pricing__price">
           <span class="pp-pricing__amount">{plan.price}</span>
           {plan.period && <span class="pp-pricing__period">{plan.period}</span>}
