@@ -88,14 +88,21 @@ Codes : `0` écrit (ou plan affiché avec `--dry-run`), `1` dossier non vide ou 
 
 Ajoute au site de base un site de livraison complet, sans déploiement :
 
-- contenu en Markdown (`src/content/pages/*.md`, collection Astro validée : titre et description) ;
-- formulaire de contact natif (sans JavaScript), reçu par un Worker Cloudflare en Rust (`worker/`,
-  validation pure testée par `cargo test`, envoi par Resend, secret hors du dépôt) ;
-- pages légales (mentions légales, confidentialité) en modèles à compléter ;
-- SEO : titre, description, adresse canonique, Open Graph, données structurées, `sitemap.xml`,
-  `robots.txt` ;
+- pages en Markdown (`src/content/pages/*.md`, collection Astro validée) : accueil, services,
+  tarifs (offres dans `src/pricing.ts`), à propos, mentions légales, confidentialité ; FAQ
+  (`src/faq.ts`) ; témoignages (`src/testimonials.ts`) ; page 404 ;
+- blog en Markdown (`src/content/blog`, liste paginée, flux `/rss.xml`) et inscription à la
+  lettre d'information ;
+- formulaire de contact natif (sans JavaScript), reçu par un Worker Cloudflare en Rust (`worker/` :
+  validation, piège, limitation de débit, Turnstile facultatif, interface `Mailer`, tests
+  `cargo test`, secret hors du dépôt) ;
+- pages légales en modèles à compléter ;
+- SEO : titre, description, adresse canonique, Open Graph, données structurées (LocalBusiness,
+  fil d'Ariane, FAQ), `sitemap.xml`, `robots.txt` ;
+- `public/_headers` : CSP stricte, `nosniff`, `Referrer-Policy`, `Permissions-Policy` ;
 - infrastructure OpenTofu pour Cloudflare (`infra/` : Pages, domaine, DNS, route du Worker) ;
-- `npm run launch` échoue tant qu'un champ « À COMPLÉTER » reste dans le site.
+- `npm run launch` échoue tant qu'un champ « À COMPLÉTER » reste dans le site ; `LIVRAISON.md`
+  donne la liste de contrôle ; `create doctor` vérifie le résultat.
 
 Rien n'est appliqué ni déployé : `tofu apply` et `wrangler deploy` restent des gestes humains.
 
