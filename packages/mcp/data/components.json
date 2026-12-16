@@ -3561,7 +3561,7 @@
     "snippet": "<NewsletterForm\n  action=\"/api/newsletter\"\n  label=\"Votre courriel\"\n  submitLabel=\"S'inscrire\"\n  requiredLabel=\"obligatoire\"\n  trapLabel=\"Ne pas remplir\"\n  hint=\"Un message par mois, désinscription à tout moment.\"\n/>",
     "summary": "NewsletterForm inscrit un visiteur à une lettre d'information par courriel, sans JavaScript.",
     "title": "NewsletterForm",
-    "tokens": ["--pp-size-measure", "--pp-space-s"],
+    "tokens": ["--pp-size-control-height", "--pp-size-measure", "--pp-space-s"],
     "use": [
       "Proposer une inscription à une lettre d'information en pied de page ou en fin d'article.",
       "Envoyer vers un Worker ou un service qui reçoit un POST."

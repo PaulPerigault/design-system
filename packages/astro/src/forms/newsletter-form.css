@@ -10,3 +10,7 @@
   position: absolute;
   inset-inline-start: -100vw;
 }
+
+.pp-newsletter__trap input {
+  min-block-size: var(--pp-size-control-height);
+}

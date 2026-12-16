@@ -1920,7 +1920,7 @@
         }
       ],
       "meta": {
-        "tokens": ["--pp-size-measure", "--pp-space-s"],
+        "tokens": ["--pp-size-control-height", "--pp-size-measure", "--pp-space-s"],
         "version": "0.0.0"
       }
     },
