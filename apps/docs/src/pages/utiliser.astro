@@ -5,6 +5,10 @@ import DocsLayout from '../layouts/DocsLayout.astro';
 const ADD = `npx @paulperigault/create add stack
 npx @paulperigault/create eject stack
 npx @paulperigault/create diff stack`;
+const CLIENT = `npx @paulperigault/create mon-client --client --accent-hue 250
+cd mon-client && git init && npm install
+npm run launch
+npx @paulperigault/create doctor . --strict`;
 const TOKENS = `@import '@paulperigault/tokens/tokens.css';`;
 const COMPONENT = `import Stack from '@paulperigault/astro/Stack.astro';`;
 const GUARDS = `npx pp-guards all`;
@@ -17,6 +21,8 @@ const MCP = `{
   }
 }`;
 const SELF_TEST = `npx -y @paulperigault/mcp --self-test`;
+const GUIDE =
+  'https://github.com/PaulPerigault/design-system/blob/main/docs/process/livrer-un-site-client.md';
 ---
 
 <DocsLayout
@@ -38,6 +44,17 @@ const SELF_TEST = `npx -y @paulperigault/mcp --self-test`;
     <p>
       Chaque commande accepte <code>--dry-run</code> pour lister les écritures sans les faire.
     </p>
+
+    <h2>Créer un site de prestataire</h2>
+    <p>
+      L'option <code>--client</code> génère un site de livraison : pages en Markdown (accueil,
+      services, tarifs, à propos, FAQ), blog et flux RSS, formulaire de contact reçu par un Worker
+      Rust, pages légales à compléter, données structurées, plan du site et module OpenTofu.{' '}
+      <code>launch</code> échoue tant qu'un champ « À COMPLÉTER » reste ; <code>doctor</code>{' '}
+      vérifie la structure, l'absence de <code>style</code> en ligne et les pages de référencement.
+      Le guide pas à pas est <a href={GUIDE}>Livrer un site client en un jour</a>.
+    </p>
+    <pre tabindex="0"><code>{CLIENT}</code></pre>
 
     <h2>Importer les jetons</h2>
     <p>
