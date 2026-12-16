@@ -16,3 +16,14 @@ h3 {
 #contenu > * + * {
   margin-block-start: var(--pp-space-l);
 }
+
+/* Liens hors `Prose` (signature de l'en-tête, titres d'articles) : la couleur du texte, soulignés,
+   au lieu du bleu par défaut du navigateur. */
+.pp-site-header a,
+#contenu :where(h2, h3) > a {
+  color: inherit;
+}
+
+#contenu {
+  padding-block-start: var(--pp-space-s);
+}
