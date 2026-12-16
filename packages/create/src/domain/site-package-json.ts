@@ -19,7 +19,9 @@ const SCRIPTS = {
   verify: 'npm run guard && astro build',
   prepare: 'husky',
 };
-const CLIENT_SCRIPTS = { launch: 'node scripts/check-placeholders.mjs' };
+const CLIENT_SCRIPTS = {
+  launch: 'node scripts/check-placeholders.mjs && node scripts/check-hours.mjs',
+};
 const NODE_RANGE = '>=24';
 // GHSA-4x64-245j-54h4 et deux autres : css-what <= 8.0.0, tiré par astro > svgo.
 const OVERRIDES = { 'css-what': '^8.1.0' };

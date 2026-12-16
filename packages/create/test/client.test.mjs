@@ -52,7 +52,9 @@ describe('create --client', () => {
   it('package.json : @paulperigault/astro et le script launch, versions exactes', () => {
     const manifest = JSON.parse(at(generate(true).files, 'package.json'));
     expect(Object.keys(manifest.dependencies)).toContain('@paulperigault/astro');
-    expect(manifest.scripts.launch).toBe('node scripts/check-placeholders.mjs');
+    expect(manifest.scripts.launch).toBe(
+      'node scripts/check-placeholders.mjs && node scripts/check-hours.mjs',
+    );
     expect(manifest.dependencies['@paulperigault/astro']).toMatch(/^\d+\.\d+\.\d+$/);
     const base = JSON.parse(at(generate(false).files, 'package.json'));
     expect(base.scripts.launch).toBeUndefined();
