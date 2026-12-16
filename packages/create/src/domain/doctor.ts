@@ -1,4 +1,5 @@
 // Contrôles d'un site généré, purs : l'état du dossier est lu ailleurs (`commands/doctor.ts`).
+import { builtFindings } from './doctor-dist.ts';
 export type Level = 'ok' | 'avert' | 'erreur';
 
 export interface Finding {
@@ -49,6 +50,9 @@ function structure({ files, manifest }: SiteSnapshot): Finding[] {
     out.push(found('avert', 'package-lock.json absent : npm ci échouera en CI'));
   }
   if (!files.has('src/pages/404.astro')) out.push(found('avert', 'page 404 absente'));
+  if (files.has('worker/wrangler.toml') && !files.has('public/_headers')) {
+    out.push(found('avert', 'public/_headers absent : aucune CSP ni en-tête de sécurité'));
+  }
   for (const page of SEO_PAGES.filter((path) => !files.has(path))) {
     out.push(found('avert', `page de référencement absente : ${page}`));
   }
@@ -94,21 +98,13 @@ function content({ texts }: SiteSnapshot): Finding[] {
   return out;
 }
 
-function built({ built: files = {} }: SiteSnapshot): Finding[] {
-  return Object.entries(files)
-    .filter(([, text]) => text.includes(FICTIONAL_HOST))
-    .map(([name]) =>
-      found('avert', `dist/${name} contient ${FICTIONAL_HOST} : construire avec SITE_URL`),
-    );
-}
-
 /** Tous les constats, dans l'ordre : structure, dépendances, contenu. `ok` seul si rien à dire. */
 export function diagnose(snapshot: SiteSnapshot): Finding[] {
   const findings = [
     ...structure(snapshot),
     ...dependencies(snapshot),
     ...content(snapshot),
-    ...built(snapshot),
+    ...builtFindings(snapshot),
   ];
   return findings.length === 0 ? [found('ok', 'aucun problème détecté')] : findings;
 }
