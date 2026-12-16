@@ -16,7 +16,8 @@ const SKIPPED = new Set([
 ]);
 const TEXT_ROOTS = ['src', 'infra', 'worker'];
 const TEXT_FILES = ['astro.config.mjs'];
-const TEXT_EXTENSIONS = /\.(astro|ts|mjs|md|tf|toml|rs|json|css)$/;
+const TEXT_EXTENSIONS = /\.(astro|ts|mjs|md|mdx|tf|toml|rs|json|css)$/;
+const BUILT_FILES = ['index.html', 'sitemap.xml', 'rss.xml'];
 const LABELS = { ok: 'ok    ', avert: 'avert ', erreur: 'erreur' } as const;
 
 export interface DoctorArgs {
@@ -54,7 +55,13 @@ function snapshot(io: CreateIo, root: string): SiteSnapshot {
     wanted.map((path) => [path, io.readText(posix.join(root, path))]),
   );
   const manifest = readManifest(io, posix.join(root, 'package.json'));
-  return { files: new Set(files), texts, manifest };
+  const built = Object.fromEntries(
+    BUILT_FILES.filter((name) => io.exists(posix.join(root, 'dist', name))).map((name) => [
+      name,
+      io.readText(posix.join(root, 'dist', name)),
+    ]),
+  );
+  return { files: new Set(files), texts, built, manifest };
 }
 
 /** `doctor [dossier]` : constats sur `io.out`, code 1 s'il y a une erreur (ou, avec `--strict`, un avertissement). */

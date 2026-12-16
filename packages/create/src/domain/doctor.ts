@@ -1,5 +1,4 @@
 // Contrôles d'un site généré, purs : l'état du dossier est lu ailleurs (`commands/doctor.ts`).
-
 export type Level = 'ok' | 'avert' | 'erreur';
 
 export interface Finding {
@@ -13,6 +12,8 @@ export interface SiteSnapshot {
   files: ReadonlySet<string>;
   /** Contenu des fichiers texte examinés, par chemin relatif. */
   texts: Readonly<Record<string, string>>;
+  /** Fichiers clés de `dist/` s'il existe (`index.html`, `sitemap.xml`, `rss.xml`), par nom. */
+  built?: Readonly<Record<string, string>>;
   /** `package.json` analysé, ou `null` s'il manque ou n'est pas du JSON. */
   manifest: Record<string, unknown> | null;
 }
@@ -25,7 +26,7 @@ const REQUIRED = [
 ] as const;
 const SEO_PAGES = ['src/pages/robots.txt.ts', 'src/pages/sitemap.xml.ts'] as const;
 const PLACEHOLDER = /À COMPLÉTER|A_COMPLETER/;
-const INLINE_STYLE = /\sstyle\s*=\s*["'{]/;
+const INLINE_STYLE = /\sstyle\s*=\s*["'{\w]/;
 const PLACEHOLDER_VERSION = '0.0.0';
 const FICTIONAL_HOST = 'exemple.invalid';
 
@@ -77,7 +78,7 @@ function content({ texts }: SiteSnapshot): Finding[] {
     );
   }
   for (const [path, text] of Object.entries(texts)) {
-    if (/\.(astro|md)$/.test(path) && INLINE_STYLE.test(text)) {
+    if (/\.(astro|md|mdx)$/.test(path) && INLINE_STYLE.test(text)) {
       out.push(found('erreur', `attribut style en ligne (CSP stricte) : ${path}`));
     }
   }
@@ -93,9 +94,22 @@ function content({ texts }: SiteSnapshot): Finding[] {
   return out;
 }
 
+function built({ built: files = {} }: SiteSnapshot): Finding[] {
+  return Object.entries(files)
+    .filter(([, text]) => text.includes(FICTIONAL_HOST))
+    .map(([name]) =>
+      found('avert', `dist/${name} contient ${FICTIONAL_HOST} : construire avec SITE_URL`),
+    );
+}
+
 /** Tous les constats, dans l'ordre : structure, dépendances, contenu. `ok` seul si rien à dire. */
 export function diagnose(snapshot: SiteSnapshot): Finding[] {
-  const findings = [...structure(snapshot), ...dependencies(snapshot), ...content(snapshot)];
+  const findings = [
+    ...structure(snapshot),
+    ...dependencies(snapshot),
+    ...content(snapshot),
+    ...built(snapshot),
+  ];
   return findings.length === 0 ? [found('ok', 'aucun problème détecté')] : findings;
 }
 

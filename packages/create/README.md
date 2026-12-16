@@ -140,7 +140,9 @@ Vérifie, en lecture seule, un site généré : fichiers obligatoires (`astro.co
 `src/site.ts`, `src/layouts/Base.astro`, `pp-guards.config.json`), `package.json` lisible,
 attribut `style` en ligne dans les `.astro` (la CSP stricte l'ignore), puis, en avertissements,
 `package-lock.json`, page 404, pages `robots.txt` et `sitemap.xml`, paquets `@paulperigault/*`
-restés à `0.0.0`, adresse publique fictive et fichiers contenant un marqueur « À COMPLÉTER ».
+restés à `0.0.0`, fichiers contenant un marqueur « À COMPLÉTER » et, si `dist/` existe,
+`index.html`, `sitemap.xml` ou `rss.xml` qui portent l'adresse fictive `exemple.invalid` (site construit
+sans `SITE_URL`). Le style en ligne est cherché dans les `.astro`, `.md` et `.mdx`.
 Une ligne par constat : `ok`, `avert` ou `erreur`.
 
 Codes : `0` aucune erreur, `1` erreur (ou avertissement avec `--strict`), `2` dossier introuvable.
