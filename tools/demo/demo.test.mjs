@@ -103,3 +103,15 @@ describe('démonstration : cohérence des pages', () => {
     );
   });
 });
+
+describe('démonstration : en-têtes rejoués', () => {
+  it('lit le bloc /* et ignore les autres blocs et les commentaires', async () => {
+    const { headersOf } = await import('./headers-demo.mjs');
+    const text = `# commentaire\n/*\n  X-A: 1\n  Content-Security-Policy: default-src 'self'; img-src 'self' data:\n\n/_astro/*\n  Cache-Control: immutable\n`;
+    expect(headersOf(text)).toEqual({
+      'X-A': '1',
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:",
+    });
+    expect(headersOf('/a/*\n  X: 1\n')).toEqual({});
+  });
+});

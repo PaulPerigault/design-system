@@ -3,6 +3,7 @@ import { isStringRecord } from './json.ts';
 
 const VERSIONS_FILE = 'versions.json';
 const DOT_PREFIX = '_';
+const ESCAPED_PREFIX = '__';
 
 /** `path` : chemin relatif au gabarit. */
 export interface TemplateFile {
@@ -19,12 +20,17 @@ export interface SiteTemplate {
 
 /**
  * Chemin écrit d'un fichier du gabarit : un segment commençant par `_` prend un `.`
- * (`npm pack` écarte `.gitignore` et `.npmrc`, d'où ce codage). `templatePath` : POSIX relatif.
+ * (`npm pack` écarte `.gitignore` et `.npmrc`, d'où ce codage). Deux `_` donnent un `_`
+ * littéral (`__headers` devient `_headers`, nom exigé par Cloudflare Pages). `templatePath` : POSIX
+ * relatif.
  */
 export function outputPath(templatePath: string): string {
   return templatePath
     .split('/')
-    .map((segment) => (segment.startsWith(DOT_PREFIX) ? `.${segment.slice(1)}` : segment))
+    .map((segment) => {
+      if (segment.startsWith(ESCAPED_PREFIX)) return segment.slice(1);
+      return segment.startsWith(DOT_PREFIX) ? `.${segment.slice(1)}` : segment;
+    })
     .join('/');
 }
 
