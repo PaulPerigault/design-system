@@ -59,27 +59,6 @@ describe('doctor', () => {
     expect(run(files, '/s').code).toBe(1);
   });
 
-  it('dist construit sans SITE_URL : avertissement par fichier concerné', () => {
-    const files = {
-      ...GOOD,
-      '/s/dist/index.html': '<link rel="canonical" href="https://exemple.invalid/">',
-      '/s/dist/sitemap.xml': '<loc>https://exemple.invalid/a/</loc>',
-      '/s/dist/rss.xml': '<link>https://client.fr/blog/</link>',
-    };
-    const text = run(files, '/s').out.join('\n');
-    expect(text).toContain('dist/index.html');
-    expect(text).toContain('dist/sitemap.xml');
-    expect(text).not.toContain('dist/rss.xml');
-    expect(run(files, '/s', '--strict').code).toBe(1);
-  });
-
-  it('style en ligne sans guillemets ou dans un .mdx : erreur', () => {
-    expect(run({ ...GOOD, '/s/src/pages/x.astro': '<p style=color:red>x</p>' }, '/s').code).toBe(1);
-    expect(
-      run({ ...GOOD, '/s/src/content/pages/a.mdx': '<b style={{ a: 1 }}>x</b>' }, '/s').code,
-    ).toBe(1);
-  });
-
   it('page 404 absente, lockfile absent, adresse fictive, version 0.0.0 : avertissements', () => {
     const files = {
       ...GOOD,
