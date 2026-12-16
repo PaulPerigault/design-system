@@ -72,3 +72,13 @@ describe('démonstration : pages à auditer', () => {
     expect(pagesOf(dist).sort()).toEqual(['/', '/404.html', '/blog/', '/blog/page/2/']);
   });
 });
+
+describe('démonstration : contenu en ligne refusé par une CSP stricte', () => {
+  it('signale script, style et attribut style en ligne, admet ld+json et script externe', async () => {
+    const { inlineFindings } = await import('./csp-demo.mjs');
+    const html = `<script type="application/ld+json">{}</script><script src="/a.js"></script>
+      <script type="module">x()</script><style>a{}</style><p style="color:red">x</p>`;
+    expect(inlineFindings(html)).toHaveLength(3);
+    expect(inlineFindings('<script type="application/ld+json">{}</script>')).toEqual([]);
+  });
+});
