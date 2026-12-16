@@ -42,6 +42,21 @@ function serve(dist) {
   });
 }
 
+/** Défilement horizontal à 320 px (WCAG 1.4.10) et premier arrêt de Tab (WCAG 2.4.1). */
+async function layoutProblems(page, label) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  await page.keyboard.press('Tab');
+  const first = await page.evaluate(() => document.activeElement?.className ?? '');
+  return [
+    ...(overflow ? [`${label} : défilement horizontal à 320 px`] : []),
+    ...(String(first).includes('pp-skip-link')
+      ? []
+      : [`${label} : le premier arrêt de Tab n'est pas le lien d'évitement`]),
+  ];
+}
+
 async function auditPage(context, base, path, scheme) {
   const page = await context.newPage();
   const response = await page.goto(`${base}${path}`);
@@ -50,6 +65,7 @@ async function auditPage(context, base, path, scheme) {
   const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   for (const v of violations)
     found.push(`${scheme} ${path} : ${v.id} (${v.nodes.length}) ${v.help}`);
+  found.push(...(await layoutProblems(page, `${scheme} ${path}`)));
   await page.close();
   return found;
 }
@@ -64,7 +80,7 @@ async function main(site) {
   for (const scheme of ['light', 'dark']) {
     const context = await browser.newContext({
       colorScheme: scheme,
-      viewport: { width: 375, height: 800 },
+      viewport: { width: 320, height: 800 },
     });
     for (const path of pagesOf(dist))
       problems.push(...(await auditPage(context, base, path, scheme)));
