@@ -3,7 +3,7 @@ use std::cell::RefCell;
 
 use worker::*;
 
-use crate::cors::request_allowed;
+use crate::cors::{self, Sent};
 use crate::mail::resend_payload;
 use crate::newsletter::as_contact_body;
 use crate::pipeline::{process, Limiter, Mailer, NoCheck, Verdict, Verifier};
@@ -126,18 +126,15 @@ impl Verifier for SiteVerify {
 
 /// Origine, type et taille annoncée : contrôlés avant de lire le corps.
 fn acceptable(req: &Request, env: &Env) -> bool {
-    let allowed = var(env, "ALLOWED_ORIGIN");
-    let sent = header(req, "Origin");
-    let origin_ok = request_allowed(
-        sent.as_deref(),
-        header(req, "Sec-Fetch-Site").as_deref(),
-        &allowed,
-    );
-    let typed = header(req, "Content-Type").is_some_and(|t| t.starts_with(FORM_TYPE));
-    let small = header(req, "Content-Length")
-        .and_then(|n| n.parse::<usize>().ok())
-        .is_none_or(|n| n <= BODY_MAX);
-    origin_ok && typed && small
+    let (origin, fetch_site) = (header(req, "Origin"), header(req, "Sec-Fetch-Site"));
+    let (kind, length) = (header(req, "Content-Type"), header(req, "Content-Length"));
+    let sent = Sent {
+        origin: origin.as_deref(),
+        fetch_site: fetch_site.as_deref(),
+        content_type: kind.as_deref(),
+        content_length: length.as_deref(),
+    };
+    cors::acceptable(&sent, &var(env, "ALLOWED_ORIGIN"), BODY_MAX)
 }
 
 /// Formulaire traité : le contact ou l'inscription à la lettre (mêmes contrôles, autres pages).
