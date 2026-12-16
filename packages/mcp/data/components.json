@@ -2768,7 +2768,7 @@
       },
       {
         "description": "Niveau du titre : 1 (défaut, une seule fois par page) ou 2.",
-        "fallback": "`LEVEL_1`",
+        "fallback": "`1`",
         "name": "`headingLevel`",
         "type": "`1 | 2`"
       },

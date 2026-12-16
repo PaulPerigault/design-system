@@ -9,23 +9,22 @@
 import './hero.css';
 
 const VARIANTS = ['simple', 'centered', 'split'] as const;
-const LEVEL_1 = 1;
 const LEVEL_2 = 2;
 
 interface Props {
   /** Titre du bandeau. */
   title: string;
   /** Niveau du titre : 1 (défaut, une seule fois par page) ou 2. */
-  headingLevel?: typeof LEVEL_1 | typeof LEVEL_2;
+  headingLevel?: 1 | typeof LEVEL_2;
   /** Disposition : `simple` (défaut), `centered` ou `split`. */
   variant?: (typeof VARIANTS)[number];
   /** Réservé au placement du composant dans son parent. */
   class?: string;
 }
 
-const { title, headingLevel = LEVEL_1, variant = 'simple', class: className } = Astro.props;
+const { title, headingLevel = 1, variant = 'simple', class: className } = Astro.props;
 if (title.trim() === '') throw new Error('Hero : « title » est obligatoire.');
-if (headingLevel !== LEVEL_1 && headingLevel !== LEVEL_2) {
+if (headingLevel !== 1 && headingLevel !== LEVEL_2) {
   throw new Error('Hero : « headingLevel » doit valoir 1 ou 2.');
 }
 const Heading = headingLevel === LEVEL_2 ? 'h2' : 'h1';
