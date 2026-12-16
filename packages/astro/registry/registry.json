@@ -2804,6 +2804,30 @@
       }
     },
     {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "title": "ThemeToggle",
+      "description": "Bascule clair/sombre : bouton révélé par script, repli sur la préférence du système.",
+      "files": [
+        {
+          "path": "packages/astro/src/navigation/ThemeToggle.astro",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/navigation/theme-toggle.css",
+          "type": "registry:ui"
+        },
+        {
+          "path": "packages/astro/src/behaviors/theme.ts",
+          "type": "registry:ui"
+        }
+      ],
+      "meta": {
+        "tokens": ["--pp-color-accent", "--pp-font-weight-semibold"],
+        "version": "0.0.0"
+      }
+    },
+    {
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",

@@ -1,0 +1,49 @@
+---
+import '../forms/button.css';
+import './theme-toggle.css';
+import { button } from '../forms/button-variants';
+
+/**
+ * ThemeToggle : bascule clair/sombre. Le bouton est masqué dans le HTML et révélé par le script
+ * du composant : sans JavaScript, le thème suit la préférence du système (`prefers-color-scheme`),
+ * rien n'est cassé. Un seul libellé fixe (« Thème sombre ») et un état `aria-pressed`, au lieu
+ * d'un libellé qui change (WAI-ARIA, bouton à bascule). Le choix est posé en `data-theme` sur la
+ * racine et gardé en local. Limite : un visiteur dont le choix diffère du système voit un instant
+ * le thème du système avant que le script s'exécute. Aucun `style`, aucun texte en dur.
+ */
+interface Props {
+  /** Libellé du bouton, par exemple « Thème sombre » : l'état est porté par `aria-pressed`. */
+  label: string;
+  /** Importance visuelle (défaut `quiet`). */
+  tone?: 'primary' | 'secondary' | 'quiet';
+  /** Réservé au placement du composant dans son parent. */
+  class?: string;
+}
+
+const { label, tone = 'quiet', class: className } = Astro.props;
+if (label.trim() === '') throw new Error('ThemeToggle : « label » est obligatoire.');
+---
+
+<button
+  type="button"
+  class:list={[button({ tone }), 'pp-theme-toggle', className]}
+  data-theme-toggle
+  aria-pressed="false"
+  hidden
+>
+  {label}
+</button>
+
+<script>
+  import { install } from '../behaviors/theme';
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const storageOf = (): Storage | null => {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  };
+  install(document, document.documentElement, storageOf(), () => media.matches);
+</script>

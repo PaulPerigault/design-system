@@ -1,0 +1,54 @@
+---
+import ComponentPage from '../../components/ComponentPage.astro';
+import ThemeToggleExamples from '../../components/examples/theme-toggle.astro';
+
+const snippet = `<ThemeToggle label="Thème sombre" />`;
+---
+
+<ComponentPage
+  slug="theme-toggle"
+  title="ThemeToggle"
+  summary="ThemeToggle bascule entre thème clair et sombre, avec repli sur la préférence du système sans JavaScript."
+  use={[
+    "Laisser le visiteur choisir un thème différent de celui de son système, dans l'en-tête ou le pied de page.",
+    'Placer un seul bouton par page : le choix vaut pour tout le site.',
+  ]}
+  avoid={[
+    'Pour suivre seulement la préférence du système : rien à ajouter, `prefers-color-scheme` suffit.',
+    "Pour changer de teinte d'accent : utiliser les variables d'entrée de `create`, pas cette bascule.",
+  ]}
+  snippet={snippet}
+  a11y={{
+    keyboard: [
+      'Tab met le focus sur le bouton ; Entrée ou Espace bascule le thème.',
+      "Aucune autre touche n'est gérée.",
+    ],
+    screenReader: [
+      'Le bouton garde un libellé fixe (« Thème sombre ») et son état est annoncé par aria-pressed : « activé » quand le thème sombre est choisi.',
+      "Sans JavaScript le bouton reste masqué (attribut hidden) : il n'est ni focalisable ni annoncé.",
+    ],
+    guaranteed: [
+      "Sans JavaScript, le thème suit prefers-color-scheme : rien n'est cassé.",
+      "Le choix est posé en data-theme sur la racine, lu par tokens.css, et gardé en local ; un stockage bloqué n'empêche pas la bascule de la page.",
+      "L'état pressé se voit par un cadre et une graisse, pas par la couleur seule (WCAG 1.4.1).",
+    ],
+    integrator: [
+      "Limite connue : un visiteur dont le choix diffère de son système voit le thème du système un instant avant l'exécution du script.",
+      'Le script est un module externe : aucune règle CSP à assouplir.',
+      'Traduire le libellé avec le reste du site.',
+    ],
+  }}
+  evidence={[
+    {
+      label: 'WAI-ARIA APG, bouton à bascule',
+      href: 'https://www.w3.org/WAI/ARIA/apg/patterns/button/',
+    },
+    {
+      label: 'WCAG 1.4.1 Utilisation de la couleur',
+      href: 'https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html',
+    },
+    { label: 'Tests : packages/astro/test/ThemeToggle.test.ts' },
+  ]}
+>
+  <ThemeToggleExamples />
+</ComponentPage>
