@@ -23,8 +23,9 @@ const CLIENT_SCRIPTS = {
   launch: 'node scripts/check-placeholders.mjs && node scripts/check-hours.mjs',
 };
 const NODE_RANGE = '>=24';
-// GHSA-4x64-245j-54h4 et deux autres : css-what <= 8.0.0, tiré par astro > svgo.
-const OVERRIDES = { 'css-what': '^8.1.0' };
+// svgo (tiré par astro) reste sur css-select 6 : css-what <= 8.0.0 (GHSA-4x64-245j-54h4) et
+// domutils <= 4.0.2 (GHSA-42h4-gpjh-8xhf).
+const OVERRIDES = { 'css-select': '^7.0.0', 'css-what': '^8.1.0', domutils: '^4.1.2' };
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?$/i;
 const INVALID_CHARS = /[^a-z0-9._-]/g;
 const LEADING_DOTS = /^[._]+/;
