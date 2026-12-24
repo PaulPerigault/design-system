@@ -58,21 +58,14 @@ const chkRows = CHECKS.map(([controle, verif, fichier]) => ({ controle, verif, f
     </p>
     <ul>
       <li>release-please prépare la PR de release sur main.</li>
+      <li>Le job publish tourne dans npm-publish, avec id-token: write, sans NPM_TOKEN.</li>
+      <li>Avant publication : build, npm audit signatures, puis SBOM CycloneDX.</li>
       <li>
-        Le job build, en lecture seule : build, npm audit signatures, SBOM CycloneDX, puis archives
-        npm.
-      </li>
-      <li>
-        Le job publish tourne dans npm-publish, avec id-token: write, sans NPM_TOKEN. Il n’installe
-        et ne construit rien.
-      </li>
-      <li>
-        publish-new.mjs publie les archives des versions absentes avec provenance. Préversion :
-        dist-tag next.
+        publish-new.mjs publie les versions absentes avec provenance. Préversion : dist-tag next.
       </li>
     </ul>
     <p>
-      La garde <code>prepublishOnly</code> refuse la publication d’un dossier de paquet hors CI.
+      La garde <code>prepublishOnly</code> refuse une publication hors CI.
     </p>
 
     <h2>Infrastructure</h2>
