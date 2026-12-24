@@ -1315,6 +1315,11 @@
       "date": "2026-12-24",
       "decision": "Surcharges npm `css-select` 7 et `domutils` 4.1.2, à la racine et dans les sites générés : `svgo` 4.1.0 (tiré par `astro`) reste sur `css-select` 6 et `domutils` 3, touchés par GHSA-42h4-gpjh-8xhf et cinq autres avis, sans version corrigée en amont. Effet de bord, tests seulement : `htmlparser2` 10 (tiré par `linkedom`) reçoit aussi `domutils` 4. À retirer quand `svgo` passe à `css-select` 7.",
       "id": "D-199"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "Étend D-196 aux trois autres longueurs des messages de Dependabot (en-tête, sujet, pied) : il écrit le titre et recopie les notes de version, donc quatre montées de correctif restaient bloquées. `no-tool-signature`, type et casse restent contrôlés, les autres messages gardent les quatre limites. `check-lockfile` accepte un paquet embarqué (`inBundle`) si l'archive du parent a une source npmjs et une empreinte. Alternative écartée : corriger chaque titre à la main, à refaire à chaque nouvelle version. Retour arrière : revert de la PR.",
+      "id": "D-200"
     }
   ]
 }
