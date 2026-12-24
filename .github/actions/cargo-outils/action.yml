@@ -1,0 +1,28 @@
+name: Outils cargo épinglés
+description: Installe des outils cargo à une version exacte ; binaires en cache (clé = liste des outils et versions).
+
+inputs:
+  outils:
+    description: Liste `nom@version` séparée par des espaces.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Les binaires nommés seulement, jamais tout `~/.cargo/bin` : il contient aussi rustup. Avec les
+    # deux fichiers `.crates*`, `cargo install` voit la version déjà présente et ne recompile pas.
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cargo/.crates.toml
+          ~/.cargo/.crates2.json
+          ~/.cargo/bin/cargo-audit
+          ~/.cargo/bin/cargo-deny
+          ~/.cargo/bin/wasm-bindgen
+          ~/.cargo/bin/wasm-bindgen-test-runner
+          ~/.cargo/bin/wasm2es6js
+        key: cargo-outils-${{ runner.os }}-${{ runner.arch }}-${{ inputs.outils }}
+    - run: cargo install --locked $OUTILS
+      shell: bash
+      env:
+        OUTILS: ${{ inputs.outils }}
