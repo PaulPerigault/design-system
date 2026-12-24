@@ -1,21 +1,22 @@
-# ADR-0004 — En-têtes de sécurité indépendants de l'hébergeur, hébergement à choisir
+# ADR-0004 — En-têtes de sécurité indépendants de l'hébergeur
 
-- Statut : proposé (2026-10-23) ; **le choix de l'hébergeur revient au propriétaire**. Aucun code
-  d'infrastructure d'hébergement n'est écrit tant qu'il n'a pas choisi.
+- Statut : proposé (2026-10-23), complété le 2026-12-24. Cloudflare Pages sert le site aujourd'hui ;
+  le choix de l'hébergeur revient au propriétaire. L'adaptateur Caddy est un repli : rien n'est
+  exposé, aucun coût.
 - Lié : D-024 (CSS en fichiers), D-025, `docs/manual-steps.md`.
 
 ## Contexte
 
 Le site de documentation est 100 % statique (Astro, `output: 'static'`). La sécurité du navigateur
 repose sur des en-têtes HTTP (CSP, HSTS, `X-Content-Type-Options`, politique de permissions,
-isolation cross-origin). L'hébergeur n'est pas décidé ; le kickoff initial prévoyait Cloudflare
-Pages, que le brief de reprise ne confirme pas.
+isolation cross-origin). Le site n'est servi que par Cloudflare Pages. Aucun des quatre premiers
+formats ne fixe TLS, et aucun n'est essayé avec un vrai serveur.
 
-## Décision : un modèle commun, quatre adaptateurs testés
+## Décision : un modèle commun, cinq adaptateurs testés
 
 `apps/docs/scripts/headers/` calcule une seule politique (`policy.mjs`) et la rend pour chaque
 hébergeur : `_headers` et `_redirects` (Cloudflare Pages, lus aussi par Netlify), `netlify.toml`,
-`vercel.json`, fragment `nginx.conf`. Un test vérifie que chaque adaptateur porte chaque en-tête
+`vercel.json`, fragment `nginx.conf`, `Caddyfile` complet. Un test vérifie que chaque adaptateur porte chaque en-tête
 requis ; `csp.spec.ts` charge toutes les pages sous la politique réelle et refuse toute violation.
 
 Points de conception :
@@ -29,6 +30,28 @@ Points de conception :
 - **HSTS sans `preload`** : l'inscription à la liste de préchargement concerne le domaine apex et
   se retire difficilement ; décision du propriétaire.
 - Limite documentée par Cloudflare : un en-tête de `_headers` ne dépasse pas 2 000 caractères.
+
+## Repli Caddy
+
+`deploy/Caddyfile` (Caddy 2.11.9) fixe ce que les autres formats laissent à l'hébergeur :
+
+- TLS 1.3 seul.
+- Échange de clés X25519MLKEM768, hybride post-quantique. X25519 reste offert aux clients sans
+  ML-KEM ; TLS 1.3 protège la négociation contre un repli forcé.
+- Clé de certificat P-384. Certificat ACME en service, autorité locale pendant le contrôle.
+- Mêmes en-têtes sur la page 404, sans le cache long ; `_headers` et `_redirects` non servis.
+- `Cache-Control: no-cache` par défaut, car Caddy n'en envoie pas ; les règles de `/_astro/*` et de
+  `/sw.js` le remplacent.
+- En service, `FALLBACK_ROOT` doit être un chemin absolu : le défaut, relatif, ne vaut que depuis la
+  racine du dépôt.
+
+La CI lance Caddy (version et SHA-256 épinglés) sur le site construit, puis
+`npm -w @paulperigault/docs run check:fallback` : TLS 1.2 et client limité à P-256 refusés,
+X25519MLKEM768 accepté, certificat P-384, en-têtes égaux à `dist/_headers`, statut 404 sans
+`Cache-Control`. Le contrôle
+écoute sur la boucle locale et supprime ses clés à la fin. L'émission ACME n'est pas essayée.
+
+Le runbook de bascule est celui du portfolio, qui porte le DNS.
 
 ## Comparaison des hébergeurs (à compléter par le propriétaire)
 

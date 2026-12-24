@@ -27,13 +27,14 @@ const pages = {
 };
 
 describe('run', () => {
-  it('écrit les cinq sorties, deploy hors de dist par défaut', () => {
+  it('écrit les six sorties, deploy hors de dist par défaut', () => {
     const io = memoryFs(pages);
     const written = run({ dist: DIST, ...io });
     expect(written.sort()).toEqual(
       [
         '/site/dist/_headers',
         '/site/dist/_redirects',
+        '/site/deploy/Caddyfile',
         '/site/deploy/netlify.toml',
         '/site/deploy/nginx.conf',
         '/site/deploy/vercel.json',
