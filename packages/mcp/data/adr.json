@@ -1310,6 +1310,11 @@
       "date": "2026-11-24",
       "decision": "Badges en images HTML intactes sur un support 3D clair fixe, empreinte stable, `.wasm` reproductible (ADR-0014, #399) : le badge n'est plus une texture (perspective, inclinaison et réduction interdites par les conditions d'usage), mais une `<img>` de face posée par `project()`, `aria-hidden`, avec translation et échelle uniforme seulement ; toutes les médailles obtenues gardent leur badge ; badge d'au moins 150 px à 390 px ; empreinte réservée dès le HTML serveur (CLS 0 quel que soit le délai d'activation) ; `--remap-path-prefix` pour un `.wasm` indépendant du dossier. Alternatives écartées : texture corrigée, CSS 3D, activation au geste seul, mesure après coup. Retour arrière : revenir à l'ADR-0013 (rupture d'API assumée, un seul consommateur).",
       "id": "D-198"
+    },
+    {
+      "date": "2026-12-24",
+      "decision": "Surcharges npm `css-select` 7 et `domutils` 4.1.2, à la racine et dans les sites générés : `svgo` 4.1.0 (tiré par `astro`) reste sur `css-select` 6 et `domutils` 3, touchés par GHSA-42h4-gpjh-8xhf et cinq autres avis, sans version corrigée en amont. Effet de bord, tests seulement : `htmlparser2` 10 (tiré par `linkedom`) reçoit aussi `domutils` 4. À retirer quand `svgo` passe à `css-select` 7.",
+      "id": "D-199"
     }
   ]
 }

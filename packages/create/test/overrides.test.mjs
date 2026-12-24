@@ -15,8 +15,15 @@ const NAMES = [
 const versions = Object.fromEntries(NAMES.map((name) => [name, '1.2.3']));
 
 describe('site généré : surcharges de sécurité', () => {
-  it.each([false, true])('css-what ^8.1.0 (GHSA-4x64-245j-54h4), client=%s', (client) => {
-    const manifest = JSON.parse(sitePackageJson('mon-site', versions, client));
-    expect(manifest.overrides).toEqual({ 'css-what': '^8.1.0' });
-  });
+  it.each([false, true])(
+    'css-what (GHSA-4x64-245j-54h4) et domutils (GHSA-42h4-gpjh-8xhf), client=%s',
+    (client) => {
+      const manifest = JSON.parse(sitePackageJson('mon-site', versions, client));
+      expect(manifest.overrides).toEqual({
+        'css-select': '^7.0.0',
+        'css-what': '^8.1.0',
+        domutils: '^4.1.2',
+      });
+    },
+  );
 });

@@ -14,7 +14,7 @@ exports[`create : arborescence > instantané des chemins et empreintes sha256, p
   "/projet/mon-site/astro.config.mjs": "553612c27bf1677c9d2550fb2cea697c31ab64af8d5ed6880e4a9decca755e0d",
   "/projet/mon-site/commitlint.config.mjs": "c87bafa4c73bb019a6b09480b67049c885f4e6cd53420ec77956e0f6d4ca61a0",
   "/projet/mon-site/commitlint/no-tool-signature.mjs": "92e5c9a54ea948ca969455a0f8c13a82954408313d926b3a29345337d0460b18",
-  "/projet/mon-site/package.json": "e413d4fb568f079a683a2737fcd42638edaacaba1e3b9f89a2220900889c5c42",
+  "/projet/mon-site/package.json": "655cd143887ac9dfefa445c8b7f75faded69d9d6816732de5f9a3233530185cc",
   "/projet/mon-site/pp-guards.config.json": "bfb350a4b25752dbab6e1e0ea04542917aeab2a4fd0c4539ea976aa053395e5c",
   "/projet/mon-site/src/layouts/Base.astro": "2d106665ab2fdfb1591259a6362f9675aa5eae4f552d3d84d9f1cf023393dca2",
   "/projet/mon-site/src/pages/index.astro": "4f8f5e7d0e05fe0746bbca0ddc5685977be1d5bcb272a589e27058289d6fd532",
