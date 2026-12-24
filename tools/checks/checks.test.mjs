@@ -44,6 +44,24 @@ describe('check-lockfile', () => {
     ]);
   });
 
+  it("accepte un paquet embarqué si l'archive du parent a une source et une empreinte", () => {
+    const nested = 'node_modules/a/node_modules/b';
+    const problems = (parent, entry = { inBundle: true }) =>
+      lockfileProblems({
+        packages: {
+          'node_modules/a': parent,
+          [nested]: entry,
+          [`${nested}/node_modules/c`]: entry,
+        },
+      });
+    expect(problems({ ...npm('a'), integrity: 'sha512-x' })).toEqual([]);
+    expect(problems(npm('a'))).toHaveLength(2);
+    expect(problems({ ...npm('a'), integrity: 'sha512-x' }, {})).toHaveLength(2);
+    expect(lockfileProblems({ packages: { 'node_modules/b': { inBundle: true } } })).toHaveLength(
+      1,
+    );
+  });
+
   it('refuse les dépendances file: et link:', () => {
     const manifest = {
       dependencies: { x: 'file:../x' },
