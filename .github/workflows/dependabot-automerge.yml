@@ -18,16 +18,40 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # Un nouvel envoi peut transformer une mineure en majeure : chaque passage décide de nouveau.
+      - name: retirer une fusion automatique déjà posée
+        if: github.event.pull_request.auto_merge != null
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge --disable-auto "$PR_URL"
       - id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      # Liste blanche : majeure, mineure en 0.x (une rupture selon semver), fournisseur OpenTofu
+      # et type inconnu (empreinte d'image, version illisible) attendent une relecture.
       - name: fusion automatique (correctif et mineure)
-        # Liste blanche : un type inconnu (empreinte d'image, version illisible) attend une relecture.
-        if: >-
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge --auto --squash "$PR_URL"
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          case "$BRANCH" in
+            dependabot/terraform/*|dependabot/opentofu/*)
+              echo "infrastructure provider: left for review"
+              exit 0 ;;
+          esac
+          # Every update must be known to be compatible. Before 1.0 a minor may break
+          # (0.4 to 0.5), and before 0.1 a patch may too. Missing data means review.
+          if printf '%s' "$UPDATES" | jq -e '
+            def version: [.prevVersion, .newVersion] | map(select(. != null and . != "")) | first // "";
+            length > 0 and all(.[];
+              (.updateType == "version-update:semver-minor" and (version | test("^v?[1-9]")))
+              or (.updateType == "version-update:semver-patch" and (version | test("^v?([1-9]|0\\.[1-9])"))))
+          ' >/dev/null; then
+            gh pr merge --auto --squash "$PR_URL"
+          else
+            echo "major, unknown or 0.x update: left for review"
+          fi

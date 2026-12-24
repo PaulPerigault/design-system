@@ -7,8 +7,8 @@ Sources : `.github/dependabot.yml`, `.github/workflows/dependabot-automerge.yml`
 
 - Correctifs et versions mineures : fusion automatique en squash, quand le contrôle `ci` du
   ruleset de `main` est vert. Aucun changement de comportement n'est attendu d'une telle mise à jour.
-- Versions majeures : jamais fusionnées par le workflow. Relecture humaine du journal des
-  changements, puis fusion à la main, une à la fois.
+- Versions majeures, et mineures en 0.x (une rupture selon semver) : jamais fusionnées par le
+  workflow. Relecture humaine du journal des changements, puis fusion à la main, une à la fois.
 - Une mise à jour de sécurité passe avant le reste : elle se traite le jour même, majeure ou non.
 
 ## Qui fait quoi
@@ -16,7 +16,7 @@ Sources : `.github/dependabot.yml`, `.github/workflows/dependabot-automerge.yml`
 | Acteur                        | Rôle                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------- |
 | Dependabot                    | ouvre les PR chaque semaine ; versions publiées depuis moins de 3 jours ignorées       |
-| `dependabot-automerge.yml`    | pour un correctif ou une mineure : `gh pr merge --auto --squash`                       |
+| `dependabot-automerge.yml`    | pour un correctif ou une mineure à partir de 1.0 : `gh pr merge --auto --squash`       |
 | ruleset de `main`             | n'autorise que le squash et exige `ci` ; GitHub fusionne seulement quand `ci` est vert |
 | propriétaire ou orchestrateur | relit chaque majeure, fusionne avec `--subject` et `--body-file`, jamais `--auto`      |
 
