@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/PaulPerigault/design-system/compare/create-v0.3.0...create-v0.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** patch the svgo dependencies and restrict the auto-merge ([#552](https://github.com/PaulPerigault/design-system/issues/552)) ([96b2290](https://github.com/PaulPerigault/design-system/commit/96b22901644269fcc574f5f98f14e54e14dc01d2))
+
 ## [0.3.0](https://github.com/PaulPerigault/design-system/compare/create-v0.2.0...create-v0.3.0) (2026-12-16)
 
 
