@@ -1,5 +1,6 @@
 /** Orchestration : lit `dist/*.html`, calcule la politique, écrit les fichiers d'hébergement. */
 import { posix } from 'node:path';
+import { render as caddy } from './caddy.mjs';
 import { renderHeaders, renderRedirects } from './cloudflare.mjs';
 import { inlineHashes, inlineStyleAttributes } from './hashes.mjs';
 import { render as netlify } from './netlify.mjs';
@@ -64,6 +65,7 @@ export function run({ dist, deploy = posix.join(dist, '..', 'deploy'), list, rea
       `${JSON.stringify(vercel(rules, REDIRECTS), null, JSON_INDENT)}\n`,
     ],
     [posix.join(deploy, 'nginx.conf'), nginx(rules, REDIRECTS)],
+    [posix.join(deploy, 'Caddyfile'), caddy(rules, REDIRECTS)],
   ];
   const redirects = [posix.join(dist, '_redirects'), renderRedirects(REDIRECTS)];
   const files = [...withHeaders, redirects];

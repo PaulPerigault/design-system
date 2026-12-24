@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { render as caddy } from './caddy.mjs';
 import { renderHeaders, renderRedirects } from './cloudflare.mjs';
 import { render as netlify } from './netlify.mjs';
 import { render as nginx } from './nginx.mjs';
@@ -47,6 +48,15 @@ const adapters = {
       return raw?.replace(/\\(["\\])/g, '$1');
     },
     redirect: (out) => out.includes('location = /index.html') && out.includes('return 301 /;'),
+  },
+  caddy: {
+    out: caddy,
+    // La règle propre à un chemin passe avant la valeur par défaut de Cache-Control.
+    get: (out, name) => {
+      const value = `${escapeRe(name)} \`([^\`]*)\`$`;
+      return lineValue(out, `^\\t+header /\\S+ ${value}`) ?? lineValue(out, `^\\t+header ${value}`);
+    },
+    redirect: (out) => out.includes('redir /index.html / 301'),
   },
 };
 

@@ -90,7 +90,7 @@ aucun identifiant Kiro.
    validé les textes. Rien n'a été inventé : employeur, formation et dates restent absents.
 2. **Choisir l'hébergeur** et compléter `apps/docs/src/lib/legal.ts` (`host`, `contact`). Le build
    de production (`PP_PRODUCTION=1`) échoue tant qu'ils sont vides. Comparatif : ADR-0004. Les
-   adaptateurs d'en-têtes (Cloudflare Pages, Netlify, Vercel, Nginx) sont prêts et testés.
+   adaptateurs d'en-têtes (Cloudflare Pages, Netlify, Vercel, Nginx, Caddy) sont prêts et testés.
 3. **Licence des contenus et de l'identité** : faite (#113, D-158). Option A de Paul : textes et
    identité visuelle en tous droits réservés, code des paquets en MIT. Ce n'est pas un avis juridique.
    Inscrit dans `lib/legal.ts` (`licenseContent`) et sur la page Mentions légales.
