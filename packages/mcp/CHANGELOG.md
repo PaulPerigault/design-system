@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.0](https://github.com/PaulPerigault/design-system/compare/mcp-v0.7.0...mcp-v0.8.0) (2026-12-24)
+
+
+### Features
+
+* **docs:** add a caddy fallback host, tested in ci ([#574](https://github.com/PaulPerigault/design-system/issues/574)) ([54f0735](https://github.com/PaulPerigault/design-system/commit/54f0735bacd9b1db781a2f91160789f5f4c723c0))
+
+
+### Bug Fixes
+
+* **ci:** laisser passer les montées dependabot bloquées ([#572](https://github.com/PaulPerigault/design-system/issues/572)) ([e4af382](https://github.com/PaulPerigault/design-system/commit/e4af38221a78d501e89dce32aa64d18e20b67e08))
+* **deps:** patch the svgo dependencies and restrict the auto-merge ([#552](https://github.com/PaulPerigault/design-system/issues/552)) ([96b2290](https://github.com/PaulPerigault/design-system/commit/96b22901644269fcc574f5f98f14e54e14dc01d2))
+
 ## [0.7.0](https://github.com/PaulPerigault/design-system/compare/mcp-v0.6.0...mcp-v0.7.0) (2026-12-16)
 
 
