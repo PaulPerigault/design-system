@@ -42,7 +42,25 @@ Les neuf tarballs installés ensemble (`npm install --ignore-scripts`, 289 paque
 
 ## `release.yml` relu
 
-Bon : `permissions: {}` au niveau du workflow, `id-token: write` et `contents: read` seulement sur le job `publish` ; environnement protégé `npm-publish` ; actions épinglées par SHA ; `npm ci --ignore-scripts` ; `.wasm` compilés en CI (`wasm-bindgen-cli@0.2.130 --locked`) puis `check:wasm` ; `npm audit signatures` ; SBOM CycloneDX en artefact ; publication par `publish-new.mjs` avec `--provenance`, préversion sous `next`. `npm audit signatures` ne s'applique pas à nos propres paquets avant leur première publication (il vérifie les paquets installés depuis le registre) : il porte ici sur les dépendances.
+Bon : `permissions: {}` au niveau du workflow, `id-token: write` seulement sur le job `publish` (séparé de `build`, voir plus bas) ; environnement protégé `npm-publish` ; actions épinglées par SHA ; `npm ci --ignore-scripts` ; `.wasm` compilés en CI (`wasm-bindgen-cli@0.2.130 --locked`) puis `check:wasm` ; `npm audit signatures` ; SBOM CycloneDX en artefact ; publication par `publish-new.mjs` avec `--provenance`, préversion sous `next`. `npm audit signatures` ne s'applique pas à nos propres paquets avant leur première publication (il vérifie les paquets installés depuis le registre) : il porte ici sur les dépendances.
+
+## Séparation du build et de la publication (#554, 2026-12-24)
+
+- `build` (`contents: read`) : `npm ci`, build, `.wasm` et empreintes, données du MCP, `npm audit signatures`, SBOM, archives `npm pack`.
+- `publish` (`id-token: write`, `contents: read`, `actions: read`) : télécharge l'artefact `npm-packages` et publie les archives. Ni installation ni build.
+- L'artefact est lu par `gh run download` (présent sur l'exécuteur), d'où `actions: read` : aucune action nouvelle.
+- Publier une archive ne lance aucun script du paquet, donc pas `prepublishOnly`. Ses contrôles sont repris : OIDC dans `publish-new.mjs`, empreintes `.wasm` et données du MCP dans `build`.
+- `publish-new.mjs` attend les noms et versions du dépôt extrait et vérifie toutes les archives avant la première publication. Il ne vérifie pas leur contenu : une dépendance piégée dans `build` peut encore altérer une archive, mais n'obtient pas le jeton de publication.
+- Contrôle : `tools/release/release-workflow.test.mjs` (dans `npm test`).
+- Un échec de `publish` se rejoue avec « Re-run failed jobs » : l'artefact est gardé 30 jours.
+
+**À surveiller à la prochaine release** (jamais exécuté, aucune release possible hors CI) :
+
+1. `build` vert, artefact `npm-packages` avec une archive par paquet public.
+2. `publish` : `gh run download` réussit, les archives sont directement dans le dossier (sinon `tar` échoue avant toute publication).
+3. Aucun `ENEEDAUTH` ni refus du trusted publisher ; chaque paquet attendu répond à `npm view <nom>@<version>`.
+4. La provenance est affichée sur la page npm de chaque paquet publié.
+5. `mirror` reste vert.
 
 ## Risques trouvés
 
@@ -189,7 +207,8 @@ Variante en ligne de commande (npm ≥ 11.15.0, ici 11.16.0 ; double authentific
 **La CI (`release.yml`, après la fusion de #40)**
 
 1. `release-please` crée les tags et les releases GitHub.
-2. Job `publish` (`environment: npm-publish`, `id-token: write`) : `npm ci --ignore-scripts`, build, `.wasm` compilés et empreinte vérifiée, `npm audit signatures` (dépendances), SBOM, puis `publish-new.mjs` : publication avec `--provenance --access public --tag latest` de chaque version absente du registre (jeton OIDC, aucun secret npm). Un échec en cours de route se rejoue : les versions déjà publiées sont sautées.
-3. Job `mirror` : miroir GitHub Packages (voir plus haut).
+2. Job `build` (lecture seule) : `npm ci --ignore-scripts`, build, `.wasm` compilés et empreinte vérifiée, `npm audit signatures` (dépendances), SBOM, archives.
+3. Job `publish` (`environment: npm-publish`, `id-token: write`) : `publish-new.mjs` publie avec `--provenance --access public --tag latest` l'archive de chaque version absente du registre (jeton OIDC, aucun secret npm). Un échec en cours de route se rejoue : les versions déjà publiées sont sautées.
+4. Job `mirror` : miroir GitHub Packages (voir plus haut).
 
 Jamais par l'assistant : publication npm, `npm trust`, `apply`, réglage de compte.
