@@ -40,7 +40,7 @@
     "@paulperigault/css": "0.5.1",
     "@paulperigault/dataviz": "0.1.2",
     "@paulperigault/tokens": "0.2.1",
-    "shiki": "4.5.0"
+    "shiki": "4.7.0"
   },
   "peerDependencies": {
     "@paulperigault/milestones-3d": ">=0.0.0 <1.0.0",
@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "astro": "^7.4.7",
-    "linkedom": "^0.18.13"
+    "linkedom": "^0.18.15"
   },
   "exports": {
     "./Stack.astro": "./src/layout/Stack.astro",
