@@ -32,14 +32,63 @@ jobs:
           manifest-file: .release-please-manifest.json
           target-branch: main
 
-  publish:
+  # Construit et empaquette sans droit de publication : une dépendance piégée qui s'exécute ici
+  # n'a pas de jeton OIDC.
+  build:
     needs: release-please
     if: needs.release-please.outputs.releases_created == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      # Les .wasm de @paulperigault/color, @paulperigault/data et @paulperigault/milestones-3d sont compilés ici
+      # (jamais commité) ; leur empreinte SHA-256 est vérifiée avant l'empaquetage.
+      # Cargo et rustup : ceux de l'image.
+      - run: cargo install --locked wasm-bindgen-cli@0.2.130
+      - run: npm -w @paulperigault/color run build:wasm && npm -w @paulperigault/data run build:wasm
+      - run: npm -w @paulperigault/milestones-3d run build:wasm
+      - run: npm -w @paulperigault/color run check:wasm && npm -w @paulperigault/data run check:wasm
+      - run: npm -w @paulperigault/milestones-3d run check:wasm
+      # Publier une archive ne lance pas `prepublishOnly` : ses contrôles sont faits ici.
+      - run: npm run check:mcp-data
+      # Provenance des dépendances et SBOM CycloneDX de la version publiée.
+      - run: npm audit signatures
+      - run: node tools/release/sbom.mjs sbom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom/
+          retention-days: 90
+      - run: node tools/release/pack-packages.mjs "$RUNNER_TEMP/npm"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/npm/*.tgz
+          if-no-files-found: error
+          retention-days: 30
+
+  # Seul job avec `id-token: write`. Il n'installe rien et ne construit rien
+  # (imposé par tools/release/release-workflow.test.mjs).
+  publish:
+    needs: [release-please, build]
+    if: needs.release-please.outputs.releases_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Environnement protégé (IaC, infra/github du portfolio) : déploiement depuis main seulement.
     environment: npm-publish
     permissions:
+      actions: read
       contents: read
       id-token: write
     steps:
@@ -50,26 +99,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
-      - run: npm ci --ignore-scripts
-      - run: npm run build
-      # Les .wasm de @paulperigault/color, @paulperigault/data et @paulperigault/milestones-3d sont compilés ici
-      # (jamais commité) ; la garde de
-      # publication du paquet vérifie son empreinte SHA-256. Cargo et rustup : ceux de l'image.
-      - run: cargo install --locked wasm-bindgen-cli@0.2.130
-      - run: npm -w @paulperigault/color run build:wasm && npm -w @paulperigault/data run build:wasm
-      - run: npm -w @paulperigault/milestones-3d run build:wasm
-      - run: npm -w @paulperigault/color run check:wasm && npm -w @paulperigault/data run check:wasm
-      - run: npm -w @paulperigault/milestones-3d run check:wasm
-      # Provenance des dépendances et SBOM CycloneDX de la version publiée.
-      - run: npm audit signatures
-      - run: node tools/release/sbom.mjs sbom
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sbom-cyclonedx
-          path: sbom/
-          retention-days: 90
+          package-manager-cache: false
+      # Hors du dépôt extrait : le contenu des archives ne se mêle pas aux scripts lancés.
+      - run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n npm-packages -D "$RUNNER_TEMP/npm"
+        env:
+          GH_TOKEN: ${{ github.token }}
       # Publie chaque paquet dont la version n'existe pas encore sur npmjs ; préversion → tag next.
-      - run: node tools/release/publish-new.mjs
+      - run: node tools/release/publish-new.mjs "$RUNNER_TEMP/npm"
 
   # Miroir facultatif sur GitHub Packages : après la publication npm seulement, jamais
   # pour une PR. npmjs reste la source ; l'échec du miroir ne touche pas la publication.

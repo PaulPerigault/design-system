@@ -9,7 +9,7 @@ l'orchestrateur seul (fragments des tâches fusionnés à l'intégration).
 | Contrôles (taille, lockfile, publication) | `tools/checks/*.test.mjs`                                                                | n/a                                                                       | outil              |
 | Garde-fous Claude Code                    | `tools/guards/*.test.mjs`                                                                | n/a                                                                       | outil              |
 | Dispatcher                                | `tools/agents/lib/*.test.mjs`                                                            | pilote L1 (exécution réelle)                                              | outil              |
-| Publication                               | `tools/release/publish-new.test.mjs`                                                     | workflow `release`                                                        | outil              |
+| Publication                               | `tools/release/publish-new.test.mjs`, `release-workflow.test.mjs`                        | workflow `release`                                                        | outil              |
 | Scène 3D de jalons                        | `packages/milestones-3d/test`, crates `cargo test`, `packages/astro/test/milestones-3d*` | `task audit:milestones-3d` (`tools/audit/`), job CI `milestones-3d-audit` | audit à la demande |
 
 ## Audit web de la scène 3D (`task audit:milestones-3d`)
