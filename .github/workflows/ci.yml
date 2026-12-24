@@ -96,7 +96,7 @@ jobs:
 
   changes:
     # Décide si e2e tourne et sur quel périmètre. `render` : la PR touche le rendu (css, tokens,
-    # astro, apps, dépendance de rendu pour Dependabot). `full` : toute la matrice d'appareils
+    # astro, dataviz, apps, dépendance de rendu pour Dependabot). `full` : toute la matrice d'appareils
     # (déclenchement manuel, cron, PR de release-please). Jamais sur un push (D-029).
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -139,7 +139,7 @@ jobs:
             # TypeScript de la parité (packages/tokens/src, packages/dataviz/src) ou ses vecteurs
             # (tools/color, tools/data). Les autres
             # PR ne paient ni l'installation de cargo-audit et cargo-deny ni la compilation.
-            rust_paths='^(crates/|packages/create/templates/client/worker/|packages/(tokens|dataviz)/src/|tools/(color|data)/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|deny\.toml$|\.github/workflows/ci\.yml$)'
+            rust_paths='^(crates/|packages/create/templates/client/worker/|packages/(tokens|dataviz)/src/|tools/(color|data)/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|deny\.toml$|\.github/actions/cargo-outils/|\.github/workflows/ci\.yml$)'
             if git diff --name-only "$BASE_SHA" HEAD | grep -Eq "$rust_paths"; then
               rust=true
             fi
@@ -151,7 +151,7 @@ jobs:
             fi
             # Paquets WebAssembly : les crates, les références de la parité, les paquets, leurs vecteurs, le
             # SBOM et ce workflow ou la publication (qui construit aussi le .wasm).
-            wasm_paths='^(crates/|packages/(color|data|milestones-3d)/|packages/(tokens|dataviz)/src/|tools/(color|data|release|wasm)/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|\.github/workflows/(ci|release)\.yml$)'
+            wasm_paths='^(crates/|packages/(color|data|milestones-3d)/|packages/(tokens|dataviz)/src/|tools/(color|data|release|wasm)/|Cargo\.(toml|lock)$|rust-toolchain\.toml$|\.github/actions/cargo-outils/|\.github/workflows/(ci|release)\.yml$)'
             if git diff --name-only "$BASE_SHA" HEAD | grep -Eq "$wasm_paths"; then
               wasm=true
             fi
