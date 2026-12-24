@@ -1,7 +1,7 @@
 version: 2
 # Mises à jour : regroupées par écosystème. Correctifs et versions mineures fusionnés
 # automatiquement dans `main` quand la CI est verte (workflow dependabot-automerge) ; versions
-# majeures en PR séparées, à relire. Une version publiée depuis moins de 3 jours (7 pour une
+# majeures et mineures en 0.x à relire. Une version publiée depuis moins de 3 jours (7 pour une
 # majeure, délai que Dependabot ne connaît pas pour les actions) n'est pas adoptée : délai de
 # réaction aux paquets compromis.
 updates:
